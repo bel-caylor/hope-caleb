@@ -4920,6 +4920,13 @@
       return total + (Number.isNaN(guestCount) ? 0 : guestCount);
     }, 0);
     const totalGuestsAttending = cachedGuests.filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").length;
+    const countRsvpExtras = (field) => latestSubmissions.reduce((total, { latest }) => {
+      const count = Number.parseInt(latest[field] || "0", 10);
+      return total + (Number.isNaN(count) ? 0 : Math.max(0, count));
+    }, 0);
+    const plusOnesAttending = countRsvpExtras("plusOneCount");
+    const kidsAttending = countRsvpExtras("childrenCount");
+    const totalAttendingWithExtras = totalGuestsAttending + plusOnesAttending + kidsAttending;
     const volunteerCount = latestSubmissions.filter(({ latest }) => getVolunteerRoles(latest).length).length;
     const getEventAttendingCount = (field) => latestSubmissions.reduce((total, { latest }) => {
       if (getRsvpGroup(latest[field]) !== "yes") return total;
@@ -5029,7 +5036,10 @@
           <span>Volunteer<span class="rsvp-mobile-hide"> count</span> · ${volunteerCount}</span>
         </div>
         <div class="rsvp-section-counts">
-          <span>Total attending · ${totalGuestsAttending}</span>
+          <span>Guests attending · ${totalGuestsAttending}</span>
+          <span>Plus-ones · ${plusOnesAttending}</span>
+          <span>Kids · ${kidsAttending}</span>
+          <span>Total attending · ${totalAttendingWithExtras}</span>
           <button class="rsvp-count-link" type="button" data-open-rsvp-event-attendees="rehearsalRsvp">Rehearsal dinner<span class="rsvp-mobile-hide"> count</span> · ${rehearsalDinnerAttending}</button>
           <button class="rsvp-count-link" type="button" data-open-rsvp-event-attendees="openHouseRsvp">Open house<span class="rsvp-mobile-hide"> count</span> · ${openHouseAttending}</button>
           <button class="rsvp-count-link" type="button" data-open-rsvp-event-attendees="riverCruise">River cruise<span class="rsvp-mobile-hide"> count</span> · ${riverCruiseInterested}</button>
