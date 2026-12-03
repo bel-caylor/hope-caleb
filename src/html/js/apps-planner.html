@@ -4666,7 +4666,6 @@
             <tr>
               <th>Cabin</th>
               <th>Bed</th>
-              <th>Wednesday</th>
               <th>Thursday</th>
               <th>Friday</th>
             </tr>
@@ -4677,16 +4676,6 @@
                 <tr>
                   <td>${index === 0 ? renderBedLodgingLink(lodging, beds.find((item) => item.url)?.url) : ""}</td>
                   <td class="bed-table__bed">${escapeHtml(bed.bedLabel || "Bed")}</td>
-                  <td>
-                    <input
-                      class="${getBedCellInputClass(bed.wednesday || "")}"
-                      type="text"
-                      value="${escapeHtml(bed.wednesday || "")}"
-                      data-bed-value="${escapeHtml(bed.wednesday || "")}"
-                      data-bed-id="${escapeHtml(bed.id)}"
-                      data-bed-field="wednesday"
-                      placeholder="Unassigned">
-                  </td>
                   <td>
                     <input
                       class="${getBedCellInputClass(bed.thursday || "")}"

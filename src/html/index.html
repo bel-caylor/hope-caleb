@@ -2285,7 +2285,10 @@
       }
 
       .bed-table__cell-input {
+        width: auto;
+        field-sizing: content;
         min-width: 8.75rem;
+        max-width: 22rem;
         min-height: 2.2rem;
         padding: 0.45rem 0.65rem;
         font-size: 0.92rem;
@@ -2308,8 +2311,14 @@
       }
 
       .bed-table-wrap {
+        width: fit-content;
+        max-width: 100%;
         height: 100%;
         min-height: 0;
+      }
+
+      .bed-table {
+        width: max-content;
       }
 
       .bed-table th,
