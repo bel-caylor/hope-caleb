@@ -31,6 +31,7 @@ type SaveEventInput = {
 type SaveBedInput = {
   id?: string;
   lodging?: string;
+  url?: string;
   room?: string;
   bedLabel?: string;
   bedType?: string;
@@ -404,6 +405,7 @@ function mapBedRow(row: Record<string, unknown>) {
   return {
     id: String(row.Id || ""),
     lodging: String(row.Lodging || ""),
+    url: String(row.URL || "").trim(),
     room: String(row.Room || ""),
     bedLabel: String(row.BedLabel || ""),
     bedType: String(row.BedType || ""),
@@ -980,6 +982,7 @@ export function saveBed(input: SaveBedInput) {
   const savedRow = {
     Id: id,
     Lodging: String(input.lodging || "").trim(),
+    URL: String(input.url ?? existing?.url ?? "").trim(),
     Room: String(input.room || "").trim(),
     BedLabel: String(input.bedLabel || "").trim(),
     BedType: String(input.bedType || "").trim(),

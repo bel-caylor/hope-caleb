@@ -4610,6 +4610,18 @@
     `;
   }
 
+  function renderBedLodgingLink(lodging, value) {
+    const label = escapeHtml(lodging);
+    const url = String(value || "").trim();
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return `<a href="${escapeHtml(parsed.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      }
+    } catch (_) {}
+    return label;
+  }
+
   function renderBeds() {
     if (!cachedBeds.length) {
       bedsListEl.innerHTML = '<p class="meta">No bed rows were found in the `Beds` sheet yet.</p>';
@@ -4618,7 +4630,7 @@
 
     bedsListEl.innerHTML = cachedBeds.map((bed) => `
       <article class="card">
-        <h3>${escapeHtml(`${bed.lodging} · ${bed.room}`)}</h3>
+        <h3>${renderBedLodgingLink(bed.lodging, bed.url)} · ${escapeHtml(bed.room)}</h3>
         <p>${escapeHtml(`${bed.bedLabel} | ${bed.bedType} | sleeps ${bed.capacity || 0}`)}</p>
         <p class="meta">Wednesday: ${escapeHtml(bed.wednesday || "Unassigned")} | Thursday: ${escapeHtml(bed.thursday || "Unassigned")} | Friday: ${escapeHtml(bed.friday || "Unassigned")}</p>
         ${bed.notes ? `<p class="meta">${escapeHtml(bed.notes)}</p>` : ""}
@@ -4663,7 +4675,7 @@
             <tbody class="bed-table__group-body">
               ${beds.map((bed, index) => `
                 <tr>
-                  <td>${index === 0 ? escapeHtml(lodging) : ""}</td>
+                  <td>${index === 0 ? renderBedLodgingLink(lodging, beds.find((item) => item.url)?.url) : ""}</td>
                   <td class="bed-table__bed">${escapeHtml(bed.bedLabel || "Bed")}</td>
                   <td>
                     <input
@@ -10318,6 +10330,7 @@ function sortTables(items) {
       const existingBed = cachedBeds.find((item) => item.id === bedId);
       upsertCachedBed({
         id: bedId,
+        url: existingBed?.url || "",
         lodging: String(data.lodging || "").trim(),
         room: String(data.room || "").trim(),
         bedLabel: String(data.bedLabel || "").trim(),

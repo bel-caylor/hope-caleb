@@ -71,6 +71,7 @@ export const SHOT_HEADERS = [
 export const BED_HEADERS = [
   "Id",
   "Lodging",
+  "URL",
   "Room",
   "BedLabel",
   "BedType",
