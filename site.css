@@ -3552,7 +3552,7 @@ h4#rsvp-volunteer-heading {
 
 /* Keep the Travel caret clear of the desktop text baseline. */
 @media (min-width: 901px) {
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle {
     display: inline-flex;
     width: 1.2rem;
     height: 1.2rem;
@@ -3565,7 +3565,7 @@ h4#rsvp-volunteer-heading {
     color: #fff;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle span {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle span {
     width: 0.48rem;
     height: 0.48rem;
     border-right: 2px solid currentColor;
@@ -3575,20 +3575,20 @@ h4#rsvp-volunteer-heading {
 }
 
 /* Keep the home and travel pages on the same photo-forward hero treatment. */
-:is(.page-home, .page-travel) .hero-photo {
+:is(.page-home, .page-travel, .page-schedule) .hero-photo {
   filter: none;
   opacity: 0.82;
 }
 
-:is(.page-home, .page-travel) .hero-shade {
+:is(.page-home, .page-travel, .page-schedule) .hero-shade {
   background: linear-gradient(180deg, rgba(30, 18, 13, 0.03) 0%, rgba(30, 18, 13, 0.08) 58%, rgba(30, 18, 13, 0.3) 100%);
 }
 
-:is(.page-home, .page-travel) .hero-ornament {
+:is(.page-home, .page-travel, .page-schedule) .hero-ornament {
   display: none;
 }
 
-:is(.page-home, .page-travel) .hero-copy {
+:is(.page-home, .page-travel, .page-schedule) .hero-copy {
   position: absolute;
   top: 75%;
   left: 50%;
@@ -3601,12 +3601,12 @@ h4#rsvp-volunteer-heading {
   text-align: center;
 }
 
-:is(.page-home, .page-travel) .hero-copy h1 {
+:is(.page-home, .page-travel, .page-schedule) .hero-copy h1 {
   color: #fff;
   text-shadow: 0 0.1em 0.35em rgba(30, 18, 13, 0.35);
 }
 
-:is(.page-home, .page-travel) .hero-date {
+:is(.page-home, .page-travel, .page-schedule) .hero-date {
   color: #fff;
   text-shadow: 0 0.08em 0.3em rgba(30, 18, 13, 0.42);
 }
@@ -3666,7 +3666,7 @@ h4#rsvp-volunteer-heading {
 }
 
 @media (min-width: 901px) {
-  :is(.page-home, .page-travel, .page-story) .section-nav {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav {
     position: relative;
     top: 0;
     left: 0;
@@ -3679,19 +3679,19 @@ h4#rsvp-volunteer-heading {
     box-shadow: 0 0.2rem 1rem rgba(35, 20, 15, 0.16);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.section-nav--compact {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.section-nav--compact {
     position: fixed;
     top: 0;
     right: 0;
     left: 0;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav::before,
-  :is(.page-home, .page-travel, .page-story) .section-nav .section-nav__menu-toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav::before,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav .section-nav__menu-toggle {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav .section-nav__inner {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav .section-nav__inner {
     position: static;
     display: flex;
     width: min(1120px, calc(100% - 2rem));
@@ -3712,7 +3712,7 @@ h4#rsvp-volunteer-heading {
     transform: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav a {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav a {
     padding: 0;
     border-radius: 0;
     background: transparent;
@@ -3723,23 +3723,23 @@ h4#rsvp-volunteer-heading {
     white-space: nowrap;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item {
     width: auto;
     position: static;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu::after {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu::after {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu {
     display: inline-flex;
     padding: 0;
     background: transparent;
     box-shadow: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle {
     width: 1.3rem;
     height: 1.3rem;
     border-color: rgba(255, 255, 255, 0.52);
@@ -3747,16 +3747,16 @@ h4#rsvp-volunteer-heading {
     color: #fff;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item:hover .section-nav__toggle,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item:focus-within .section-nav__toggle,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item.is-open .section-nav__toggle,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--current .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item:hover .section-nav__toggle,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item:focus-within .section-nav__toggle,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item.is-open .section-nav__toggle,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--current .section-nav__toggle {
     border-color: rgba(255, 255, 255, 0.78);
     background: transparent;
     color: #fff;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__submenu {
     position: absolute;
     top: 100%;
     left: 0;
@@ -3776,13 +3776,13 @@ h4#rsvp-volunteer-heading {
     transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item:hover .section-nav__submenu,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item:focus-within .section-nav__submenu,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item.is-open .section-nav__submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item:hover .section-nav__submenu,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item:focus-within .section-nav__submenu,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item.is-open .section-nav__submenu {
     transform: translateY(0);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__submenu a {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__submenu a {
     padding: 0.48rem 0.65rem;
     text-align: left;
   }
@@ -3790,7 +3790,7 @@ h4#rsvp-volunteer-heading {
 }
 
 @media (max-width: 900px) {
-  :is(.page-home, .page-travel, .page-story) .section-nav {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav {
     position: fixed;
     top: 0.8rem;
     left: 0.8rem;
@@ -3802,14 +3802,14 @@ h4#rsvp-volunteer-heading {
     backdrop-filter: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open {
     top: 0.55rem;
     left: 0.55rem;
     width: 17rem;
     width: min(17rem, calc(100vw - 1.1rem));
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__menu-toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__menu-toggle {
     display: flex;
     position: relative;
     z-index: 27;
@@ -3826,11 +3826,11 @@ h4#rsvp-volunteer-heading {
     box-shadow: 0 0.45rem 1.1rem rgba(35, 20, 15, 0.25);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__menu-toggle::before {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__menu-toggle::before {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__menu-toggle span {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__menu-toggle span {
     width: 0.26rem;
     height: 0.26rem;
     margin: 0;
@@ -3838,7 +3838,7 @@ h4#rsvp-volunteer-heading {
     background: currentColor;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle {
     position: absolute;
     top: 0.55rem;
     right: 0.55rem;
@@ -3851,11 +3851,11 @@ h4#rsvp-volunteer-heading {
     box-shadow: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle::after {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle::after {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle span {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle span {
     position: absolute;
     width: 0.9rem;
     height: 2px;
@@ -3864,23 +3864,23 @@ h4#rsvp-volunteer-heading {
     opacity: 1;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle::before {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle::before {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(1) {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(1) {
     transform: rotate(45deg);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(2) {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(2) {
     transform: rotate(-45deg);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(3) {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__menu-toggle span:nth-child(3) {
     display: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__inner {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__inner {
     position: absolute;
     top: 0;
     left: 0;
@@ -3888,7 +3888,7 @@ h4#rsvp-volunteer-heading {
     padding-top: 0.9rem;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle {
     display: inline-flex;
     width: 2.5rem;
     height: 2.5rem;
@@ -3902,7 +3902,7 @@ h4#rsvp-volunteer-heading {
     color: #fff !important;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav .section-nav__inner {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav .section-nav__inner {
     position: fixed;
     top: 0.55rem;
     left: 0.55rem;
@@ -3928,11 +3928,11 @@ h4#rsvp-volunteer-heading {
     transition: transform 220ms ease;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav.is-menu-open .section-nav__inner {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav.is-menu-open .section-nav__inner {
     transform: translateX(0);
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav a {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav a {
     display: block;
     padding: 0.6rem 0.75rem;
     border-radius: 0.7rem;
@@ -3941,24 +3941,24 @@ h4#rsvp-volunteer-heading {
     text-align: left;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu > a {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu > a {
     padding-left: 0;
     padding-top: 0;
     padding-bottom: 0;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle {
     color: #fff !important;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item,
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item,
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu {
     width: 100%;
     background: transparent;
     box-shadow: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 2.5rem;
     grid-template-areas:
@@ -3968,18 +3968,18 @@ h4#rsvp-volunteer-heading {
     column-gap: 0.25rem;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu > a {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu > a {
     grid-area: link;
     padding: 0.6rem 0.75rem;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item--has-submenu > .section-nav__toggle {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item--has-submenu > .section-nav__toggle {
     grid-area: toggle;
     justify-self: end;
     margin: 0;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__submenu {
     position: static;
     grid-area: submenu;
     display: none;
@@ -3999,14 +3999,14 @@ h4#rsvp-volunteer-heading {
     overflow: visible;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__item.is-open .section-nav__submenu {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__item.is-open .section-nav__submenu {
     display: grid;
     opacity: 1;
     visibility: visible;
     transform: none;
   }
 
-  :is(.page-home, .page-travel, .page-story) .section-nav__toggle span {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .section-nav__toggle span {
     display: block;
     width: 0.55rem;
     height: 0.55rem;
@@ -4017,7 +4017,7 @@ h4#rsvp-volunteer-heading {
     transform: translateY(-0.12rem) rotate(45deg);
   }
 
-  :is(.page-home, .page-travel, .page-story) .hero-copy {
+  :is(.page-home, .page-travel, .page-story, .page-schedule) .hero-copy {
     width: min(1120px, calc(100% - 1.5rem));
     padding-top: 0;
     place-content: center;
@@ -4028,10 +4028,8 @@ h4#rsvp-volunteer-heading {
 }
 
 /* Personalized guest itinerary */
-.personal-schedule-header { text-align: center; padding: 2.5rem 1rem 1.5rem; }
-.personal-schedule-header > a { font-family: "Great Vibes", cursive; font-size: clamp(2.5rem, 7vw, 4rem); text-decoration: none; color: inherit; }
 .personal-schedule-main { max-width: 900px; margin: 0 auto; }
-.personal-schedule-main h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); }
+.personal-schedule-main #schedule-title { font-size: clamp(2.3rem, 6vw, 3.6rem); }
 .personal-schedule-main form > button { margin-top: 1rem; }
 .personal-schedule-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .personal-schedule-day { margin: 2rem 0 1rem; }
