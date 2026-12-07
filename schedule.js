@@ -23,7 +23,7 @@
     personPanel.hidden = false;
     status.textContent = "";
     saveRsvpLookupNames(currentNames.firstName, currentNames.lastName);
-    document.querySelector("[data-schedule-name]").textContent = `${person.name}'s schedule`;
+    document.querySelector("[data-schedule-name]").textContent = `${String(person.name || currentNames.firstName).trim().split(/\s+/)[0]}'s schedule`;
     const events = (Array.isArray(person.events) ? person.events : [])
       .filter((event) => {
         const start = Date.parse(event.startsAt);
@@ -62,6 +62,7 @@
     choices.hidden = true;
     lookup.hidden = false;
     eventsPanel.replaceChildren();
+    document.querySelector("[data-schedule-name]").textContent = "Find your schedule";
     status.textContent = "Finding your schedule…";
     const submit = form.querySelector("button");
     submit.disabled = true;
@@ -115,6 +116,7 @@
     choices.hidden = true;
     eventsPanel.replaceChildren();
     status.textContent = "";
+    document.querySelector("[data-schedule-name]").textContent = "Find your schedule";
     form.reset();
     form.elements.firstName.focus();
   });

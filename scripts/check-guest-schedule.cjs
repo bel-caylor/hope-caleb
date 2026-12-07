@@ -87,6 +87,7 @@ async function bundle(file, globals = {}) {
   const settle = () => new Promise(resolve => setImmediate(resolve));
   await settle();
   assert.equal(saved.firstName, "Jane");
+  assert.equal(elements.get("[data-schedule-name]").textContent, "Jane's schedule");
   const html = elements.get("[data-schedule-events]").innerHTML;
   assert(html.includes("Thursday, January 7"));
   assert(html.includes("6:00 PM"));

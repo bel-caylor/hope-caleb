@@ -4064,9 +4064,8 @@ h4#rsvp-volunteer-heading {
   font-size: clamp(2.6rem, 6vw, 3.6rem);
   text-shadow: none;
 }
-.page-schedule .site-header .hero-date { color: var(--palette-brown); font-size: 1rem; text-shadow: none; }
 @media (max-width: 900px) {
   .page-schedule .site-header .hero-copy { padding: 2rem 3.5rem 1.25rem 0; }
-  .page-schedule .section-nav { left: auto; right: .8rem; }
-  .page-schedule .section-nav.is-menu-open { left: auto; right: .55rem; }
+  .page-schedule .section-nav { left: auto; right: 1.5rem; }
+  .page-schedule .section-nav.is-menu-open { left: auto; right: 1.25rem; width: min(17rem, calc(100vw - 2.5rem)); }
 }
