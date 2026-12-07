@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Your personal schedule for Hope and Caleb's wedding weekend.">
+  <title>Hope &amp; Caleb | Your Schedule</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=personal-schedule-1">
+  <script src="site.js?v=personal-schedule-1" defer></script>
+  <script src="schedule.js?v=personal-schedule-1" defer></script>
+</head>
+<body class="page-schedule">
+  <header class="personal-schedule-header" id="top">
+    <a href="index.html">Hope &amp; Caleb</a>
+    <p>January 8, 2027 · Texas Hill Country</p>
+  </header>
+  <!-- SECTION_NAV -->
+  <main class="personal-schedule-main">
+    <section class="section" aria-labelledby="schedule-title">
+      <p class="eyebrow">Your wedding weekend</p>
+      <h1 id="schedule-title">Your Schedule</h1>
+      <p class="lead">All the moments you're invited to, in one place.</p>
+      <article class="content-block" data-schedule-lookup>
+        <h2>Find your schedule</h2>
+        <p>Use the same name as your invitation. No new RSVP is needed.</p>
+        <form data-schedule-form>
+          <div class="rsvp-form-grid">
+            <label class="rsvp-field"><span>First name</span><input name="firstName" autocomplete="given-name" required maxlength="100"></label>
+            <label class="rsvp-field"><span>Last name</span><input name="lastName" autocomplete="family-name" required maxlength="100"></label>
+          </div>
+          <button class="button" type="submit">Find my schedule</button>
+        </form>
+      </article>
+      <p data-schedule-status class="rsvp-status" role="status" aria-live="polite"></p>
+      <div data-schedule-choices class="rsvp-group-list" hidden></div>
+      <div data-schedule-person hidden>
+        <div class="personal-schedule-toolbar">
+          <h2 data-schedule-name></h2>
+          <div><button class="button button--light" type="button" data-schedule-refresh>Refresh</button> <button class="button button--light" type="button" data-schedule-switch>Not you?</button></div>
+        </div>
+        <p class="meta">Times are in Central Time. Check back for the latest details.</p>
+        <div data-schedule-events></div>
+        <p class="meta">Your events are based on your invitation. If something looks missing, please contact Hope, Caleb, or Belinda.</p>
+      </div>
+      <noscript>Please enable JavaScript to look up your personal schedule.</noscript>
+    </section>
+  </main>
+  <footer class="section"><a href="index.html#schedule">Wedding day overview</a> · <a href="index.html#rsvp">Your RSVP</a></footer>
+</body>
+</html>

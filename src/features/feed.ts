@@ -11,6 +11,7 @@ import {
   RSVP_TAB_SHEET,
   TABLE_NUMBER_SHEET
 } from "../constants";
+import { getGuestSchedule } from "./guest-schedule";
 import { requirePlannerAccess, requireScriptEditorAccess } from "../auth";
 import { ensureSheet, getCachedPublicRsvpLookupData, getSheetByName, invalidatePublicRsvpLookupCache, readDisplayRows, readRows, withSpreadsheetWriteLock } from "../util/sheets";
 
@@ -229,6 +230,22 @@ export function lookupPublicRsvpGroups(firstNameRaw: string | undefined, lastNam
   const matches = buildLookupMatchesForName(firstName, lastName, guests, groups);
 
   return { matches };
+}
+
+/** Exact individual lookup only: household/name fallbacks must not grant event access. */
+export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: string) {
+  const firstName = normalizeLookupNamePart(firstNameRaw || "");
+  const lastName = normalizeLookupNamePart(lastNameRaw || "");
+  if (!firstName || !lastName) return { people: [] };
+  const guests = readPublicGuestLookupRows().filter((guest) =>
+    normalizeLookupNamePart(guest.firstName || extractFirstName(guest.name)) === firstName
+    && normalizeLookupNamePart(guest.lastName || extractLastName(guest.name)) === lastName
+  );
+  return { people: guests.map((guest) => ({
+    name: guest.name,
+    group: guest.group,
+    events: getGuestSchedule(guest)
+  })) };
 }
 
 /** Authenticated snapshot consumed only by the Cloudflare Worker. */

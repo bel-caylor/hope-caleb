@@ -32,6 +32,7 @@ export default {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
     if (request.method === "GET") {
+      if (url.pathname === "/guest-schedule") return proxyGuestSchedule(url, env, allowedOrigin);
       if (url.pathname === "/rsvp-lookup") {
         return proxyPublicRsvpLookup(url, env, allowedOrigin, ctx);
       }
@@ -91,6 +92,32 @@ export default {
     ctx.waitUntil(refreshPublicRsvpLookupSnapshot(env));
   }
 };
+
+/** Bypass the RSVP snapshot so calendar edits appear on refresh. */
+async function proxyGuestSchedule(url: URL, env: Env, origin: string) {
+  const firstName = String(url.searchParams.get("firstName") || "").trim();
+  const lastName = String(url.searchParams.get("lastName") || "").trim();
+  if (!firstName || !lastName || firstName.length > 100 || lastName.length > 100) {
+    return jsonResponse({ ok: false, error: "Enter your first and last name." }, origin, 400);
+  }
+  const base = normalizeAppsScriptBase(env.APPS_SCRIPT_BASE || DEFAULT_APPS_SCRIPT_BASE);
+  if (!base) return jsonResponse({ ok: false, error: "The schedule service is not configured." }, origin, 503);
+  try {
+    const upstream = new URL(`${base}/exec`);
+    upstream.searchParams.set("lookup", "schedule");
+    upstream.searchParams.set("firstName", firstName);
+    upstream.searchParams.set("lastName", lastName);
+    const result = await fetch(upstream.toString(), { headers: { Accept: "application/json" } });
+    if (!result.ok) throw new Error("Schedule unavailable");
+    const payload = await result.json() as { people?: unknown; ok?: boolean };
+    if (payload.ok === false || !Array.isArray(payload.people)) throw new Error("Invalid schedule response");
+    const response = jsonResponse(payload, origin);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  } catch (_) {
+    return jsonResponse({ ok: false, error: "Your schedule could not be loaded. Please try again." }, origin, 502);
+  }
+}
 
 async function getSession(env: Env, id: string): Promise<SessionRecord | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;

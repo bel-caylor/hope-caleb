@@ -1,5 +1,5 @@
 import { getGoogleClientId } from "./auth";
-import { getPublicRsvpLookupSnapshot, listPublicFeed, lookupPublicRsvpGroups, savePublicSubmission, syncGroupsSheet, syncGroupsSheetForEditor, syncGuestSummarySheets } from "./features/feed";
+import { lookupPublicGuestSchedule, getPublicRsvpLookupSnapshot, listPublicFeed, lookupPublicRsvpGroups, savePublicSubmission, syncGroupsSheet, syncGroupsSheetForEditor, syncGuestSummarySheets } from "./features/feed";
 import { getPublicRehearsalSlideImage, initializeBedsSheet, listPublicRehearsalSlides } from "./features/planner";
 import { rpc } from "./rpc";
 import { completeWorkspaceTaskFromTextLink } from "./features/planner-v2";
@@ -31,6 +31,14 @@ export function doGet(e?: GoogleAppsScript.Events.DoGet) {
       return publicFeedResponse(getPublicRsvpLookupSnapshot(e?.parameter?.token), e);
     } catch (error) {
       return publicFeedResponse({ ok: false, error: error instanceof Error ? error.message : String(error) }, e);
+    }
+  }
+
+  if (String(e?.parameter?.lookup || "").trim().toLowerCase() === "schedule") {
+    try {
+      return publicFeedResponse(lookupPublicGuestSchedule(e?.parameter?.firstName, e?.parameter?.lastName), e);
+    } catch (_) {
+      return publicFeedResponse({ ok: false, error: "Unable to load your schedule. Please try again later." }, e);
     }
   }
 

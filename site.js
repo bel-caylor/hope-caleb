@@ -13,7 +13,7 @@ const HONEYMOON_OPTIONS = {
 };
 
 const HOME_RSVP = {
-  scriptUrl: "https://script.google.com/macros/s/AKfycbx_4xQGb5bCEw4y0jwZLhTFLDyz0b4gjXjxoMCMhug6YVI3QWI62j0BOv0pXmmxDBhg/exec",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbzLrFrFws7LjyIQd3CPnGgWcfiZYJKLCpgl0u8zCzkA9BPslb1W1I0RQpGQaWsGK5wg/exec",
   lookupUrl: "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/rsvp-lookup",
   submitUrl: "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/rsvp-submit",
   deadlineLabel: "Please reply by December 1, 2026."
@@ -125,7 +125,8 @@ document.querySelectorAll("[data-travel-nav-item]").forEach((item) => {
 
 const currentNavPage = document.body.classList.contains("page-story")
   ? "story"
-  : document.body.classList.contains("page-travel") ? "travel" : "home";
+  : document.body.classList.contains("page-travel") ? "travel"
+  : document.body.classList.contains("page-schedule") ? "schedule" : "home";
 document.querySelectorAll("[data-nav-page]").forEach((link) => {
   if (link.dataset.navPage === currentNavPage) {
     link.setAttribute("aria-current", "page");
@@ -269,6 +270,7 @@ function saveRsvpLookupNames(firstName, lastName) {
   if (!firstName || !lastName) return;
   try {
     window.sessionStorage.setItem(RSVP_LOOKUP_STORAGE_KEY, JSON.stringify({ firstName, lastName }));
+    window.localStorage.setItem(RSVP_LOOKUP_STORAGE_KEY, JSON.stringify({ firstName, lastName }));
   } catch (_) {
     // The URL remains the source of truth when browser storage is unavailable.
   }
@@ -284,7 +286,7 @@ function getSavedRsvpLookupNames() {
   }
 
   try {
-    const saved = JSON.parse(window.sessionStorage.getItem(RSVP_LOOKUP_STORAGE_KEY) || "{}");
+    const saved = JSON.parse(window.localStorage.getItem(RSVP_LOOKUP_STORAGE_KEY) || window.sessionStorage.getItem(RSVP_LOOKUP_STORAGE_KEY) || window.localStorage.getItem(TRAVEL_ACCESS_STORAGE_KEY) || "{}");
     return {
       firstName: normalizeNamePart(saved.firstName),
       lastName: normalizeNamePart(saved.lastName)
@@ -297,6 +299,7 @@ function getSavedRsvpLookupNames() {
 function clearRsvpGuestContext() {
   try { window.sessionStorage.removeItem(RSVP_LOOKUP_STORAGE_KEY); } catch (_) {}
 
+  try { window.localStorage.removeItem(RSVP_LOOKUP_STORAGE_KEY); } catch (_) {}
   const url = new URL(window.location.href);
   const hadGuestParams = url.searchParams.has("firstName") || url.searchParams.has("lastName");
   url.searchParams.delete("firstName");
@@ -794,9 +797,7 @@ function hydrateRsvpLookupFromUrl() {
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const firstName = normalizeNamePart(params.get("firstName"));
-  const lastName = normalizeNamePart(params.get("lastName"));
+  const { firstName, lastName } = getSavedRsvpLookupNames();
 
   if (!firstName || !lastName) {
     return;

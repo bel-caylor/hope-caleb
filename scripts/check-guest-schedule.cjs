@@ -1,0 +1,102 @@
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const esbuild = require("esbuild");
+
+async function bundle(file, globals = {}) {
+  const result = await esbuild.build({ entryPoints: [file], bundle: true, platform: "node", format: "cjs", write: false });
+  const module = { exports: {} };
+  vm.runInNewContext(result.outputFiles[0].text, { module, exports: module.exports, ...globals });
+  return module.exports;
+}
+
+(async () => {
+  const rows = [
+    ["Id", "Title", "StartsAt", "EndsAt", "Location", "Notes", "Invitees", "AssignedUserIds"],
+    ["late", "Rehearsal", "2027-01-08T00:00:00Z", "", "Venue", "Arrive early", '{"groups":["Wedding Party"],"individuals":["Jane Doe"]}', "private-user"],
+    ["early", "Photos", "2027-01-07T21:00:00Z", "", "Garden", "", '{"individuals":["Jane Doe"]}', ""],
+    ["private", "Private planning", "2027-01-06T00:00:00Z", "", "", "Secret", "", "Jane Doe"],
+    ["other", "Other guest", "2027-01-06T00:00:00Z", "", "", "", '{"individuals":["John Doe"]}', ""],
+    ["tbd", "Time pending", "invalid", "", "", "", '{"groups":["Wedding Party"]}', ""]
+  ];
+  const sheet = { getLastRow: () => rows.length, getDataRange: () => ({ getValues: () => rows.map(row => [...row]) }) };
+  const api = await bundle("src/features/guest-schedule.ts", {
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => "" }) },
+    SpreadsheetApp: { getActive: () => ({ getSheetByName: () => sheet }) }
+  });
+  const jane = { name: "Jane Doe", type: "Family Caylor, Wedding Party" };
+  assert(api.isGuestInvited('{"groups":[" wedding party "]}', jane));
+  assert(api.isGuestInvited('{"individuals":["JANE DOE"]}', jane));
+  assert(api.isGuestInvited("John Doe; Jane Doe", jane));
+  for (const invitations of ["", "null", "[]", '{"groups":"Wedding Party"}', '{"individuals":["John Doe"]}', '{"groups":["Family"]}']) {
+    assert.equal(api.isGuestInvited(invitations, jane), false, invitations);
+  }
+  const events = api.getGuestSchedule(jane);
+  assert.deepEqual(Array.from(events, e => e.id), ["early", "late", "tbd"]);
+  assert.equal(events[2].startsAt, "");
+  assert(!Object.hasOwn(events[0], "invitees"));
+  assert(!Object.hasOwn(events[0], "assignedUserIds"));
+  console.log("PASS: individual/type matching, household isolation, deduplication, sorting, invalid dates, public field allowlist");
+
+  const worker = (await bundle("wedding-planner-proxy/src/index.ts", { URL, Response, Request, fetch: async (input) => {
+    const url = new URL(input);
+    assert.equal(url.searchParams.get("lookup"), "schedule");
+    assert.equal(url.searchParams.get("firstName"), "Jane");
+    return new Response(JSON.stringify({ people: [{ name: "Jane Doe", events: [] }] }));
+  } })).default;
+  const env = { APPS_SCRIPT_BASE: "https://script.google.com/macros/s/test", PLANNER_ORIGIN: "https://hope-caleb.site" };
+  const request = (query) => new Request(`https://proxy.test/guest-schedule${query}`, { headers: { Origin: "https://hope-caleb.site" } });
+  const response = await worker.fetch(request("?firstName=Jane&lastName=Doe"), env, {});
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal((await response.json()).people[0].name, "Jane Doe");
+  assert.equal((await worker.fetch(request(""), env, {})).status, 400);
+  console.log("PASS: public Worker routing without Google sign-in, upstream parameters, no-store, missing-name validation");
+
+  const elements = new Map();
+  function element() { return { hidden: false, innerHTML: "", textContent: "", listeners: {}, children: [],
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    replaceChildren() { this.children = []; this.innerHTML = ""; }, append(child) { this.children.push(child); }, focus() {} }; }
+  const selectors = ["form", "lookup", "status", "choices", "person", "events", "name", "refresh", "switch"];
+  selectors.forEach(key => elements.set(`[data-schedule-${key}]`, element()));
+  const form = elements.get("[data-schedule-form]");
+  form.elements = { firstName: { value: "Jane" }, lastName: { value: "Doe" } };
+  form.elements.firstName.focus = () => {};
+  form.reset = () => {};
+  const submit = element();
+  form.querySelector = () => submit;
+  let saved, cleared = false;
+  let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes" }] }] };
+  const context = {
+    document: { querySelector: s => elements.get(s), createElement: element }, URL,
+    HOME_RSVP: { lookupUrl: "https://proxy.test/rsvp-lookup" },
+    getSavedRsvpLookupNames: () => ({ firstName: "Jane", lastName: "Doe" }),
+    saveRsvpLookupNames: (firstName, lastName) => { saved = { firstName, lastName }; },
+    clearRsvpGuestContext: () => { cleared = true; }, clearTravelAccess: () => {},
+    escapeHtml: value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"),
+    fetch: async (url) => { assert.equal(url.pathname, "/guest-schedule"); return { ok: true, json: async () => payload }; }
+  };
+  vm.runInNewContext(fs.readFileSync("schedule.js", "utf8"), context);
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  await settle();
+  assert.equal(saved.firstName, "Jane");
+  const html = elements.get("[data-schedule-events]").innerHTML;
+  assert(html.includes("Thursday, January 7"));
+  assert(html.includes("6:00 PM"));
+  assert(html.includes("Photos &lt;script&gt;"));
+  assert(html.includes("query=Garden"));
+  assert(!elements.get("[data-schedule-person]").hidden);
+  payload = { people: [] };
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  assert(elements.get("[data-schedule-status]").textContent.includes("couldn't find"));
+  payload = { people: [{ name: "Jane", group: "A", events: [] }, { name: "Jane", group: "B", events: [] }] };
+  form.listeners.submit({ preventDefault() {} }); await settle();
+  assert.equal(elements.get("[data-schedule-choices]").children.length, 2);
+  elements.get("[data-schedule-choices]").children[0].listeners.click();
+  assert(elements.get("[data-schedule-events]").innerHTML.includes("No events listed yet"));
+  elements.get("[data-schedule-switch]").listeners.click();
+  assert(cleared);
+  assert(elements.get("[data-schedule-person]").hidden);
+  assert.equal(elements.get("[data-schedule-events]").innerHTML, "");
+  console.log("PASS: returning guest, Central Time date boundary, escaped content, maps, missing name, duplicate names, empty schedule, switch person");
+})().catch(error => { console.error(error); process.exitCode = 1; });
