@@ -4046,3 +4046,23 @@ h4#rsvp-volunteer-heading {
 .personal-schedule-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .personal-schedule-intro { padding-top: 0; }
 @media (max-width: 600px) { .personal-schedule-toolbar { align-items: flex-start; flex-direction: column; } }
+
+/* A compact text header keeps the personal itinerary close to the top. */
+.page-schedule .site-header { min-height: 0; color: var(--palette-brown); }
+.page-schedule .site-header .hero-copy {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  min-height: 0;
+  padding: 1.5rem 0 1.25rem;
+}
+.page-schedule .site-header .hero-copy h1 {
+  color: var(--palette-brown);
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
+  text-shadow: none;
+}
+.page-schedule .site-header .hero-date { color: var(--palette-brown); font-size: 1rem; text-shadow: none; }
+@media (max-width: 900px) {
+  .page-schedule .site-header .hero-copy { padding-top: 2rem; }
+}
