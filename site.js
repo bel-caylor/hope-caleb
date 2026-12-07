@@ -1219,6 +1219,7 @@ function renderRsvpEditor(group) {
   }
 
   const expired = isRsvpExpired(group);
+  rsvpMembers.hidden = expired;
   if (expired && rsvpPlusOneSection) rsvpPlusOneSection.hidden = true;
   if (expired && rsvpVolunteerSection) rsvpVolunteerSection.hidden = true;
   const contactSection = rsvpEditor.querySelector(".rsvp-contact-section");
