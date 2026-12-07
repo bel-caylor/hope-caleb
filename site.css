@@ -2441,6 +2441,7 @@ main > .section:nth-of-type(even)::after {
 }
 
 .rsvp-card[hidden],
+.rsvp-party-members[hidden],
 .rsvp-form-section[hidden] {
   display: none;
 }
