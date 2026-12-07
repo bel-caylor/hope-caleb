@@ -4056,6 +4056,8 @@ h4#rsvp-volunteer-heading {
   transform: none;
   min-height: 0;
   padding: 1.5rem 0 1.25rem;
+  justify-items: start;
+  text-align: left;
 }
 .page-schedule .site-header .hero-copy h1 {
   color: var(--palette-brown);
@@ -4064,5 +4066,7 @@ h4#rsvp-volunteer-heading {
 }
 .page-schedule .site-header .hero-date { color: var(--palette-brown); font-size: 1rem; text-shadow: none; }
 @media (max-width: 900px) {
-  .page-schedule .site-header .hero-copy { padding-top: 2rem; }
+  .page-schedule .site-header .hero-copy { padding: 2rem 3.5rem 1.25rem 0; }
+  .page-schedule .section-nav { left: auto; right: .8rem; }
+  .page-schedule .section-nav.is-menu-open { left: auto; right: .55rem; }
 }
