@@ -40,8 +40,6 @@ const rsvpWelcome = document.querySelector("[data-rsvp-welcome]");
 const rsvpRehearsalSection = document.querySelector("[data-rsvp-rehearsal-section]");
 const rsvpOpenHouseSection = document.querySelector("[data-rsvp-open-house-section]");
 const rsvpRiverWalkSection = document.querySelector("[data-rsvp-river-walk-section]");
-const rsvpRiverWalkInterest = document.querySelector("[data-rsvp-river-walk-interest]");
-const rsvpRiverWalkCount = document.querySelector("[data-rsvp-river-walk-count]");
 const rsvpOutOfTownSection = document.querySelector("[data-rsvp-out-of-town-section]");
 const rsvpOutOfTownGatheringsCopy = document.querySelector("[data-rsvp-out-of-town-gatherings-copy]");
 const rsvpTravelDetails = document.querySelector("[data-rsvp-travel-details]");
@@ -1171,17 +1169,12 @@ function renderRsvpEditor(group) {
       rsvpOutOfTownGatheringsCopy.hidden = rsvpRehearsalSection.hidden && rsvpOpenHouseSection.hidden;
     }
     if (hasOutOfTownInvitee) {
-      fillCountSelect(rsvpRiverWalkCount, 20);
-      rsvpRiverWalkInterest.value = group.savedRiverWalkInterest || "";
-      rsvpRiverWalkCount.value = String(Math.min(group.savedRiverWalkCount || 0, 20));
       rsvpLodging.value = group.savedLodging || "";
       rsvpAirportTransportation.value = group.savedAirportTransportation || "";
       rsvpArrivalDetails.value = group.savedArrivalDetails || "";
       rsvpDepartureDetails.value = group.savedDepartureDetails || "";
       rsvpTravelHelpNote.value = group.savedTravelHelpNote || "";
     } else {
-      fillCountSelect(rsvpRiverWalkCount, 0);
-      rsvpRiverWalkInterest.value = "";
       rsvpLodging.value = "";
       rsvpAirportTransportation.value = "";
       rsvpArrivalDetails.value = "";
