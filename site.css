@@ -2648,6 +2648,7 @@ h4#rsvp-volunteer-heading {
 .meta.rsvp-deadline-notice {
   color: var(--wine-soft);
   font-weight: 700;
+  padding-top: 0.75rem;
 }
 
 .rsvp-status:empty {
