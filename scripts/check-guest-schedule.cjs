@@ -120,7 +120,9 @@ async function bundle(file, globals = {}) {
   assert(html.includes("Thursday, January 7"));
   assert(html.includes("6:00 PM"));
   assert(html.includes("Photos &lt;script&gt;"));
-  assert(html.includes("query=Garden"));
+  assert(!html.includes("View map"));
+  assert(!html.includes("google.com/maps"));
+  assert(html.includes("<p>Garden</p>"));
   assert.equal((html.match(/6:00 PM/g) || []).length, 1);
   assert(!html.includes("Central Time"));
   assert(html.includes("Place &lt;flowers&gt;"));

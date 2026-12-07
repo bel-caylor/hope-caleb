@@ -45,7 +45,7 @@
           <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
-          ${location ? `<p>${escapeHtml(location)}</p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}">View map</a>` : ""}
+          ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${event.notes ? `<p class="personal-schedule-notes">${escapeHtml(event.notes)}</p>` : ""}
           ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
