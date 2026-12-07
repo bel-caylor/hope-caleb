@@ -1,4 +1,5 @@
 import { PLANNER_V2_EVENTS_SHEET } from "../constants";
+import { getGuestScheduleTasksForEvents } from "./planner-v2";
 import { readRows } from "../util/sheets";
 
 const normalized = (value: unknown) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -29,7 +30,7 @@ function eventDate(value: unknown) {
 }
 
 export function getGuestSchedule(guest: { name: string; type: string }) {
-  return readRows(PLANNER_V2_EVENTS_SHEET)
+  const events = readRows(PLANNER_V2_EVENTS_SHEET)
     .filter((row) => String(row.Title || "").trim() && isGuestInvited(row.Invitees, guest))
     .map((row) => ({
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
@@ -37,4 +38,9 @@ export function getGuestSchedule(guest: { name: string; type: string }) {
       location: String(row.Location || "").trim(), notes: String(row.Notes || "").trim()
     }))
     .sort((a, b) => (a.startsAt || "9999").localeCompare(b.startsAt || "9999"));
+  const tasks = getGuestScheduleTasksForEvents(events.map((event) => event.id));
+  return events.map((event) => ({
+    ...event,
+    tasks: tasks.filter((task) => task.eventId === event.id).map(({ title, status, assignees }) => ({ title, status, assignees }))
+  }));
 }

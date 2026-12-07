@@ -426,6 +426,40 @@ function getTaskAssignmentContext(assignMissingGuestIds = false): TaskAssignment
   return { guests, users };
 }
 
+/** Guest-facing task fields for events already matched by the invitation lookup.
+ * Do not return planner contacts, internal assignments, notes, or completion tokens.
+ */
+export function getGuestScheduleTasksForEvents(eventIds: string[]) {
+  const allowed = new Set(eventIds.filter(Boolean));
+  const rows = readRows(PLANNER_V2_TASKS_SHEET).filter((row) =>
+    allowed.has(String(row.EventId || "").trim()) && String(row.Title || "").trim()
+  );
+  if (!rows.length) return [];
+  const context = getTaskAssignmentContext();
+  const assigneeNames = (ids: string[]) => {
+    const names = ids.flatMap((id) => {
+      const key = id.toLowerCase();
+      if (key.startsWith("guest-type:")) {
+        const type = id.slice("guest-type:".length).trim();
+        const guests = context.guests.filter((guest) => guest.types.some((value) => value.toLowerCase() === type.toLowerCase()));
+        return guests.length ? guests.map((guest) => guest.name) : [type];
+      }
+      const value = key.startsWith("guest:") ? key.slice("guest:".length).trim() : key;
+      const guest = context.guests.find((guest) => guest.id.toLowerCase() === value || guest.name.toLowerCase() === value);
+      if (guest) return [guest.name];
+      const user = context.users.find((user) => user.id.toLowerCase() === key);
+      return user?.name ? [user.name] : [];
+    }).filter(Boolean);
+    return [...new Set(names)];
+  };
+  return rows.sort((a, b) => Number(a.SortOrder || 0) - Number(b.SortOrder || 0)).map((row) => ({
+    eventId: String(row.EventId || "").trim(),
+    title: String(row.Title || "").trim(),
+    status: String(row.Status || "Not Started").trim(),
+    assignees: assigneeNames(normalizeTaskAssignmentIds(row.AssignedUserId, context))
+  }));
+}
+
 /** Convert historical task assignee values to immutable guest-id tokens. */
 export function normalizeWorkspaceTaskAssignments() {
   requireWorkspaceManager();

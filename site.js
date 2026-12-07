@@ -13,7 +13,7 @@ const HONEYMOON_OPTIONS = {
 };
 
 const HOME_RSVP = {
-  scriptUrl: "https://script.google.com/macros/s/AKfycbzLrFrFws7LjyIQd3CPnGgWcfiZYJKLCpgl0u8zCzkA9BPslb1W1I0RQpGQaWsGK5wg/exec",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbw7NkCbUkNRTS45QsU3Ot_Os_ajWFTYWeRX_PvegvLC6EfPitHTbj_husskFBzryYDL/exec",
   lookupUrl: "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/rsvp-lookup",
   submitUrl: "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/rsvp-submit",
   deadlineLabel: "Please reply by December 1, 2026."

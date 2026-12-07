@@ -4070,3 +4070,9 @@ h4#rsvp-volunteer-heading {
   .page-schedule .section-nav { left: auto; right: 1.5rem; }
   .page-schedule .section-nav.is-menu-open { left: auto; right: 1.25rem; width: min(17rem, calc(100vw - 2.5rem)); }
 }
+
+.personal-schedule-todos { margin-top: 1rem; }
+.personal-schedule-todos h4 { margin: 0 0 .5rem; font-family: inherit; }
+.personal-schedule-todos ul { margin: 0; padding-left: 1.25rem; }
+.personal-schedule-todos li { margin-bottom: .75rem; }
+.personal-schedule-todos li > span { display: block; }

@@ -19,10 +19,29 @@ async function bundle(file, globals = {}) {
     ["other", "Other guest", "2027-01-06T00:00:00Z", "", "", "", '{"individuals":["John Doe"]}', ""],
     ["tbd", "Time pending", "invalid", "", "", "", '{"groups":["Wedding Party"]}', ""]
   ];
+  const taskRows = [
+    ["Title", "EventId", "AssignedUserId", "Status", "SortOrder", "CompletionToken", "Notes"],
+    ["Place flowers", "early", "guest:guest-jane;user-john;guest-type:Wedding Party", "Done", 1, "secret-token", "private note"],
+    ["Private task", "private", "guest:guest-jane", "Not Started", 0, "private-token", ""],
+    ["Unassigned task", "early", "", "Not Started", 2, "", ""]
+  ];
+  const guestRows = [["Guest Id", "Name", "Type"], ["guest-jane", "Jane Doe", "Wedding Party"], ["guest-john", "John Doe", "Wedding Party"]];
+  const userRows = [["Id", "GuestId"], ["user-john", "guest-john"]];
+  const mockSheet = values => ({
+    getLastRow: () => values.length, getLastColumn: () => values[0].length,
+    getDataRange: () => ({ getValues: () => values.map(row => [...row]) }),
+    getRange: () => ({ getDisplayValues: () => [[...values[0]]] })
+  });
   const sheet = { getLastRow: () => rows.length, getDataRange: () => ({ getValues: () => rows.map(row => [...row]) }) };
   const api = await bundle("src/features/guest-schedule.ts", {
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => "" }) },
-    SpreadsheetApp: { getActive: () => ({ getSheetByName: () => sheet }) }
+    SpreadsheetApp: { getActive: () => ({ getSheetByName: name => {
+      if (name === "Planner V2 Events") return sheet;
+      if (name === "Planner V2 Tasks") return mockSheet(taskRows);
+      if (name === "Guests") return mockSheet(guestRows);
+      if (name === "Planner Users") return mockSheet(userRows);
+      return null;
+    } }) }
   });
   const jane = { name: "Jane Doe", type: "Family Caylor, Wedding Party" };
   assert(api.isGuestInvited('{"groups":[" wedding party "]}', jane));
@@ -36,6 +55,15 @@ async function bundle(file, globals = {}) {
   assert.equal(events[2].startsAt, "");
   assert(!Object.hasOwn(events[0], "invitees"));
   assert(!Object.hasOwn(events[0], "assignedUserIds"));
+  assert.equal(events[0].tasks.length, 2);
+  assert.equal(events[0].tasks[0].title, "Place flowers");
+  assert.deepEqual(Array.from(events[0].tasks[0].assignees), ["Jane Doe", "John Doe"]);
+  assert.equal(events[0].tasks[0].status, "Done");
+  assert.equal(events[0].tasks[1].assignees.length, 0);
+  assert.equal(events[1].tasks.length, 0);
+  const serialized = JSON.stringify(events);
+  for (const hidden of ["secret-token", "private-token", "private note", "Private task", "CompletionToken"]) assert(!serialized.includes(hidden));
+  console.log("PASS: event task linkage, guest/user/type assignees, duplicate names removed, unassigned tasks, private task fields excluded");
   console.log("PASS: individual/type matching, household isolation, deduplication, sorting, invalid dates, public field allowlist");
 
   const worker = (await bundle("wedding-planner-proxy/src/index.ts", { URL, Response, Request, fetch: async (input) => {
@@ -66,7 +94,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes" }] }] };
+  let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", tasks: [{ title: "Place <flowers>", assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z" },
@@ -93,6 +121,12 @@ async function bundle(file, globals = {}) {
   assert(html.includes("6:00 PM"));
   assert(html.includes("Photos &lt;script&gt;"));
   assert(html.includes("query=Garden"));
+  assert.equal((html.match(/6:00 PM/g) || []).length, 1);
+  assert(!html.includes("Central Time"));
+  assert(html.includes("Place &lt;flowers&gt;"));
+  assert(html.includes("Assigned to: Jane Doe, John Doe"));
+  assert(html.includes("Not assigned yet"));
+  assert(html.includes("Completed"));
   assert(html.includes("Monday boundary"));
   assert(html.includes("Sunday boundary"));
   assert(!html.includes("Before wedding week"));
