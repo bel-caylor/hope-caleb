@@ -1218,9 +1218,13 @@ function renderRsvpEditor(group) {
     rsvpVolunteerSection.hidden = !members.some((member) => isChurchMember(member));
   }
 
+  const expired = isRsvpExpired(group);
+  if (expired && rsvpPlusOneSection) rsvpPlusOneSection.hidden = true;
+  if (expired && rsvpVolunteerSection) rsvpVolunteerSection.hidden = true;
+  const contactSection = rsvpEditor.querySelector(".rsvp-contact-section");
+  if (contactSection) contactSection.hidden = expired;
   syncRsvpGuestExtrasLayout();
 
-  const expired = isRsvpExpired(group);
   const dinnerMessage = rsvpEditor.querySelector("[data-rsvp-dinner-message]");
   if (dinnerMessage) dinnerMessage.hidden = expired;
   const deadlineNotice = rsvpEditor.querySelector("[data-rsvp-deadline-notice]");
