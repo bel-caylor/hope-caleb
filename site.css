@@ -4076,3 +4076,27 @@ h4#rsvp-volunteer-heading {
 .personal-schedule-todos ul { margin: 0; padding-left: 1.25rem; }
 .personal-schedule-todos li { margin-bottom: .75rem; }
 .personal-schedule-todos li > span { display: block; }
+
+.page-schedule .schedule-status--loading {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--wine);
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 800;
+  margin: 1rem 0;
+}
+.schedule-status--loading::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.1em;
+  height: 1.1em;
+  border: 3px solid rgba(89, 0, 0, .18);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: schedule-loading-spin .8s linear infinite;
+}
+@keyframes schedule-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .schedule-status--loading::before { animation: none; }
+}

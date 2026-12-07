@@ -61,6 +61,7 @@
     lookup.hidden = false;
     eventsPanel.replaceChildren();
     document.querySelector("[data-schedule-name]").textContent = "Find your schedule";
+    status.className = "rsvp-status schedule-status--loading";
     status.textContent = "Finding your schedule…";
     const submit = form.querySelector("button");
     submit.disabled = true;
@@ -93,7 +94,10 @@
     } catch (error) {
       if (id === requestId) status.textContent = error.message || "Your schedule could not be loaded. Check your connection and try again.";
     } finally {
-      if (id === requestId) submit.disabled = false;
+      if (id === requestId) {
+        status.className = "rsvp-status";
+        submit.disabled = false;
+      }
     }
   }
 
@@ -106,6 +110,7 @@
   });
   document.querySelector("[data-schedule-switch]").addEventListener("click", () => {
     ++requestId;
+    status.className = "rsvp-status";
     clearRsvpGuestContext();
     clearTravelAccess();
     currentNames = null;
