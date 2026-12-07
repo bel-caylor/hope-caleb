@@ -2645,7 +2645,8 @@ h4#rsvp-volunteer-heading {
 }
 
 .meta.rsvp-deadline-notice {
-  color: #b42318;
+  color: var(--wine-soft);
+  font-weight: 700;
 }
 
 .rsvp-status:empty {
