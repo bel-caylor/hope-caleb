@@ -413,6 +413,9 @@ function mapBedRow(row: Record<string, unknown>) {
     wednesday: String(row.Wednesday || ""),
     thursday: String(row.Thursday || ""),
     friday: String(row.Friday || ""),
+    wednesdayGuests: String(row.WednesdayGuests || "[]"),
+    thursdayGuests: String(row.ThursdayGuests || "[]"),
+    fridayGuests: String(row.FridayGuests || "[]"),
     notes: String(row.Notes || ""),
     sortOrder: Number(row.SortOrder || DEFAULT_BED_SORT_ORDER[String(row.Id || "")] || 0),
     createdAt: toIsoString(row.CreatedAt),
@@ -976,8 +979,18 @@ export function saveBedAssignment(input: { id?: string; field?: string; value?: 
   requirePlannerAccess();
   const id = String(input.id || "").trim();
   const field = String(input.field || "");
-  if (!id || !["wednesday", "thursday", "friday"].includes(field)) {
+  if (!id || !["wednesday", "thursday", "friday", "wednesdayGuests", "thursdayGuests", "fridayGuests"].includes(field)) {
     throw new Error("Choose a bed and assignment night to save.");
+  }
+  if (field.endsWith("Guests")) {
+    let guests: unknown;
+    try { guests = JSON.parse(String(input.value || "[]")); } catch (_) { throw new Error("Choose guests from the guest list."); }
+    if (!Array.isArray(guests) || guests.some((id) => typeof id !== "string" || !/^\d+$/.test(id))) {
+      throw new Error("Choose guests from the guest list.");
+    }
+    const validRows = new Set(readRows(GUESTS_SHEET).map((_, index) => String(index + 2)));
+    if (guests.some((id) => !validRows.has(id))) throw new Error("A guest no longer exists. Refresh the planner.");
+    input.value = JSON.stringify([...new Set(guests)]);
   }
   const column = field[0].toUpperCase() + field.slice(1);
 
@@ -1019,6 +1032,9 @@ function saveBedRow(input: SaveBedInput) {
     Wednesday: String(input.wednesday ?? existing?.wednesday ?? "").trim(),
     Thursday: String(input.thursday || "").trim(),
     Friday: String(input.friday || "").trim(),
+    WednesdayGuests: existing?.wednesdayGuests || "[]",
+    ThursdayGuests: existing?.thursdayGuests || "[]",
+    FridayGuests: existing?.fridayGuests || "[]",
     Notes: String(input.notes || "").trim(),
     SortOrder: Number(existing?.sortOrder || DEFAULT_BED_SORT_ORDER[id] || 0),
     CreatedAt: existing?.createdAt || now,

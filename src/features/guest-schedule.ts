@@ -1,5 +1,5 @@
-import { PLANNER_V2_EVENTS_SHEET } from "../constants";
-import { getGuestScheduleTasksForEvents } from "./planner-v2";
+import { BEDS_SHEET, PLANNER_V2_EVENTS_SHEET } from "../constants";
+import { getGuestScheduleTasksForEvents, getScheduleEventAssignees } from "./planner-v2";
 import { readRows } from "../util/sheets";
 
 const normalized = (value: unknown) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -29,10 +29,13 @@ function eventDate(value: unknown) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : "";
 }
 
-export function getGuestSchedule(guest: { name: string; type: string }) {
-  const events = readRows(PLANNER_V2_EVENTS_SHEET)
-    .filter((row) => String(row.Title || "").trim() && isGuestInvited(row.Invitees, guest))
-    .map((row) => ({
+export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false) {
+  const rows = readRows(PLANNER_V2_EVENTS_SHEET)
+    .filter((row) => String(row.Title || "").trim() && (seeAll || isGuestInvited(row.Invitees, guest)));
+  const assignments = seeAll ? getScheduleEventAssignees(rows.map((row) => row.AssignedUserIds)) : [];
+  const events = rows
+    .map((row, index) => ({
+      ...(seeAll ? { assignees: assignments[index] } : {}),
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
       startsAt: eventDate(row.StartsAt), endsAt: eventDate(row.EndsAt),
       location: String(row.Location || "").trim(), notes: String(row.Notes || "").trim()
@@ -41,6 +44,18 @@ export function getGuestSchedule(guest: { name: string; type: string }) {
   const tasks = getGuestScheduleTasksForEvents(events.map((event) => event.id));
   return events.map((event) => ({
     ...event,
-    tasks: tasks.filter((task) => task.eventId === event.id).map(({ title, status, assignees }) => ({ title, status, assignees }))
+    tasks: tasks.filter((task) => task.eventId === event.id).map(({ title, status, assignees, photos }) => ({ title, status, assignees, photos }))
+  }));
+}
+
+/** Only explicit guest links are public; free-text notes and other occupants stay private. */
+export function getGuestLodging(guest: { rowNumber: string }) {
+  return readRows(BEDS_SHEET).flatMap((row) => ["Wednesday", "Thursday", "Friday"].flatMap((night) => {
+    let ids: unknown;
+    try { ids = JSON.parse(String(row[`${night}Guests`] || "[]")); } catch (_) { return []; }
+    if (!Array.isArray(ids) || !ids.includes(guest.rowNumber)) return [];
+    const rawUrl = String(row.URL || "").trim();
+    return [{ night, lodging: String(row.Lodging || ""), room: String(row.Room || ""),
+      bed: String(row.BedLabel || ""), url: /^https?:\/\//i.test(rawUrl) ? rawUrl : "" }];
   }));
 }

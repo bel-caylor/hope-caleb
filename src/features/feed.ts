@@ -11,7 +11,8 @@ import {
   RSVP_TAB_SHEET,
   TABLE_NUMBER_SHEET
 } from "../constants";
-import { getGuestSchedule } from "./guest-schedule";
+import { getGuestSchedulePhoto } from "./planner-v2";
+import { getGuestLodging, getGuestSchedule } from "./guest-schedule";
 import { requirePlannerAccess, requireScriptEditorAccess } from "../auth";
 import { ensureSheet, getCachedPublicRsvpLookupData, getSheetByName, invalidatePublicRsvpLookupCache, readDisplayRows, readRows, withSpreadsheetWriteLock } from "../util/sheets";
 
@@ -244,6 +245,8 @@ export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: s
   return { people: guests.map((guest) => ({
     name: guest.name,
     group: guest.group,
+    lodging: getGuestLodging(guest),
+    allEvents: getGuestSchedule(guest, true),
     events: getGuestSchedule(guest)
   })) };
 }
@@ -1555,4 +1558,13 @@ function findHeaderIndex(headers: string[], patterns: RegExp[], exclusions: stri
 
 function getCell(row: string[], index: number) {
   return index >= 0 ? String(row[index] || "").trim() : "";
+}
+
+export function lookupPublicGuestSchedulePhoto(firstName?: string, lastName?: string, photoId?: string) {
+  const people = lookupPublicGuestSchedule(firstName, lastName).people;
+  const allowed = photoId && people.some((person) => person.events.some((event) =>
+    event.tasks.some((task) => task.photos.some((photo) => photo.id === photoId))
+  ));
+  if (!allowed) throw new Error("This photo is not available on your schedule.");
+  return getGuestSchedulePhoto(photoId!);
 }

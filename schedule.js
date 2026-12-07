@@ -6,6 +6,7 @@
   const choices = document.querySelector("[data-schedule-choices]");
   const personPanel = document.querySelector("[data-schedule-person]");
   const eventsPanel = document.querySelector("[data-schedule-events]");
+  const seeAll = new URL(document.URL || "https://schedule.invalid/").searchParams.get("view") === "all";
   let requestId = 0;
   let currentNames;
   // Monday through Sunday of the wedding week, in Central Standard Time.
@@ -22,15 +23,23 @@
     personPanel.hidden = false;
     status.textContent = "";
     saveRsvpLookupNames(currentNames.firstName, currentNames.lastName);
-    document.querySelector("[data-schedule-name]").textContent = `${String(person.name || currentNames.firstName).trim().split(/\s+/)[0]}'s schedule`;
-    const events = (Array.isArray(person.events) ? person.events : [])
+    document.querySelector("[data-schedule-name]").textContent = seeAll ? "Everyone’s schedule" : `${String(person.name || currentNames.firstName).trim().split(/\s+/)[0]}'s schedule`;
+    const lodgingPanel = document.querySelector("[data-schedule-lodging]");
+    const lodging = Array.isArray(person.lodging) ? person.lodging : [];
+    lodgingPanel.hidden = seeAll || !lodging.length;
+    lodgingPanel.innerHTML = lodging.length ? `<article class="content-block"><h3>Where you're staying</h3>${lodging.map((stay) => {
+      const url = /^https?:\/\//i.test(String(stay.url || "")) ? stay.url : "";
+      return `<p><strong>${escapeHtml(stay.night)}</strong>: ${escapeHtml(stay.lodging)} · ${escapeHtml(stay.bed)}${stay.room ? ` (${escapeHtml(stay.room)})` : ""}${url ? ` <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">View lodging</a>` : ""}</p>`;
+    }).join("")}</article>` : "";
+    const scheduleEvents = seeAll ? person.allEvents : person.events;
+    const events = (Array.isArray(scheduleEvents) ? scheduleEvents : [])
       .filter((event) => {
         const start = Date.parse(event.startsAt);
         return start >= weekStart && start < weekEnd;
       })
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
     if (!events.length) {
-      eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed for wedding week</h3><p>Your invitation was found. No events are currently listed for you for January 4–10. Please check back.</p></article>';
+      eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed for wedding week</h3><p>No events are currently listed in this view for January 4–10. Please check back.</p></article>';
       return;
     }
     let lastDay = "";
@@ -40,7 +49,8 @@
       lastDay = day;
       const location = String(event.location || "").trim();
       const notes = String(event.notes || "").trim();
-      const hasDetails = Boolean(location || notes || (Array.isArray(event.tasks) && event.tasks.length));
+      const assignees = Array.isArray(event.assignees) ? event.assignees.filter((name) => String(name || "").trim()) : [];
+      const hasDetails = Boolean(seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
       if (!hasDetails) {
         return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
           <div class="personal-schedule-event-summary">
@@ -55,9 +65,10 @@
           <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
+          ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
-          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
+          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
     }).join("");
@@ -110,6 +121,56 @@
       }
     }
   }
+
+  let photoDialog;
+  let photoOpener;
+  let photoRequest = 0;
+  eventsPanel.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-schedule-photos]");
+    if (!button || !currentNames) return;
+    const photos = JSON.parse(button.getAttribute("data-schedule-photos"));
+    photoOpener = button;
+    if (!photoDialog) {
+      photoDialog = document.createElement("dialog");
+      photoDialog.className = "schedule-photo-dialog";
+      photoDialog.setAttribute("aria-label", "To-do photos");
+      photoDialog.innerHTML = '<form method="dialog"><button class="button button--light" autofocus>Close photos</button></form><div data-photo-content></div>';
+      document.body.append(photoDialog);
+      photoDialog.addEventListener("close", () => { ++photoRequest; photoOpener?.focus(); });
+      photoDialog.addEventListener("click", (click) => { if (click.target === photoDialog) photoDialog.close(); });
+    }
+    const id = ++photoRequest;
+    const names = { ...currentNames };
+    const content = photoDialog.querySelector("[data-photo-content]");
+    content.replaceChildren();
+    photoDialog.showModal();
+    for (const photo of photos) {
+      const frame = document.createElement("figure");
+      const message = document.createElement("p");
+      message.setAttribute("role", "status");
+      message.textContent = "Loading photo…";
+      frame.append(message);
+      content.append(frame);
+      try {
+        const url = new URL("guest-schedule", HOME_RSVP.lookupUrl);
+        url.searchParams.set("firstName", names.firstName);
+        url.searchParams.set("lastName", names.lastName);
+        url.searchParams.set("photoId", photo.id);
+        const response = await fetch(url, { cache: "no-store" });
+        const payload = await response.json();
+        if (id !== photoRequest) return;
+        if (!response.ok || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(payload.dataUrl || "")) throw new Error("Photo unavailable");
+        const img = document.createElement("img");
+        img.alt = photo.title || "To-do photo";
+        img.src = payload.dataUrl;
+        img.addEventListener("error", () => { message.textContent = "This photo could not be displayed."; });
+        img.addEventListener("load", () => { message.textContent = ""; });
+        frame.append(img);
+      } catch (_) {
+        if (id === photoRequest) message.textContent = "This photo could not be loaded. Close and try again.";
+      }
+    }
+  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

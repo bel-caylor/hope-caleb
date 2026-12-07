@@ -426,17 +426,7 @@ function getTaskAssignmentContext(assignMissingGuestIds = false): TaskAssignment
   return { guests, users };
 }
 
-/** Guest-facing task fields for events already matched by the invitation lookup.
- * Do not return planner contacts, internal assignments, notes, or completion tokens.
- */
-export function getGuestScheduleTasksForEvents(eventIds: string[]) {
-  const allowed = new Set(eventIds.filter(Boolean));
-  const rows = readRows(PLANNER_V2_TASKS_SHEET).filter((row) =>
-    allowed.has(String(row.EventId || "").trim()) && String(row.Title || "").trim()
-  );
-  if (!rows.length) return [];
-  const context = getTaskAssignmentContext();
-  const assigneeNames = (ids: string[]) => {
+function scheduleAssigneeNames(ids: string[], context: TaskAssignmentContext) {
     const names = ids.flatMap((id) => {
       const key = id.toLowerCase();
       if (key.startsWith("guest-type:")) {
@@ -451,12 +441,33 @@ export function getGuestScheduleTasksForEvents(eventIds: string[]) {
       return user?.name ? [user.name] : [];
     }).filter(Boolean);
     return [...new Set(names)];
-  };
+}
+
+export function getScheduleEventAssignees(values: unknown[]) {
+  const context = getTaskAssignmentContext();
+  return values.map((value) => scheduleAssigneeNames(normalizeTaskAssignmentIds(value, context), context));
+}
+
+/** Guest-facing task fields for events already matched by the invitation lookup.
+ * Do not return planner contacts, internal assignments, notes, or completion tokens.
+ */
+export function getGuestScheduleTasksForEvents(eventIds: string[]) {
+  const allowed = new Set(eventIds.filter(Boolean));
+  const rows = readRows(PLANNER_V2_TASKS_SHEET).filter((row) =>
+    allowed.has(String(row.EventId || "").trim()) && String(row.Title || "").trim()
+  );
+  if (!rows.length) return [];
+  const assets = readRows(PLANNER_V2_ASSETS_SHEET);
+  const context = getTaskAssignmentContext();
   return rows.sort((a, b) => Number(a.SortOrder || 0) - Number(b.SortOrder || 0)).map((row) => ({
     eventId: String(row.EventId || "").trim(),
     title: String(row.Title || "").trim(),
     status: String(row.Status || "Not Started").trim(),
-    assignees: assigneeNames(normalizeTaskAssignmentIds(row.AssignedUserId, context))
+    photos: assets.filter((asset) => String(row.Id || "").trim()
+      && String(asset.TaskId || "").trim() === String(row.Id).trim()
+      && String(asset.Id || "").trim() && extractDriveFileId(String(asset.AssetUrl || "")))
+      .map((asset) => ({ id: String(asset.Id).trim(), title: String(asset.Title || "Task photo").trim() })),
+    assignees: scheduleAssigneeNames(normalizeTaskAssignmentIds(row.AssignedUserId, context), context)
   }));
 }
 
@@ -1029,4 +1040,15 @@ function extractDriveFileId(value: string) {
   if (queryMatch?.[1]) return decodeURIComponent(queryMatch[1]);
   const pathMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
   return pathMatch?.[1] || "";
+}
+
+/** Caller must first verify the photo belongs to an invited event's task. */
+export function getGuestSchedulePhoto(id: string) {
+  const asset = readRows(PLANNER_V2_ASSETS_SHEET).find((row) => String(row.Id || "").trim() === id);
+  const fileId = asset && extractDriveFileId(String(asset.AssetUrl || ""));
+  if (!fileId) throw new Error("Photo not found.");
+  const blob = DriveApp.getFileById(fileId).getBlob();
+  const contentType = String(blob.getContentType() || "").toLowerCase();
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(contentType)) throw new Error("Unsupported photo type.");
+  return { dataUrl: `data:${contentType};base64,${Utilities.base64Encode(blob.getBytes())}` };
 }

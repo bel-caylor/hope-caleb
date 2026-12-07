@@ -79,6 +79,10 @@ export const BED_HEADERS = [
   "Wednesday",
   "Thursday",
   "Friday",
+  "WednesdayGuests",
+  "ThursdayGuests",
+  "FridayGuests",
+  "UpdatedAt",
   "Notes",
 ];
 export const TABLE_HEADERS = [

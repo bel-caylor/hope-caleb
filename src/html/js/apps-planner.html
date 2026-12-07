@@ -4643,7 +4643,18 @@
   }
 
   function hasActiveBedEdit() {
-    return bedSaveChains.size > 0 || Boolean(bedsListEl?.contains(document.activeElement));
+    return bedSaveChains.size > 0 || Boolean(bedsListEl?.querySelector("[data-bed-guest]:disabled")) || Boolean(bedsListEl?.contains(document.activeElement));
+  }
+
+  function renderBedGuestPicker(bed, night) {
+    let selected = [];
+    try { selected = JSON.parse(bed[`${night}Guests`] || "[]"); } catch (_) {}
+    if (!Array.isArray(selected)) selected = [];
+    const guests = cachedGuests.map((guest) => ({ id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest) }))
+      .filter((guest) => guest.name && guest.id !== "0").sort((a, b) => a.name.localeCompare(b.name));
+    return `<details><summary>Linked guests (${selected.length})</summary><div style="max-height:220px;overflow:auto;min-width:180px">
+      ${guests.map((guest) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" data-bed-guest="${escapeHtml(guest.id)}" data-bed-link-id="${escapeHtml(bed.id)}" data-bed-night="${night}" ${selected.includes(guest.id) ? "checked" : ""}>${escapeHtml(guest.name)}</label>`).join("") || '<p>No guests loaded.</p>'}
+    </div></details>`;
   }
 
   function renderBedsTable() {
@@ -4666,6 +4677,7 @@
     }, []);
 
     bedsListEl.innerHTML = `
+      <p class="meta">Link guests under each night to show their cabin and bed on their personal schedules. Existing text is kept as a planning note.</p>
       <div class="guest-table-wrap bed-table-wrap">
         <table class="guest-table bed-table">
           <thead>
@@ -4691,6 +4703,7 @@
                       data-bed-id="${escapeHtml(bed.id)}"
                       data-bed-field="thursday"
                       placeholder="Unassigned">
+                    ${renderBedGuestPicker(bed, "thursday")}
                   </td>
                   <td>
                     <input
@@ -4701,6 +4714,7 @@
                       data-bed-id="${escapeHtml(bed.id)}"
                       data-bed-field="friday"
                       placeholder="Unassigned">
+                    ${renderBedGuestPicker(bed, "friday")}
                   </td>
                 </tr>
               `).join("")}
@@ -11713,6 +11727,26 @@ function sortTables(items) {
     setActivePlannerPanel("beds");
     openBedModal("Edit Bed", bed);
     setStatus(bedStatusEl, `Editing ${bed.lodging} ${bed.room} ${bed.bedLabel}.`, "success");
+  });
+
+  bedsListEl.addEventListener("change", async (event) => {
+    const input = event.target.closest("[data-bed-guest]");
+    if (!input) return;
+    const container = input.closest("details");
+    const inputs = [...container.querySelectorAll("[data-bed-guest]")];
+    const value = JSON.stringify(inputs.filter((item) => item.checked).map((item) => item.dataset.bedGuest));
+    inputs.forEach((item) => { item.disabled = true; });
+    setStatus(bedsInlineStatusEl, "Saving linked guests…", "pending");
+    try {
+      const saved = await backendRequest("saveBedAssignment", { id: input.dataset.bedLinkId, field: `${input.dataset.bedNight}Guests`, value });
+      upsertCachedBed(saved, { render: false });
+      savePlannerSessionCache();
+      container.querySelector("summary").textContent = `Linked guests (${inputs.filter((item) => item.checked).length})`;
+      setStatus(bedsInlineStatusEl, "Linked guests saved. Their schedules will show this cabin and bed.", "success");
+    } catch (error) {
+      input.checked = !input.checked;
+      setStatus(bedsInlineStatusEl, error.message || "Unable to save linked guests.", "error");
+    } finally { inputs.forEach((item) => { item.disabled = false; }); }
   });
 
   bedsListEl.addEventListener("input", (event) => {

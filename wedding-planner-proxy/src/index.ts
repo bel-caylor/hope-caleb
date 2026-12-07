@@ -105,12 +105,14 @@ async function proxyGuestSchedule(url: URL, env: Env, origin: string) {
   try {
     const upstream = new URL(`${base}/exec`);
     upstream.searchParams.set("lookup", "schedule");
+    const photoId = url.searchParams.get("photoId");
+    if (photoId) upstream.searchParams.set("photoId", photoId);
     upstream.searchParams.set("firstName", firstName);
     upstream.searchParams.set("lastName", lastName);
     const result = await fetch(upstream.toString(), { headers: { Accept: "application/json" } });
     if (!result.ok) throw new Error("Schedule unavailable");
-    const payload = await result.json() as { people?: unknown; ok?: boolean };
-    if (payload.ok === false || !Array.isArray(payload.people)) throw new Error("Invalid schedule response");
+    const payload = await result.json() as { people?: unknown; ok?: boolean; dataUrl?: unknown };
+    if (payload.ok === false || (photoId ? typeof payload.dataUrl !== "string" : !Array.isArray(payload.people))) throw new Error("Invalid schedule response");
     const response = jsonResponse(payload, origin);
     response.headers.set("Cache-Control", "no-store");
     return response;

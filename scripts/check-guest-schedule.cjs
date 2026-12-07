@@ -19,12 +19,17 @@ async function bundle(file, globals = {}) {
     ["other", "Other guest", "2027-01-06T00:00:00Z", "", "", "", '{"individuals":["John Doe"]}', ""],
     ["tbd", "Time pending", "invalid", "", "", "", '{"groups":["Wedding Party"]}', ""]
   ];
+  rows[4][7] = "guest:guest-john";
   const taskRows = [
     ["Title", "EventId", "AssignedUserId", "Status", "SortOrder", "CompletionToken", "Notes"],
     ["Place flowers", "early", "guest:guest-jane;user-john;guest-type:Wedding Party", "Done", 1, "secret-token", "private note"],
     ["Private task", "private", "guest:guest-jane", "Not Started", 0, "private-token", ""],
     ["Unassigned task", "early", "", "Not Started", 2, "", ""]
   ];
+  taskRows[0].push("Id");
+  taskRows[1].push("task-flowers");
+  taskRows[2].push("task-private");
+  taskRows[3].push("task-chairs");
   const guestRows = [["Guest Id", "Name", "Type"], ["guest-jane", "Jane Doe", "Wedding Party"], ["guest-john", "John Doe", "Wedding Party"]];
   const userRows = [["Id", "GuestId"], ["user-john", "guest-john"]];
   const mockSheet = values => ({
@@ -38,11 +43,30 @@ async function bundle(file, globals = {}) {
     SpreadsheetApp: { getActive: () => ({ getSheetByName: name => {
       if (name === "Planner V2 Events") return sheet;
       if (name === "Planner V2 Tasks") return mockSheet(taskRows);
+      if (name === "Planner V2 Assets") return mockSheet([
+        ["Id", "TaskId", "Title", "AssetUrl"],
+        ["photo-flowers", "task-flowers", "Flowers", "https://drive.google.com/file/d/flowers/view"],
+        ["photo-private", "task-private", "Private photo", "https://drive.google.com/file/d/private/view"],
+        ["photo-invalid", "task-flowers", "Invalid", "javascript:bad()"]
+      ]);
+      if (name === "Beds") return mockSheet([
+        ["Lodging", "Room", "BedLabel", "ThursdayGuests", "FridayGuests", "URL", "Notes"],
+        ["Cabin #3", "Bedroom", "Queen Bed", '["2"]', '["3"]', "https://example.com/cabin", "Private note"],
+        ["House", "Guest room", "Bunk Bed", "invalid", '["2"]', "javascript:bad()", "Other guests"]
+      ]);
       if (name === "Guests") return mockSheet(guestRows);
       if (name === "Planner Users") return mockSheet(userRows);
       return null;
     } }) }
   });
+  const stays = api.getGuestLodging({ rowNumber: "2" });
+  assert.equal(stays.length, 2);
+  assert.equal(stays[0].night, "Thursday");
+  assert.equal(stays[0].lodging, "Cabin #3");
+  assert.equal(stays[1].url, "");
+  assert.equal(api.getGuestLodging({ rowNumber: "99" }).length, 0);
+  assert(!JSON.stringify(stays).includes("Private note"));
+  console.log("PASS: lodging night linkage, guest isolation, malformed links, unsafe URL and private fields excluded");
   const jane = { name: "Jane Doe", type: "Family Caylor, Wedding Party" };
   assert(api.isGuestInvited('{"groups":[" wedding party "]}', jane));
   assert(api.isGuestInvited('{"individuals":["JANE DOE"]}', jane));
@@ -51,12 +75,21 @@ async function bundle(file, globals = {}) {
     assert.equal(api.isGuestInvited(invitations, jane), false, invitations);
   }
   const events = api.getGuestSchedule(jane);
+  const allEvents = api.getGuestSchedule(jane, true);
+  assert(allEvents.some((event) => event.id === "other"));
+  assert.deepEqual(Array.from(allEvents.find((event) => event.id === "other").assignees), ["John Doe"]);
+  assert(!JSON.stringify(allEvents).includes("guest:guest-john"));
+
   assert.deepEqual(Array.from(events, e => e.id), ["early", "late", "tbd"]);
   assert.equal(events[2].startsAt, "");
   assert(!Object.hasOwn(events[0], "invitees"));
   assert(!Object.hasOwn(events[0], "assignedUserIds"));
   assert.equal(events[0].tasks.length, 2);
   assert.equal(events[0].tasks[0].title, "Place flowers");
+  assert.equal(events[0].tasks[0].photos.length, 1);
+  assert.equal(events[0].tasks[0].photos[0].id, "photo-flowers");
+  assert(!JSON.stringify(events).includes("photo-private"));
+  assert(!JSON.stringify(events).includes("AssetUrl"));
   assert.deepEqual(Array.from(events[0].tasks[0].assignees), ["Jane Doe", "John Doe"]);
   assert.equal(events[0].tasks[0].status, "Done");
   assert.equal(events[0].tasks[1].assignees.length, 0);
@@ -85,7 +118,7 @@ async function bundle(file, globals = {}) {
   function element() { return { hidden: false, innerHTML: "", textContent: "", listeners: {}, children: [],
     addEventListener(type, fn) { this.listeners[type] = fn; },
     replaceChildren() { this.children = []; this.innerHTML = ""; }, append(child) { this.children.push(child); }, focus() {} }; }
-  const selectors = ["form", "lookup", "status", "choices", "person", "events", "name", "refresh", "switch"];
+  const selectors = ["form", "lookup", "status", "choices", "person", "events", "lodging", "name", "refresh", "switch"];
   selectors.forEach(key => elements.set(`[data-schedule-${key}]`, element()));
   const form = elements.get("[data-schedule-form]");
   form.elements = { firstName: { value: "Jane" }, lastName: { value: "Doe" } };
@@ -94,7 +127,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", tasks: [{ title: "Place <flowers>", assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
+  let payload = { people: [{ name: "Jane <Doe>", lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
@@ -116,6 +149,10 @@ async function bundle(file, globals = {}) {
   await settle();
   assert.equal(saved.firstName, "Jane");
   assert.equal(elements.get("[data-schedule-name]").textContent, "Jane's schedule");
+  const lodgingHtml = elements.get("[data-schedule-lodging]").innerHTML;
+  assert(lodgingHtml.includes("Cabin &lt;3&gt;"));
+  assert(lodgingHtml.includes("Queen Bed"));
+  assert(!lodgingHtml.includes("javascript:"));
   const html = elements.get("[data-schedule-events]").innerHTML;
   assert(html.includes("Thursday, January 7"));
   assert(html.includes("6:00 PM"));
@@ -132,6 +169,8 @@ async function bundle(file, globals = {}) {
   assert(html.includes("<strong>Check chairs</strong></li>"));
   assert(!html.includes("Not assigned yet"));
   assert(html.includes("Completed"));
+  assert(html.includes("data-schedule-photos="));
+  assert(html.includes("View photos for Place &lt;flowers&gt;"));
   assert(html.includes("Monday boundary"));
   assert(html.includes("Sunday boundary"));
   assert(!html.includes("Before wedding week"));
@@ -158,5 +197,20 @@ async function bundle(file, globals = {}) {
   assert(cleared);
   assert(elements.get("[data-schedule-person]").hidden);
   assert.equal(elements.get("[data-schedule-events]").innerHTML, "");
+  context.document.URL = "https://example.com/schedule.html?view=all";
+  payload = { people: [{ name: "Jane", events: [], allEvents: [
+    { title: "Everyone event", startsAt: "2027-01-08T00:00:00Z", assignees: ["John <Doe>"], tasks: [] },
+    { title: "Unassigned event", startsAt: "2027-01-08T01:00:00Z", assignees: [], tasks: [] }
+  ] }] };
+  vm.runInNewContext(fs.readFileSync("schedule.js", "utf8"), context);
+  await settle();
+  const allHtml = elements.get("[data-schedule-events]").innerHTML;
+  assert(allHtml.includes("Everyone event"));
+  assert(allHtml.includes("John &lt;Doe&gt;"));
+  assert(allHtml.includes("Not assigned yet"));
+  assert.equal(elements.get("[data-schedule-name]").textContent, "Everyone’s schedule");
+  assert(!allHtml.includes("personal-schedule-event--plain"));
+  assert(elements.get("[data-schedule-lodging]").hidden);
+  console.log("PASS: see-all view, event assignment names, unassigned events, escaped names, personal lodging hidden");
   console.log("PASS: wedding week boundaries, collapsed event details, returning guest, Central Time date boundary, escaped content, maps, missing name, duplicate names, empty schedule, switch person");
 })().catch(error => { console.error(error); process.exitCode = 1; });

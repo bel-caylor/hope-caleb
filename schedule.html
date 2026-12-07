@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=schedule-header-4">
+  <link rel="stylesheet" href="site.css?v=schedule-see-all-5">
   <script src="site.js?v=personal-schedule-1" defer></script>
-  <script src="schedule.js?v=personal-schedule-1" defer></script>
+  <script src="schedule.js?v=see-all-3" defer></script>
 </head>
 <body class="page-schedule">
     <header class="site-header" id="top">
@@ -24,6 +24,7 @@
   <main class="personal-schedule-main">
     <section class="section" aria-labelledby="schedule-title">
       <p class="eyebrow">Wedding week schedule</p>
+      <nav class="schedule-view-links" aria-label="Schedule view"><a href="schedule.html">My schedule</a> · <a href="schedule.html?view=all">See all</a></nav>
       <div class="personal-schedule-heading-row">
         <h2 id="schedule-title" data-schedule-name>Find your schedule</h2>
         <div class="personal-schedule-toolbar">
@@ -43,6 +44,7 @@
       <p data-schedule-status class="rsvp-status" role="status" aria-live="polite"></p>
       <div data-schedule-choices class="rsvp-group-list" hidden></div>
       <div data-schedule-person hidden>
+        <section data-schedule-lodging hidden></section>
         <div data-schedule-events></div>
         <p class="meta">Your events are based on your invitation. If something looks missing, please contact Hope, Caleb, or Belinda.</p>
       </div>
