@@ -8,6 +8,9 @@
   const eventsPanel = document.querySelector("[data-schedule-events]");
   let requestId = 0;
   let currentNames;
+  // Monday through Sunday of the wedding week, in Central Standard Time.
+  const weekStart = Date.parse("2027-01-04T00:00:00-06:00");
+  const weekEnd = Date.parse("2027-01-11T00:00:00-06:00");
   const dateOptions = { timeZone: "America/Chicago" };
   const time = (value) => new Date(value).toLocaleTimeString("en-US", { ...dateOptions, hour: "numeric", minute: "2-digit" });
   const dateKey = (value) => new Date(value).toLocaleDateString("en-CA", dateOptions);
@@ -21,26 +24,34 @@
     status.textContent = "";
     saveRsvpLookupNames(currentNames.firstName, currentNames.lastName);
     document.querySelector("[data-schedule-name]").textContent = `${person.name}'s schedule`;
-    const events = (Array.isArray(person.events) ? person.events : []).slice().sort((a, b) =>
-      (validDate(a.startsAt) ? a.startsAt : "9999").localeCompare(validDate(b.startsAt) ? b.startsAt : "9999"));
+    const events = (Array.isArray(person.events) ? person.events : [])
+      .filter((event) => {
+        const start = Date.parse(event.startsAt);
+        return start >= weekStart && start < weekEnd;
+      })
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
     if (!events.length) {
-      eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed yet</h3><p>Your invitation was found. Detailed events have not been added for you yet. Please check back.</p></article>';
+      eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed for wedding week</h3><p>Your invitation was found. No events are currently listed for you for January 4–10. Please check back.</p></article>';
       return;
     }
     let lastDay = "";
     eventsPanel.innerHTML = events.map((event) => {
-      const scheduled = validDate(event.startsAt);
-      const day = scheduled ? dateKey(event.startsAt) : "unscheduled";
-      const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${scheduled ? escapeHtml(dayLabel(event.startsAt)) : "Time to be confirmed"}</h3>` : "";
+      const day = dateKey(event.startsAt);
+      const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${escapeHtml(dayLabel(event.startsAt))}</h3>` : "";
       lastDay = day;
       const end = validDate(event.endsAt) ? ` – ${dateKey(event.endsAt) !== day ? escapeHtml(dayLabel(event.endsAt)) + ", " : ""}${escapeHtml(time(event.endsAt))}` : "";
       const location = String(event.location || "");
-      return `${heading}<article class="content-block personal-schedule-event">
-        <p class="eyebrow">${scheduled ? escapeHtml(time(event.startsAt)) + end : "Time to be confirmed"}</p>
-        <h4>${escapeHtml(event.title)}</h4>
-        ${location ? `<p>${escapeHtml(location)}</p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}">View map</a>` : ""}
-        ${event.notes ? `<p class="personal-schedule-notes">${escapeHtml(event.notes)}</p>` : ""}
-      </article>`;
+      return `${heading}<details class="content-block personal-schedule-event" name="wedding-events">
+        <summary class="personal-schedule-event-summary">
+          <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
+          <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
+        </summary>
+        <div class="personal-schedule-event-details">
+          <p>${escapeHtml(time(event.startsAt))}${end} · Central Time</p>
+          ${location ? `<p>${escapeHtml(location)}</p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}">View map</a>` : "<p>Location to be confirmed.</p>"}
+          ${event.notes ? `<p class="personal-schedule-notes">${escapeHtml(event.notes)}</p>` : ""}
+        </div>
+      </details>`;
     }).join("");
   }
 

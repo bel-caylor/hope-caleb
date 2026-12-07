@@ -67,6 +67,13 @@ async function bundle(file, globals = {}) {
   form.querySelector = () => submit;
   let saved, cleared = false;
   let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes" }] }] };
+  payload.people[0].events.push(
+    { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
+    { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z" },
+    { title: "Sunday boundary", startsAt: "2027-01-11T05:59:59Z" },
+    { title: "After wedding week", startsAt: "2027-01-11T06:00:00Z" },
+    { title: "Undated event", startsAt: "" }
+  );
   const context = {
     document: { querySelector: s => elements.get(s), createElement: element }, URL,
     HOME_RSVP: { lookupUrl: "https://proxy.test/rsvp-lookup" },
@@ -85,6 +92,14 @@ async function bundle(file, globals = {}) {
   assert(html.includes("6:00 PM"));
   assert(html.includes("Photos &lt;script&gt;"));
   assert(html.includes("query=Garden"));
+  assert(html.includes("Monday boundary"));
+  assert(html.includes("Sunday boundary"));
+  assert(!html.includes("Before wedding week"));
+  assert(!html.includes("After wedding week"));
+  assert(!html.includes("Undated event"));
+  assert(html.includes('<details class="content-block personal-schedule-event"'));
+  assert(html.includes('<summary class="personal-schedule-event-summary">'));
+  assert(!html.includes(" open"));
   assert(!elements.get("[data-schedule-person]").hidden);
   payload = { people: [] };
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
@@ -93,10 +108,10 @@ async function bundle(file, globals = {}) {
   form.listeners.submit({ preventDefault() {} }); await settle();
   assert.equal(elements.get("[data-schedule-choices]").children.length, 2);
   elements.get("[data-schedule-choices]").children[0].listeners.click();
-  assert(elements.get("[data-schedule-events]").innerHTML.includes("No events listed yet"));
+  assert(elements.get("[data-schedule-events]").innerHTML.includes("No events listed for wedding week"));
   elements.get("[data-schedule-switch]").listeners.click();
   assert(cleared);
   assert(elements.get("[data-schedule-person]").hidden);
   assert.equal(elements.get("[data-schedule-events]").innerHTML, "");
-  console.log("PASS: returning guest, Central Time date boundary, escaped content, maps, missing name, duplicate names, empty schedule, switch person");
+  console.log("PASS: wedding week boundaries, collapsed event details, returning guest, Central Time date boundary, escaped content, maps, missing name, duplicate names, empty schedule, switch person");
 })().catch(error => { console.error(error); process.exitCode = 1; });
