@@ -1,6 +1,6 @@
 import { BED_HEADERS, BEDS_SHEET, EVENT_HEADERS, EVENT_LIST_HEADERS, EVENT_LISTS_SHEET, EVENTS_SHEET, GUESTS_SHEET, PEOPLE_HEADERS, PEOPLE_SHEET, REHEARSAL_SLIDE_HEADERS, REHEARSAL_SLIDES_SHEET, SHOT_HEADERS, SHOTS_SHEET, TABLE_HEADERS, TABLES_SHEET, TABLE_LAYOUT_HEADERS, TABLE_LAYOUT_SHEET, TODO_HEADERS, TODO_SHEET } from "../constants";
 import { requirePlannerAccess } from "../auth";
-import { createId, deleteRowById, ensureSheet, getSheetByName, invalidatePublicRsvpLookupCache, readRows, toIsoString, upsertRow } from "../util/sheets";
+import { createId, deleteRowById, ensureSheet, getSheetByName, invalidatePublicRsvpLookupCache, readRows, toIsoString, upsertRow, withSpreadsheetWriteLock } from "../util/sheets";
 
 type SavePersonInput = {
   id?: string;
@@ -972,7 +972,36 @@ export function listBeds() {
     .map(mapBedRow);
 }
 
+export function saveBedAssignment(input: { id?: string; field?: string; value?: string }) {
+  requirePlannerAccess();
+  const id = String(input.id || "").trim();
+  const field = String(input.field || "");
+  if (!id || !["wednesday", "thursday", "friday"].includes(field)) {
+    throw new Error("Choose a bed and assignment night to save.");
+  }
+  const column = field[0].toUpperCase() + field.slice(1);
+
+  return withSpreadsheetWriteLock(() => {
+    const sheet = ensureBedsSheet();
+    const rows = sheet.getDataRange().getValues();
+    const headers = rows[0].map((value) => String(value || "").trim());
+    const idIndex = headers.indexOf("Id");
+    const rowIndex = rows.findIndex((row, index) => index > 0 && String(row[idIndex] || "").trim() === id);
+    if (rowIndex < 1) throw new Error("This bed no longer exists. Refresh the planner and try again.");
+
+    // Write only the edited cell: other nights and sheet formulas remain intact.
+    sheet.getRange(rowIndex + 1, headers.indexOf(column) + 1).setValue(String(input.value || "").trim());
+    sheet.getRange(rowIndex + 1, headers.indexOf("UpdatedAt") + 1).setValue(new Date().toISOString());
+    SpreadsheetApp.flush();
+    return mapBedRow(readRows(BEDS_SHEET)[rowIndex - 1]);
+  });
+}
+
 export function saveBed(input: SaveBedInput) {
+  return withSpreadsheetWriteLock(() => saveBedRow(input));
+}
+
+function saveBedRow(input: SaveBedInput) {
   requirePlannerAccess();
   ensureBedsSheet();
 

@@ -225,6 +225,7 @@
   let workspaceDraftRefineRecognition = null;
   const workspaceInlineVoiceRecognitions = new Map();
   const bedSaveChains = new Map();
+  let bedEditRevision = 0;
   // Completion clicks can happen faster than an Apps Script write completes.
   // Keep one save pipeline per task so an older "checked" response cannot
   // repaint a newer "unchecked" choice.
@@ -4641,7 +4642,12 @@
     `).join("");
   }
 
+  function hasActiveBedEdit() {
+    return bedSaveChains.size > 0 || Boolean(bedsListEl?.contains(document.activeElement));
+  }
+
   function renderBedsTable() {
+    if (hasActiveBedEdit()) return;
     if (!cachedBeds.length) {
       bedsListEl.innerHTML = '<p class="meta">No bed rows were found in the `Beds` sheet yet.</p>';
       return;
@@ -4712,17 +4718,10 @@
     }
 
     setStatus(bedsInlineStatusEl, "Saving bed assignment...", "pending");
-    return backendRequest("saveBed", {
+    return backendRequest("saveBedAssignment", {
       id: String(bed.id || "").trim(),
-      lodging: String(bed.lodging || "").trim(),
-      room: String(bed.room || "").trim(),
-      bedLabel: String(bed.bedLabel || "").trim(),
-      bedType: String(bed.bedType || "").trim(),
-      capacity: Number(bed.capacity || 0),
-      wednesday: field === "wednesday" ? String(value || "").trim() : String(bed.wednesday || "").trim(),
-      thursday: field === "thursday" ? String(value || "").trim() : String(bed.thursday || "").trim(),
-      friday: field === "friday" ? String(value || "").trim() : String(bed.friday || "").trim(),
-      notes: String(bed.notes || "").trim()
+      field,
+      value: String(value || "").trim()
     });
   }
 
@@ -4735,10 +4734,6 @@
       return "bed-table__cell-input bed-table__cell-input--question";
     }
     return "bed-table__cell-input";
-  }
-
-  function getBedCellKey(bedId, field) {
-    return `${String(bedId || "").trim()}:${String(field || "").trim()}`;
   }
 
   function applyBedInputAppearance(input) {
@@ -4759,7 +4754,7 @@
 
     const bedId = String(input.dataset.bedId || "").trim();
     const field = String(input.dataset.bedField || "").trim();
-    const key = getBedCellKey(bedId, field);
+    const key = bedId;
     const nextValue = String(value || "").trim();
     const previousValue = String(input.dataset.bedValue || "").trim();
 
@@ -4768,25 +4763,32 @@
       return;
     }
 
+    bedEditRevision += 1;
     const previousChain = bedSaveChains.get(key) || Promise.resolve();
-    const nextChain = previousChain.finally(async () => {
+    const nextChain = previousChain.catch(() => {}).then(async () => {
       setStatus(bedsInlineStatusEl, "Saving bed assignment...", "");
       setCachedBedField(bedId, field, nextValue);
       applyBedInputAppearance(input);
       const savedBed = await saveBedInlineAssignment(bedId, field, nextValue);
       upsertCachedBed(savedBed, { render: false });
       input.dataset.bedValue = String(savedBed?.[field] || "").trim();
-      input.value = String(savedBed?.[field] || "").trim();
+      if (String(input.value || "").trim() === nextValue) {
+        input.value = input.dataset.bedValue;
+      }
+      savePlannerSessionCache();
       applyBedInputAppearance(input);
       setStatus(bedsInlineStatusEl, "Bed assignments saved.", "success");
     }).catch((error) => {
       setCachedBedField(bedId, field, previousValue);
-      input.value = previousValue;
+      if (String(input.value || "").trim() === nextValue) input.value = previousValue;
       applyBedInputAppearance(input);
       throw error;
     });
 
-    bedSaveChains.set(key, nextChain.catch(() => {}));
+    const trackedChain = nextChain.catch(() => {}).finally(() => {
+      if (bedSaveChains.get(key) === trackedChain) bedSaveChains.delete(key);
+    });
+    bedSaveChains.set(key, trackedChain);
     return nextChain;
   }
 
@@ -8998,6 +9000,7 @@
   }
 
   async function refreshPlannerCollections() {
+    const bedRevision = bedEditRevision;
     const requests = [
       {
         key: "people",
@@ -9035,7 +9038,9 @@
         label: "Beds",
         run: () => backendRequest("listBeds", {}),
         apply: (items) => {
-          cachedBeds = Array.isArray(items) ? items : [];
+          if (!hasActiveBedEdit() && bedRevision === bedEditRevision) {
+            cachedBeds = Array.isArray(items) ? items : [];
+          }
         }
       },
       {
@@ -9296,6 +9301,7 @@
 
   function maybeLoadPlannerData() {
     if (currentView !== "planner" || !canUsePlanner()) return Promise.resolve();
+    if (hasActiveBedEdit()) return Promise.resolve();
     if (plannerRefreshPromise) return plannerRefreshPromise;
     if (plannerDataReady && Date.now() - plannerLastRefreshAt < PLANNER_REFRESH_INTERVAL_MS) return Promise.resolve();
     plannerRefreshPromise = loadPlannerData().finally(() => { plannerRefreshPromise = null; });
@@ -9324,8 +9330,11 @@
     try {
       let usedBootstrap = false;
       try {
+        const bedRevision = bedEditRevision;
         const snapshot = await backendRequest("getPlannerBootstrap", {});
         if (!snapshot?.profile?.signedIn) throw new Error("Please sign in with Google first.");
+        // A refresh may have started before the user began typing or saving.
+        if (hasActiveBedEdit() || bedRevision !== bedEditRevision) return;
         applyPlannerBootstrap(snapshot);
         usedBootstrap = true;
         setStatus(plannerSyncStatusEl, "Planner data synced from Google Sheets.", "success");
@@ -10314,6 +10323,7 @@ function sortTables(items) {
     try {
       requirePlannerAccess();
       setStatus(bedStatusEl, "Saving bed assignment...", "pending");
+      bedEditRevision += 1;
       const data = Object.fromEntries(new FormData(bedForm).entries());
       const bedId = String(data.id || "").trim() || createClientId("bed");
       const existingBed = cachedBeds.find((item) => item.id === bedId);
