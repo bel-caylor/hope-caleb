@@ -4100,3 +4100,16 @@ h4#rsvp-volunteer-heading {
 @media (prefers-reduced-motion: reduce) {
   .schedule-status--loading::before { animation: none; }
 }
+
+/* Personal schedule presentation. */
+.page-schedule .section::after { content: none; }
+.page-schedule .personal-schedule-main > .section > .eyebrow,
+.page-schedule #schedule-title {
+  text-align: left;
+  margin-left: 0;
+}
+.page-schedule [data-schedule-lodging] h3 {
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 800;
+  text-align: left;
+}
