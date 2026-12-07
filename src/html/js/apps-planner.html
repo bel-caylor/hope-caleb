@@ -4650,10 +4650,11 @@
     let selected = [];
     try { selected = JSON.parse(bed[`${night}Guests`] || "[]"); } catch (_) {}
     if (!Array.isArray(selected)) selected = [];
-    const guests = cachedGuests.map((guest) => ({ id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest) }))
+    const guests = cachedGuests.filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes")
+      .map((guest) => ({ id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest) }))
       .filter((guest) => guest.name && guest.id !== "0").sort((a, b) => a.name.localeCompare(b.name));
     return `<details><summary>Linked guests (${selected.length})</summary><div style="max-height:220px;overflow:auto;min-width:180px">
-      ${guests.map((guest) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" data-bed-guest="${escapeHtml(guest.id)}" data-bed-link-id="${escapeHtml(bed.id)}" data-bed-night="${night}" ${selected.includes(guest.id) ? "checked" : ""}>${escapeHtml(guest.name)}</label>`).join("") || '<p>No guests loaded.</p>'}
+      ${guests.map((guest) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" data-bed-guest="${escapeHtml(guest.id)}" data-bed-link-id="${escapeHtml(bed.id)}" data-bed-night="${night}" ${selected.includes(guest.id) ? "checked" : ""}>${escapeHtml(guest.name)}</label>`).join("") || '<p>No guests have RSVP’d as attending yet.</p>'}
     </div></details>`;
   }
 
