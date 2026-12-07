@@ -4160,9 +4160,10 @@ h4#rsvp-volunteer-heading {
   .page-schedule .section-nav__schedule-brand {
     position: fixed;
     top: 1.35rem;
-    right: 1.25rem;
+    right: 4.7rem;
     z-index: 29;
-    width: 6.25rem;
+    width: max-content;
+    white-space: nowrap;
     padding: 0;
     color: var(--palette-brown);
     font-size: 1.3rem;
@@ -4173,7 +4174,7 @@ h4#rsvp-volunteer-heading {
   .page-schedule .section-nav.section-nav .section-nav__menu-toggle {
     position: fixed;
     top: .8rem;
-    right: 8rem;
+    right: 1.25rem;
     left: auto;
   }
   .page-schedule .personal-schedule-main > .section > .eyebrow { padding-right: 11rem; }
