@@ -4178,3 +4178,8 @@ h4#rsvp-volunteer-heading {
   }
   .page-schedule .personal-schedule-main > .section > .eyebrow { padding-right: 11rem; }
 }
+
+/* Only expandable schedule events get an indicator. */
+.personal-schedule-event-summary::after { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+.personal-schedule-event--plain .personal-schedule-event-summary { cursor: default; }
+.personal-schedule-event--plain .personal-schedule-event-summary::after { content: none; }

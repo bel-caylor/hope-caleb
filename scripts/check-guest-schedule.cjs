@@ -97,7 +97,7 @@ async function bundle(file, globals = {}) {
   let payload = { people: [{ name: "Jane <Doe>", events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", tasks: [{ title: "Place <flowers>", assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
-    { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z" },
+    { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
     { title: "Sunday boundary", startsAt: "2027-01-11T05:59:59Z" },
     { title: "After wedding week", startsAt: "2027-01-11T06:00:00Z" },
     { title: "Undated event", startsAt: "" }
@@ -139,6 +139,11 @@ async function bundle(file, globals = {}) {
   assert(!html.includes("Undated event"));
   assert(html.includes('<details class="content-block personal-schedule-event"'));
   assert(html.includes('<summary class="personal-schedule-event-summary">'));
+  assert.equal((html.match(/personal-schedule-event--plain/g) || []).length, 2);
+  const plainEvents = [...html.matchAll(/<article class="content-block personal-schedule-event personal-schedule-event--plain">([\s\S]*?)<\/article>/g)];
+  assert(plainEvents.some((match) => match[1].includes("Monday boundary")));
+  assert(plainEvents.every((match) => !match[1].includes("<summary") && !match[1].includes("personal-schedule-event-details")));
+
   assert(!html.includes(" open"));
   assert(!elements.get("[data-schedule-person]").hidden);
   payload = { people: [] };

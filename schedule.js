@@ -39,6 +39,16 @@
       const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${escapeHtml(dayLabel(event.startsAt))}</h3>` : "";
       lastDay = day;
       const location = String(event.location || "").trim();
+      const notes = String(event.notes || "").trim();
+      const hasDetails = Boolean(location || notes || (Array.isArray(event.tasks) && event.tasks.length));
+      if (!hasDetails) {
+        return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
+          <div class="personal-schedule-event-summary">
+            <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
+            <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
+          </div>
+        </article>`;
+      }
       return `${heading}<details class="content-block personal-schedule-event" name="wedding-events">
         <summary class="personal-schedule-event-summary">
           <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
@@ -46,7 +56,7 @@
         </summary>
         <div class="personal-schedule-event-details">
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
-          ${event.notes ? `<p class="personal-schedule-notes">${escapeHtml(event.notes)}</p>` : ""}
+          ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
           ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
