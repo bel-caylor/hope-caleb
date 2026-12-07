@@ -4113,3 +4113,33 @@ h4#rsvp-volunteer-heading {
   font-weight: 800;
   text-align: left;
 }
+
+/* Keep the personal schedule title and actions together. */
+.section-nav__schedule-brand { display: none; }
+.personal-schedule-heading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.personal-schedule-heading-row .personal-schedule-toolbar { display: none; }
+.personal-schedule-main:has([data-schedule-person]:not([hidden])) .personal-schedule-toolbar { display: flex; }
+@media (max-width: 900px) {
+  .page-schedule .site-header { display: none; }
+  .page-schedule .personal-schedule-main > .section { padding-top: 1rem; }
+  .page-schedule .personal-schedule-main > .section > .eyebrow { padding-right: 3.5rem; }
+  .page-schedule .section-nav__schedule-brand {
+    display: block;
+    margin: 0;
+    padding: .5rem .75rem;
+    color: var(--white);
+    font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: 2rem;
+    line-height: 1.2;
+    text-align: right;
+  }
+  .page-schedule .personal-schedule-heading-row #schedule-title { font-size: clamp(1.7rem, 5.5vw, 3rem); }
+  .page-schedule .personal-schedule-toolbar > div { flex-wrap: nowrap; gap: .35rem; }
+  .page-schedule .personal-schedule-toolbar .button { padding: .65rem .7rem; white-space: nowrap; }
+}

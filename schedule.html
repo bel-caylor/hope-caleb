@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=schedule-layout-2">
+  <link rel="stylesheet" href="site.css?v=schedule-header-3">
   <script src="site.js?v=personal-schedule-1" defer></script>
   <script src="schedule.js?v=personal-schedule-1" defer></script>
 </head>
@@ -24,7 +24,12 @@
   <main class="personal-schedule-main">
     <section class="section" aria-labelledby="schedule-title">
       <p class="eyebrow">Wedding week schedule</p>
-      <h2 id="schedule-title" data-schedule-name>Find your schedule</h2>
+      <div class="personal-schedule-heading-row">
+        <h2 id="schedule-title" data-schedule-name>Find your schedule</h2>
+        <div class="personal-schedule-toolbar">
+          <div><button class="button button--light" type="button" data-schedule-refresh>Refresh</button> <button class="button button--light" type="button" data-schedule-switch>Not you?</button></div>
+        </div>
+      </div>
       <article class="content-block" data-schedule-lookup>
         <h2>Find your schedule</h2>
         <p>Use the same name as your invitation. No new RSVP is needed.</p>
@@ -39,9 +44,6 @@
       <p data-schedule-status class="rsvp-status" role="status" aria-live="polite"></p>
       <div data-schedule-choices class="rsvp-group-list" hidden></div>
       <div data-schedule-person hidden>
-        <div class="personal-schedule-toolbar">
-          <div><button class="button button--light" type="button" data-schedule-refresh>Refresh</button> <button class="button button--light" type="button" data-schedule-switch>Not you?</button></div>
-        </div>
         <div data-schedule-events></div>
         <p class="meta">Your events are based on your invitation. If something looks missing, please contact Hope, Caleb, or Belinda.</p>
       </div>
