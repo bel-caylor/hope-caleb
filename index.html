@@ -213,7 +213,6 @@
           <div class="rsvp-group-list" data-rsvp-group-list></div>
         </article>
         <article class="content-block rsvp-card rsvp-card--editor" data-rsvp-editor hidden>
-          <p class="rsvp-status" data-rsvp-deadline-notice role="status" hidden></p>
           <form data-rsvp-response-form novalidate>
             <input type="hidden" name="group">
             <input type="hidden" name="lookupFirstName">
@@ -221,7 +220,8 @@
             <p class="meta rsvp-welcome" data-rsvp-welcome hidden></p>
             <div class="rsvp-attendance rsvp-form-section--details">
               <h4>Dinner RSVP</h4>
-              <p class="meta">You’re welcome to join us for dinner and the celebration<br class="rsvp-message-break"> even if you can’t attend the ceremony.</p>
+              <p class="meta" data-rsvp-dinner-message>You’re welcome to join us for dinner and the celebration<br class="rsvp-message-break"> even if you can’t attend the ceremony.</p>
+              <p class="meta rsvp-deadline-notice" data-rsvp-deadline-notice role="status" hidden></p>
               <div class="rsvp-party-members" data-rsvp-members></div>
             </div>
             <div class="rsvp-form-grid" data-rsvp-guest-extras>

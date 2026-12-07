@@ -1221,6 +1221,8 @@ function renderRsvpEditor(group) {
   syncRsvpGuestExtrasLayout();
 
   const expired = isRsvpExpired(group);
+  const dinnerMessage = rsvpEditor.querySelector("[data-rsvp-dinner-message]");
+  if (dinnerMessage) dinnerMessage.hidden = expired;
   const deadlineNotice = rsvpEditor.querySelector("[data-rsvp-deadline-notice]");
   if (deadlineNotice) {
     deadlineNotice.textContent = expired ? RSVP_EXPIRED_MESSAGE : "";
