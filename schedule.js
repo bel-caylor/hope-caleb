@@ -38,16 +38,16 @@
       const day = dateKey(event.startsAt);
       const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${escapeHtml(dayLabel(event.startsAt))}</h3>` : "";
       lastDay = day;
-      const location = String(event.location || "");
+      const location = String(event.location || "").trim();
       return `${heading}<details class="content-block personal-schedule-event" name="wedding-events">
         <summary class="personal-schedule-event-summary">
           <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
           <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
-          ${location ? `<p>${escapeHtml(location)}</p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}">View map</a>` : "<p>Location to be confirmed.</p>"}
+          ${location ? `<p>${escapeHtml(location)}</p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}">View map</a>` : ""}
           ${event.notes ? `<p class="personal-schedule-notes">${escapeHtml(event.notes)}</p>` : ""}
-          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong><span>Assigned to: ${Array.isArray(task.assignees) && task.assignees.length ? task.assignees.map(escapeHtml).join(", ") : "Not assigned yet"}</span>${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
+          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
     }).join("");

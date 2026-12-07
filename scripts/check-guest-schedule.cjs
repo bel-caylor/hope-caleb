@@ -124,8 +124,11 @@ async function bundle(file, globals = {}) {
   assert.equal((html.match(/6:00 PM/g) || []).length, 1);
   assert(!html.includes("Central Time"));
   assert(html.includes("Place &lt;flowers&gt;"));
-  assert(html.includes("Assigned to: Jane Doe, John Doe"));
-  assert(html.includes("Not assigned yet"));
+  assert(html.includes(" — Jane Doe, John Doe"));
+  assert(!html.includes("Assigned to:"));
+  assert(!html.includes("Location to be confirmed"));
+  assert(html.includes("<strong>Check chairs</strong></li>"));
+  assert(!html.includes("Not assigned yet"));
   assert(html.includes("Completed"));
   assert(html.includes("Monday boundary"));
   assert(html.includes("Sunday boundary"));
