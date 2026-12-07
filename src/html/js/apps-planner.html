@@ -10549,13 +10549,15 @@ function sortTables(items) {
     for (let index = 0; index < plusOneCount; index += 1) {
       names.push(index === 0 && plusOneName ? plusOneName : `Plus one${plusOneCount > 1 ? ` ${index + 1}` : ""}`);
     }
+    const childNames = childrenNote.split(/[,;\n]+|\s+&\s+|\s+and\s+/i)
+      .map((name) => name.trim()).filter(Boolean);
     for (let index = 0; index < childrenCount; index += 1) {
-      names.push(index === 0 && childrenNote ? `Child — ${childrenNote}` : `Child${childrenCount > 1 ? ` ${index + 1}` : ""}`);
+      names.push(childNames[index] || `Child${childrenCount > 1 ? ` ${index + 1}` : ""}`);
     }
 
     const savedGuestCount = Number.parseInt(rsvp.guests || "", 10);
     const count = members.length
-      ? names.length + plusOneCount + childrenCount
+      ? names.length
       : Number.isNaN(savedGuestCount) ? names.length : savedGuestCount;
     if (count < 1) return [];
     while (names.length < count) names.push("Guest (name not recorded)");
