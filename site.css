@@ -4031,8 +4031,8 @@ h4#rsvp-volunteer-heading {
 .personal-schedule-main { max-width: 900px; margin: 0 auto; }
 .personal-schedule-main #schedule-title { font-size: clamp(2.3rem, 6vw, 3.6rem); }
 .personal-schedule-main form > button { margin-top: 1rem; }
-.personal-schedule-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.personal-schedule-day { margin: 2rem 0 1rem; }
+.personal-schedule-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; }
+.personal-schedule-day { margin: 2rem 0 1rem; font-weight: 700; }
 .personal-schedule-event { margin-bottom: 1rem; text-align: left; }
 .personal-schedule-event-summary { display: flex; align-items: baseline; gap: .85rem; cursor: pointer; list-style: none; text-align: left; }
 .personal-schedule-event-summary::-webkit-details-marker { display: none; }
@@ -4045,7 +4045,7 @@ h4#rsvp-volunteer-heading {
 .personal-schedule-event-details > :last-child { margin-bottom: 0; }
 .personal-schedule-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .personal-schedule-intro { padding-top: 0; }
-@media (max-width: 600px) { .personal-schedule-toolbar { align-items: flex-start; flex-direction: column; } }
+.personal-schedule-toolbar > div { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 
 /* A compact text header keeps the personal itinerary close to the top. */
 .page-schedule .site-header { min-height: 0; color: var(--palette-brown); }
