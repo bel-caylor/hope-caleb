@@ -637,6 +637,11 @@ if (rsvpLookupForm && rsvpResponseForm) {
       return;
     }
 
+    if (isRsvpExpired(selectedGroup)) {
+      setRsvpStatus(rsvpSubmitStatus, RSVP_EXPIRED_MESSAGE, "error");
+      return;
+    }
+
     const memberInputs = Array.from(rsvpResponseForm.querySelectorAll("[data-rsvp-member-select]"));
     const weddingSelections = memberInputs.reduce((acc, input) => {
       const guestName = input.getAttribute("data-guest-name") || "";
@@ -1046,6 +1051,15 @@ function selectRsvpGroup(group) {
   renderRsvpEditor(group);
 }
 
+const RSVP_EXPIRED_MESSAGE = "The RSVP deadline has passed. If you'd like to discuss your attendance, please reach out to Hope, Caleb, or Belinda. We'd be happy to hear from you.";
+
+function isRsvpExpired(group) {
+  const member = group.members?.find((guest) =>
+    guest.firstName === rsvpState.lookupFirstName && guest.lastName === rsvpState.lookupLastName
+  );
+  return normalizeLookupAnswer(member ? member.rsvp : group.weddingRsvp) !== "attending";
+}
+
 function renderRsvpEditor(group) {
   if (!rsvpEditor || !rsvpResponseForm || !rsvpMembers) {
     return;
@@ -1205,6 +1219,16 @@ function renderRsvpEditor(group) {
   }
 
   syncRsvpGuestExtrasLayout();
+
+  const expired = isRsvpExpired(group);
+  const deadlineNotice = rsvpEditor.querySelector("[data-rsvp-deadline-notice]");
+  if (deadlineNotice) {
+    deadlineNotice.textContent = expired ? RSVP_EXPIRED_MESSAGE : "";
+    deadlineNotice.hidden = !expired;
+  }
+  rsvpResponseForm.querySelectorAll("input, select, textarea, button").forEach((control) => {
+    if (control !== rsvpChangePartyButton) control.disabled = expired;
+  });
 
   setRsvpStatus(rsvpSubmitStatus, "", "");
   rsvpEditor.hidden = false;
