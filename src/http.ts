@@ -247,7 +247,7 @@ function isWriteRpcMethod(method: string) {
   return new Set([
     "savePerson", "saveBed", "saveEvent", "saveShot", "deleteShot",
     "saveTodo", "uploadTodoImage", "deleteTodo", "uploadRehearsalSlideImage", "saveRehearsalSlide", "deleteRehearsalSlide", "saveEventList", "deleteEventList",
-    "saveTable", "saveTableReservedOpenSeats", "saveGuestTableAssignment", "saveGuestTableAssignments",
+    "savePlusOneTableAssignment", "saveTable", "saveTableReservedOpenSeats", "saveGuestTableAssignment", "saveGuestTableAssignments",
     "saveGuestDetails", "syncGuestSummarySheets", "syncGroupsSheet", "savePlannerRsvpCorrection",
     "initializePlannerWorkspace", "saveWorkspaceUser", "importLegacyPeopleToWorkspaceUsers", "syncPlannerUsersToGuests", "normalizeWorkspaceTaskAssignments",
     "archiveLegacyPlanningData", "saveWorkspaceEvent", "deleteWorkspaceEvent", "saveWorkspaceTask",

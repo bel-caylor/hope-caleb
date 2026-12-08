@@ -2021,7 +2021,7 @@
       <option value="">Select a ${escapeHtml(guestTypeLabel)}</option>
       ${eligibleGuests.map((guest) => `
         <option value="${escapeHtml(String(guest.rowNumber || ""))}">
-          ${escapeHtml(guest.name)}
+          ${escapeHtml(guest.name)}${guest.plusOneLabel ? ` (${escapeHtml(guest.plusOneLabel)})` : ""}
         </option>
       `).join("")}
     `;
@@ -6334,7 +6334,7 @@
       .filter((guest) => guest.rowNumber && guest.name)
       .filter((guest) => getRsvpGroup(guest.attending) === "yes")
       .filter((guest) => !guest.tableNumber)
-      .reduce((total, guest) => total + 1 + (isPlusOneAttending(guest.plusOneRsvp) ? 1 : 0), 0);
+      .length + getUnlistedPlusOnes().length;
   }
 
   function getDashboardRsvps() {
@@ -9627,7 +9627,7 @@ function sortTables(items) {
       return false;
     }
 
-    if (tableAcceptsAnyGuest(table)) {
+    if (guest.sourceKey || tableAcceptsAnyGuest(table)) {
       return true;
     }
 
@@ -9765,6 +9765,23 @@ function sortTables(items) {
     `;
   }
 
+  function getUnlistedPlusOnes() {
+    const existingNames = new Set(cachedGuests.map((row) => getGuestDisplayName(row).trim().toLowerCase()));
+    const existingKeys = new Set(cachedGuests.map((row) => String(row[findGuestColumn(row, /^Seating Plus One Key$/i)] || "")));
+    return getLatestRsvpSubmissions().flatMap((rsvp) => {
+      const group = String(rsvp.group || rsvp.name || "Guest").trim();
+      const count = Math.max(0, Number.parseInt(rsvp.plusOneCount || "0", 10) || 0);
+      const host = cachedGuests.find((row) => getGuestDisplayName(row) === rsvp.name);
+      const type = host ? getGuestTypeValue(host) : "Plus One";
+      return Array.from({ length: count }, (_, index) => {
+        const name = index === 0 && String(rsvp.plusOneName || "").trim()
+          ? String(rsvp.plusOneName).trim() : `${group}'s plus one${count > 1 ? ` ${index + 1}` : ""}`;
+        const sourceKey = JSON.stringify([group, index]);
+        return { rowNumber: `plus:${sourceKey}`, sourceKey, name, type, attending: "Yes", tableNumber: "", plusOneLabel: `plus one of ${group}` };
+      }).filter((guest) => !existingKeys.has(guest.sourceKey) && !existingNames.has(guest.name.toLowerCase()));
+    });
+  }
+
   function getEligibleGuestsForTable(table) {
     return cachedGuests
       .map((row) => ({
@@ -9776,6 +9793,7 @@ function sortTables(items) {
         tableNumber: getGuestTableNumber(row)
       }))
       .filter((guest) => guest.rowNumber && guest.name)
+      .concat(getUnlistedPlusOnes())
       .filter((guest) => canGuestSitAtTable(guest, table))
       .filter((guest) => getRsvpGroup(guest.attending) === "yes")
       .filter((guest) => !guest.tableNumber)
@@ -9785,7 +9803,9 @@ function sortTables(items) {
   async function addGuestToTable(table, guestRowNumber, seatNumber = "") {
     const tableName = String(table.tableName || "").trim();
     const tableId = String(table.id || "").trim();
-    const nextRowNumber = Number(guestRowNumber || 0);
+    const plusOne = String(guestRowNumber || "").startsWith("plus:")
+      ? getUnlistedPlusOnes().find((guest) => guest.rowNumber === guestRowNumber) : null;
+    const nextRowNumber = plusOne ? -1 : Number(guestRowNumber || 0);
     const requestedSeatNumber = Number(seatNumber || 0);
     if (!tableName || !nextRowNumber) {
       return;
@@ -9803,6 +9823,16 @@ function sortTables(items) {
       if (requestedSeatNumber < 1 || requestedSeatNumber > Number(table.count || 0)) {
         throw new Error("That seat is outside this table's range.");
       }
+    }
+
+    if (plusOne) {
+      await backendRequest("savePlusOneTableAssignment", {
+        name: plusOne.name, sourceKey: plusOne.sourceKey, type: plusOne.type,
+        tableName, tableOrder: nextOrder
+      });
+      await clearReservedOpenSeatIfNeeded(tableId, nextOrder);
+      await loadPlannerData();
+      return;
     }
 
     await backendRequest("saveGuestTableAssignment", {

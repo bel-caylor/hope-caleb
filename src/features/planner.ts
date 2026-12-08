@@ -1456,3 +1456,51 @@ export function initializeBedsSheet() {
     seeded: sheet.getLastRow() > 1
   };
 }
+
+// Create a durable guest row so plus ones use the same seating and moving controls.
+export function savePlusOneTableAssignment(input: { name?: string; sourceKey?: string; type?: string; tableName?: string; tableOrder?: number }) {
+  requirePlannerAccess();
+  return withSpreadsheetWriteLock(() => {
+    const sheet = getSheetByName(GUESTS_SHEET);
+    if (!sheet) throw new Error("Guests sheet not found.");
+    const name = String(input.name || "").trim();
+    const sourceKey = String(input.sourceKey || "").trim();
+    if (!name || !sourceKey) throw new Error("Missing plus-one details.");
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(String);
+    const nameCol = headers.findIndex((header) => /^(name|guest name|full name)$/i.test(header.trim())) + 1;
+    if (!nameCol) throw new Error("Guests sheet is missing its name column.");
+    const keyCol = ensureColumnCaseInsensitive(sheet, headers, "Seating Plus One Key");
+    const rsvpCol = ensureColumnCaseInsensitive(sheet, headers, "RSVP");
+    const typeCol = ensureColumnCaseInsensitive(sheet, headers, "Type");
+    const tableCol = ensureColumnCaseInsensitive(sheet, headers, "Table Number");
+    const orderCol = ensureColumnCaseInsensitive(sheet, headers, "Table Order");
+    const rows = sheet.getDataRange().getDisplayValues();
+    const tableName = String(input.tableName || "").trim();
+    const seat = Number(input.tableOrder || 0);
+    const table = listTables().find((item) => item.tableName === tableName);
+    if (!table || !Number.isInteger(seat) || seat < 1 || seat > Number(table.count || 0)) {
+      throw new Error("Select a valid table seat.");
+    }
+    if (rows.some((row, i) => i > 0 && row[tableCol - 1] === tableName && Number(row[orderCol - 1]) === seat)) {
+      throw new Error("That seat is already taken. Refresh the dashboard.");
+    }
+    let index = rows.findIndex((row, i) => i > 0 && row[keyCol - 1] === sourceKey);
+    if (index < 0) index = rows.findIndex((row, i) => i > 0 && String(row[nameCol - 1] || "").trim().toLowerCase() === name.toLowerCase());
+    if (index > 0) {
+      if (String(rows[index][tableCol - 1] || "").trim()) throw new Error("This guest already has a seat. Refresh the dashboard to see it.");
+    } else {
+      index = sheet.getLastRow();
+      const row = Array(sheet.getLastColumn()).fill("");
+      row[nameCol - 1] = name;
+      row[keyCol - 1] = sourceKey;
+      row[rsvpCol - 1] = "Yes";
+      row[typeCol - 1] = String(input.type || "Plus One");
+      sheet.getRange(index + 1, 1, 1, row.length).setValues([row]);
+    }
+    sheet.getRange(index + 1, keyCol).setValue(sourceKey);
+    sheet.getRange(index + 1, tableCol).setValue(String(input.tableName || "").trim());
+    sheet.getRange(index + 1, orderCol).setValue(Number(input.tableOrder || 0));
+    invalidatePublicRsvpLookupCache();
+    return { rowNumber: index + 1 };
+  });
+}
