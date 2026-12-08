@@ -1876,11 +1876,17 @@
     tableSectionEl.value = sections.includes(selectedSection) ? selectedSection : sections[0];
   }
 
+  function setTableSaveStatus(message, state) {
+    setStatus(tableStatusEl, message, state);
+    setStatus(document.querySelector("#tableSaveStatus"), message, state);
+  }
+
   function openTableModal(table = null) {
     clearTableForm();
     const isEditing = Boolean(table);
     document.querySelector("#tableModalTitle").textContent = isEditing ? "Edit Table" : "Add Table";
     tableForm.querySelector('button[type="submit"]').textContent = isEditing ? "Save Changes" : "Add Table";
+    setStatus(document.querySelector("#tableSaveStatus"), "", "");
     renderTableSectionOptions(String(table?.location || ""));
     tableForm.elements.namedItem("shape").value = isTableRound(table) ? "round" : "rectangular";
     if (table) {
@@ -11089,14 +11095,11 @@ function sortTables(items) {
     const previousTables = cachedTables;
     try {
       requirePlannerAccess();
-      setStatus(tableStatusEl, "Saving table...", "pending");
+      setTableSaveStatus("Saving table...", "pending");
       const data = Object.fromEntries(new FormData(tableForm).entries());
       const selectedTypes = Array.from(tableForm.querySelectorAll('input[name="type"]:checked'))
         .map((input) => String(input.value || "").trim())
         .filter(Boolean);
-      if (!selectedTypes.length) {
-        throw new Error("Select at least one type.");
-      }
       const tableName = String(data.tableName || "").trim();
       const tableId = String(data.id || "").trim() || createClientId("table");
       const existingTable = cachedTables.find((item) => String(item.id || "").trim() === tableId);
@@ -11145,16 +11148,16 @@ function sortTables(items) {
       }
       savePlannerSessionCache();
       tableForm.reset();
-      setStatus(tableStatusEl, "Table saved to Google Sheets.", "success");
+      setTableSaveStatus("Table saved to Google Sheets.", "success");
       setActivePlannerPanel("tables");
       window.setTimeout(() => {
         closeTableModal();
-        setStatus(tableStatusEl, "Table saved to Google Sheets.", "success");
+        setTableSaveStatus("Table saved to Google Sheets.", "success");
       }, 250);
     } catch (error) {
       cachedTables = previousTables;
       rerenderTableData();
-      setStatus(tableStatusEl, error.message || "Unable to save table.", "error");
+      setTableSaveStatus(error.message || "Unable to save table.", "error");
     }
   });
 

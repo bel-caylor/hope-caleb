@@ -8238,13 +8238,15 @@
               </label>
               <label>Order <input name="order" type="number" min="1" step="1" required></label>
               <fieldset class="type-options">
-                <legend>Type</legend>
+                <legend>Guest types (optional)</legend>
+                <p class="meta">Leave unchecked to allow any guest type.</p>
                 <div id="tableTypeOptions" class="type-options__grid"></div>
               </fieldset>
               <label>Seats <input name="count" type="number" min="1" step="1" required></label>
               <div class="toolbar">
                 <button class="button" type="submit">Save Table</button>
               </div>
+              <p class="status" id="tableSaveStatus" aria-live="polite"></p>
             </form>
           </div>
         </section>
