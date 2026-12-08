@@ -4293,6 +4293,68 @@
         transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, opacity 160ms ease;
       }
 
+      /* Keep the seating overview dense while preserving usable controls. */
+      #tablesList .table-control-row {
+        padding: 0.65rem 0.85rem;
+        gap: 0.5rem;
+      }
+
+      #tablesList .table-control-row__title {
+        gap: 0.15rem;
+      }
+
+      #tablesList .table-control-row__title h3 {
+        font-size: 1.3rem;
+        line-height: 1.15;
+      }
+
+      #tablesList .table-control-row__details {
+        gap: 0.15rem 0.65rem;
+      }
+
+      #tablesList .table-control-row .meta,
+      #tablesList .table-control-row .button {
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+
+      #tablesList .table-control-row .button {
+        padding: 0.45rem 0.65rem;
+      }
+
+      #tablesList .table-assignment-list {
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+      }
+
+      #tablesList .table-seat {
+        padding: 0.35rem 0.4rem;
+        gap: 0.25rem;
+        border-radius: 0.6rem;
+      }
+
+      #tablesList .table-assignment-row {
+        flex-wrap: nowrap;
+        gap: 0.15rem;
+      }
+
+      #tablesList .table-assignment-row strong {
+        font-size: 0.8rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+
+      #tablesList .table-assignment-row__plus-one {
+        font-size: 0.7rem;
+      }
+
+      #tablesList .table-drag-handle,
+      #tablesList .table-remove-button {
+        min-width: 1.5rem;
+        min-height: 1.75rem;
+        padding: 0.15rem;
+      }
+
       .table-seat.is-drag-source {
         opacity: 0.55;
       }
