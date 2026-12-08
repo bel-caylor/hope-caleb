@@ -5222,10 +5222,10 @@
                 <p class="meta">${assignedGuests.length} assigned</p>
               </div>
             </div>
-            <button class="button button--light table-layout-toggle" type="button" data-toggle-table-horizontal data-table-id="${escapeHtml(String(table.id || ""))}" aria-pressed="${isTableHorizontal(table)}">${isTableHorizontal(table) ? "Use 2 columns" : "Use 8 columns"}</button>
+            <button class="button button--light table-layout-toggle" type="button" data-toggle-table-horizontal data-table-id="${escapeHtml(String(table.id || ""))}" aria-pressed="${isTableHorizontal(table)}">${isTableHorizontal(table) ? "Use 2 columns" : "Use 2 rows"}</button>
             <button class="button button--light" type="button" data-edit-table data-table-id="${escapeHtml(String(table.id || ""))}">Edit</button>
           </div>
-          <div class="table-assignment-list ${isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
+          <div class="table-assignment-list ${isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" style="--table-row-columns: ${Math.max(1, Math.ceil(seatCount / 2))}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
             ${renderTableSeatGrid(table, assignedGuests, seatCount)}
           </div>
         </article>

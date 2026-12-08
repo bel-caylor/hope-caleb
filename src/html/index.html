@@ -4268,7 +4268,7 @@
       @media (min-width: 1200px) {
         .table-layout-toggle { display: inline-flex; }
         .table-assignment-list--horizontal {
-          grid-template-columns: repeat(8, minmax(0, 1fr));
+          grid-template-columns: repeat(var(--table-row-columns, 1), minmax(0, 1fr));
           gap: 0.5rem;
         }
         .table-assignment-list--horizontal .table-seat {
