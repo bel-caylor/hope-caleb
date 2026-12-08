@@ -10586,6 +10586,41 @@ function sortTables(items) {
     }
   });
 
+  document.querySelector("#refreshTables")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = "Refreshing…";
+    setStatus(tableStatusEl, "Loading tables and seat order from Google Sheets…", "pending");
+    try {
+      requirePlannerAccess();
+      // Read both sources directly; do not reuse the saved planner snapshot
+      // or the automatic refresh interval after spreadsheet edits.
+      const [tables, feed] = await Promise.all([
+        backendRequest("listTables", {}),
+        backendRequest("listPlannerDashboardFeed", {})
+      ]);
+      cachedTables = sortTables(Array.isArray(tables) ? tables : []);
+      cachedRsvps = normalizeRsvps(feed);
+      cachedGuests = normalizeGuests(feed);
+      rsvpFeedConnected = true;
+      renderPlannerData();
+      renderRsvps();
+      renderGuests();
+      renderTables();
+      renderVolunteers();
+      renderTableTypeOptions();
+      renderEventAssignedTypeOptions(collectEventAssignedToFormValue());
+      rerenderGuestDrivenEventUi();
+      savePlannerSessionCache();
+      setStatus(tableStatusEl, "Tables and seat order refreshed from Google Sheets.", "success");
+    } catch (error) {
+      setStatus(tableStatusEl, error.message || "Unable to refresh tables. Try again.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh from spreadsheet";
+    }
+  });
+
   function getRsvpEditMembers(rsvp) {
     return String(rsvp?.groupMembers || "").split("|")
       .map((entry) => entry.trim()).filter(Boolean)

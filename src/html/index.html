@@ -7688,10 +7688,11 @@
               <h3>Tables</h3>
             </div>
             <p class="meta tables-unseated-status" id="tablesUnseatedCount"></p>
+            <button class="button button--light" type="button" id="refreshTables">Refresh from spreadsheet</button>
             <button class="button button--light" type="button" id="openTableSetup">Table setup</button>
             <button class="button button--icon" type="button" id="openTableModal" aria-label="Add table">+</button>
           </div>
-          <p class="status" id="tableStatus"></p>
+          <p class="status" id="tableStatus" aria-live="polite"></p>
           <details id="tablesUnseatedDetails">
             <summary>People not seated</summary>
             <ul id="tablesUnseatedList"></ul>
