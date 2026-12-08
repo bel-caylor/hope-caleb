@@ -94,7 +94,8 @@ export const TABLE_HEADERS = [
   "Count",
   "Reserved Open Seat Positions",
   "CreatedAt",
-  "UpdatedAt"
+  "UpdatedAt",
+  "Shape"
 ];
 export const TABLE_LAYOUT_HEADERS = ["Id", "Section Count", "Room Layout", "Section 1", "Section 2", "Section 3", "Section 4", "Section 5", "UpdatedAt"];
 export const TODO_HEADERS = [

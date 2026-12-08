@@ -94,6 +94,7 @@ type SaveEventListInput = {
 };
 
 type SaveTableInput = {
+  shape?: string;
   id?: string;
   tableName?: string;
   location?: string;
@@ -471,6 +472,10 @@ function mapEventListRow(row: Record<string, unknown>) {
   };
 }
 
+function normalizeTableShape(value: unknown): "round" | "rectangular" {
+  return String(value || "").trim().toLowerCase() === "round" ? "round" : "rectangular";
+}
+
 function mapTableRow(row: Record<string, unknown>) {
   const rawLocation = String(row.Location || "").trim();
   const rawType = String(row.Type || "").trim();
@@ -483,6 +488,7 @@ function mapTableRow(row: Record<string, unknown>) {
     order: Number(row.Order || 0),
     type: rawLocation ? rawType : normalizedLegacySide ? "" : rawType,
     count: Number(row.Count || 0),
+    shape: normalizeTableShape(row.Shape),
     reservedOpenSeatPositions: String(row["Reserved Open Seat Positions"] || "").trim(),
     createdAt: toIsoString(row.CreatedAt),
     updatedAt: toIsoString(row.UpdatedAt)
@@ -603,6 +609,7 @@ function normalizeTablesSheet() {
 
   const normalizedRows = rawRows.map((row) => {
     const usedIndexes = new Set<number>();
+    const shape = normalizeTableShape(pickColumnValue(row, findHeaderIndexes(headerValues, "Shape"), usedIndexes));
     const hasLocationHeader = findHeaderIndexes(headerValues, "Location").length > 0;
     const hasOrderHeader = findHeaderIndexes(headerValues, "Order").length > 0;
     const createdAtIndexes = findHeaderIndexes(headerValues, "CreatedAt");
@@ -662,7 +669,8 @@ function normalizeTablesSheet() {
       count,
       reservedOpenSeatPositions,
       createdAt,
-      updatedAt
+      updatedAt,
+      shape
     ];
   });
 
@@ -1219,6 +1227,7 @@ export function saveTable(input: SaveTableInput) {
     Order: Number(input.order || existing?.order || 0),
     Type: String(input.type || existing?.type || "").trim(),
     Count: Number(input.count || 0),
+    Shape: normalizeTableShape(input.shape ?? existing?.shape),
     "Reserved Open Seat Positions": String(existing?.reservedOpenSeatPositions || "").trim(),
     CreatedAt: existing?.createdAt || now,
     UpdatedAt: now

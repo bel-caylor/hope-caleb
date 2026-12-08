@@ -5187,7 +5187,7 @@
   }
 
   function isTableRound(table) {
-    return Boolean(table?.id) && localStorage.getItem(`hopeCalebTableShape:${table.id}`) === "round";
+    return String(table?.shape || "rectangular").toLowerCase() === "round";
   }
 
   function isTableHorizontal(table) {
@@ -11065,6 +11065,7 @@ function sortTables(items) {
         location: String(data.location || getTableSections()[0]).trim(),
         order: Number(data.order || 0),
         type: selectedTypes.join(", "),
+        shape: data.shape === "round" ? "round" : "rectangular",
         count: Number(data.count || 0),
         reservedOpenSeatPositions: existingTable?.reservedOpenSeatPositions || "",
         createdAt: existingTable?.createdAt || new Date().toISOString(),
@@ -11076,6 +11077,7 @@ function sortTables(items) {
         location: String(data.location || getTableSections()[0]).trim(),
         order: Number(data.order || 0),
         type: selectedTypes.join(", "),
+        shape: data.shape === "round" ? "round" : "rectangular",
         count: Number(data.count || 0)
       });
       upsertCachedTable(savedTable);
