@@ -4856,6 +4856,43 @@
     return members.length ? weddingCount + (Number.isNaN(extras) ? 0 : extras) : String(rsvp?.guests || "").trim();
   }
 
+  function getAttendanceTotals(guestRows, latestRsvps) {
+    const normalizeName = (name) => String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+    const matchedRows = new Set();
+    const totals = { guests: 0, plusOnes: 0, children: 0, total: 0 };
+    latestRsvps.forEach((rsvp) => {
+      const group = String(rsvp.group || rsvp.name || "Guest").trim();
+      const members = getRsvpEditMembers(rsvp);
+      const declined = members.length
+        ? members.every((member) => getRsvpGroup(member.response) === "no")
+        : getRsvpGroup(rsvp.weddingRsvpSummary || rsvp.attending) === "no";
+      const childCount = Math.max(0, Number.parseInt(rsvp.childrenCount || "0", 10) || 0);
+      const childNames = String(rsvp.childrenNote || "").split(/[,;\n]+|\s+&\s+|\s+and\s+/i)
+        .map((name) => name.trim()).filter(Boolean);
+      const extras = getRsvpPlusOneNames(rsvp).map((name, index) => ({
+        name, key: JSON.stringify([group, index]), field: "plusOnes"
+      })).concat(Array.from({ length: childCount }, (_, index) => ({
+        name: childNames[index] || "", key: JSON.stringify([group, "child", index]), field: "children"
+      })));
+      extras.forEach((extra) => {
+        // Match durable seating keys first, then manually added named guests.
+        const row = guestRows.find((guest) => {
+          const column = findGuestColumn(guest, /^Seating Plus One Key$/i);
+          return column && String(guest[column] || "").trim() === extra.key;
+        }) || (extra.name && guestRows.find((guest) => !matchedRows.has(guest)
+          && normalizeName(getGuestDisplayName(guest)) === normalizeName(extra.name)));
+        if (row) matchedRows.add(row);
+        if (!declined && (!row || getRsvpGroup(getGuestRsvpLabel(row)) !== "no")) {
+          totals[extra.field] += 1;
+        }
+      });
+    });
+    totals.guests = guestRows.filter((guest) => !isSeatingPlusOne(guest)
+      && !matchedRows.has(guest) && getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").length;
+    totals.total = totals.guests + totals.plusOnes + totals.children;
+    return totals;
+  }
+
   function renderVolunteers() {
     if (!volunteersListEl) return;
     const roles = new Map();
@@ -4944,17 +4981,10 @@
       const guestCount = Number.parseInt(getSubmissionGuestCount(latest), 10);
       return total + (Number.isNaN(guestCount) ? 0 : guestCount);
     }, 0);
-    // Seated plus-ones have guest rows for seating, but are already included
-    // in the RSVP plus-one total below.
-    const totalGuestsAttending = cachedGuests.filter((guest) => !isSeatingPlusOne(guest)
-      && getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").length;
-    const countRsvpExtras = (field) => latestSubmissions.reduce((total, { latest }) => {
-      const count = Number.parseInt(latest[field] || "0", 10);
-      return total + (Number.isNaN(count) ? 0 : Math.max(0, count));
-    }, 0);
-    const plusOnesAttending = countRsvpExtras("plusOneCount");
-    const kidsAttending = countRsvpExtras("childrenCount");
-    const totalAttendingWithExtras = totalGuestsAttending + plusOnesAttending + kidsAttending;
+    const { guests: totalGuestsAttending, plusOnes: plusOnesAttending,
+      children: kidsAttending, total: totalAttendingWithExtras } = getAttendanceTotals(
+      cachedGuests, latestSubmissions.map(({ latest }) => latest)
+    );
     const volunteerCount = latestSubmissions.filter(({ latest }) => getVolunteerRoles(latest).length).length;
     const getEventAttendingCount = (field) => latestSubmissions.reduce((total, { latest }) => {
       if (getRsvpGroup(latest[field]) !== "yes") return total;
@@ -10211,7 +10241,7 @@ function sortTables(items) {
   function getRsvpGroup(attending) {
     const normalized = String(attending || "").trim().toLowerCase();
     if (normalized === "yes" || normalized === "attending") return "yes";
-    if (normalized === "no" || normalized === "not attending" || normalized === "declined") return "no";
+    if (normalized === "no" || normalized === "not attending" || normalized === "not-attending" || normalized === "declined") return "no";
     return "maybe";
   }
 
