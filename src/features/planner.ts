@@ -1467,7 +1467,8 @@ export function savePlusOneTableAssignment(input: { name?: string; sourceKey?: s
     const sourceKey = String(input.sourceKey || "").trim();
     if (!name || !sourceKey) throw new Error("Missing plus-one details.");
     const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(String);
-    const nameCol = headers.findIndex((header) => /^(name|guest name|full name)$/i.test(header.trim())) + 1;
+    const namePatterns = [/^wedding\s*guest$/i, /^guest$/i, /^name$/i, /guest\s*name/i, /full\s*name/i];
+    const nameCol = namePatterns.reduce((match, pattern) => match || headers.findIndex((header) => pattern.test(header.trim())) + 1, 0);
     if (!nameCol) throw new Error("Guests sheet is missing its name column.");
     const keyCol = ensureColumnCaseInsensitive(sheet, headers, "Seating Plus One Key");
     const rsvpCol = ensureColumnCaseInsensitive(sheet, headers, "RSVP");
