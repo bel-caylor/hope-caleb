@@ -1,6 +1,6 @@
 import { SPREADSHEET_ID_PROPERTY_KEY, type PlannerRow } from "../constants";
 
-const PUBLIC_RSVP_LOOKUP_CACHE_TTL_SECONDS = 300;
+const PUBLIC_RSVP_LOOKUP_CACHE_TTL_SECONDS = 30;
 const PUBLIC_RSVP_LOOKUP_CACHE_KEYS = ["public-rsvp-lookup-guests-v1", "public-rsvp-lookup-groups-v1"];
 
 export function getCachedPublicRsvpLookupData<T>(key: string, load: () => T): T {
