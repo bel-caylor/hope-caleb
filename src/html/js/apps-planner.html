@@ -9853,17 +9853,8 @@ function sortTables(items) {
       tableOrder: nextOrder
     });
 
-    const nextGuest = cachedGuests.find((row) => getGuestRowNumber(row) === nextRowNumber);
-    if (nextGuest) {
-      const nextGuestTableColumn = findGuestColumn(nextGuest, /^table\s*(number|#)?$/i);
-      const nextGuestOrderColumn = findGuestColumn(nextGuest, /^table\s*order$/i);
-      if (nextGuestTableColumn) {
-        nextGuest[nextGuestTableColumn] = tableName;
-      }
-      if (nextGuestOrderColumn) {
-        nextGuest[nextGuestOrderColumn] = String(nextOrder);
-      }
-    }
+    updateCachedGuestTableAssignment(nextRowNumber, tableName, nextOrder);
+    savePlannerSessionCache();
 
     await clearReservedOpenSeatIfNeeded(tableId, nextOrder);
 
@@ -9880,14 +9871,10 @@ function sortTables(items) {
       return;
     }
 
-    const guestTableColumn = findGuestColumn(guest, /^table\s*(number|#)?$/i);
-    const guestOrderColumn = findGuestColumn(guest, /^table\s*order$/i);
-    if (guestTableColumn) {
-      guest[guestTableColumn] = String(tableName || "").trim();
-    }
-    if (guestOrderColumn) {
-      guest[guestOrderColumn] = tableOrder ? String(tableOrder) : "";
-    }
+    const guestTableColumn = findGuestColumn(guest, /^table\s*(number|#)?$/i) || "Table Number";
+    const guestOrderColumn = findGuestColumn(guest, /^table\s*order$/i) || "Table Order";
+    guest[guestTableColumn] = String(tableName || "").trim();
+    guest[guestOrderColumn] = tableOrder ? String(tableOrder) : "";
   }
 
   async function syncTableAssignments(tableName, orderedRowNumbers) {
