@@ -5220,7 +5220,7 @@
       const assignedGuests = getAssignedGuestByTableName(String(table.tableName || "").trim());
       const seatCount = getRenderableSeatCountForTable(table, assignedGuests);
       return `
-        <article class="card">
+        <article class="card ${isTableRound(table) ? "table-card--round" : ""}">
           <div class="table-control-row">
             <div class="table-control-row__title">
               <h3>${escapeHtml(table.tableName || "Untitled Table")}${isTableRound(table) ? " · Round" : ""}</h3>
