@@ -9773,6 +9773,16 @@ function sortTables(items) {
     `;
   }
 
+  function getRsvpPlusOneNames(rsvp) {
+    const count = Math.max(0, Number.parseInt(rsvp.plusOneCount || "0", 10) || 0);
+    const recorded = String(rsvp.plusOneName || "").trim();
+    // A single guest's name may contain a comma; only split multi-guest RSVPs.
+    const names = count > 1
+      ? recorded.split(/[,;\n]+|\s+&\s+|\s+and\s+/i).map((name) => name.trim()).filter(Boolean)
+      : [recorded];
+    return Array.from({ length: count }, (_, index) => names[index] || "");
+  }
+
   function getUnlistedPlusOnes() {
     const existingNames = new Set(cachedGuests.map((row) => getGuestDisplayName(row).trim().toLowerCase()));
     const existingKeys = new Set(cachedGuests.map((row) => String(row[findGuestColumn(row, /^Seating Plus One Key$/i)] || "")));
@@ -9781,9 +9791,8 @@ function sortTables(items) {
       const count = Math.max(0, Number.parseInt(rsvp.plusOneCount || "0", 10) || 0);
       const host = cachedGuests.find((row) => getGuestDisplayName(row) === rsvp.name);
       const type = host ? getGuestTypeValue(host) : "Plus One";
-      return Array.from({ length: count }, (_, index) => {
-        const name = index === 0 && String(rsvp.plusOneName || "").trim()
-          ? String(rsvp.plusOneName).trim() : `${group}'s plus one${count > 1 ? ` ${index + 1}` : ""}`;
+      return getRsvpPlusOneNames(rsvp).map((recordedName, index) => {
+        const name = recordedName || `${group}'s plus one${count > 1 ? ` ${index + 1}` : ""}`;
         const sourceKey = JSON.stringify([group, index]);
         return { rowNumber: `plus:${sourceKey}`, sourceKey, name, type, attending: "Yes", tableNumber: "", plusOneLabel: `plus one of ${group}` };
       }).filter((guest) => !existingKeys.has(guest.sourceKey) && !existingNames.has(guest.name.toLowerCase()));
@@ -10597,15 +10606,14 @@ function sortTables(items) {
       .map((member) => member.name);
     const plusOneCount = Math.max(0, Number.parseInt(rsvp.plusOneCount || "0", 10) || 0);
     const childrenCount = Math.max(0, Number.parseInt(rsvp.childrenCount || "0", 10) || 0);
-    const plusOneName = String(rsvp.plusOneName || "").trim();
     const childrenNote = String(rsvp.childrenNote || "").trim();
 
     if (!names.length && !String(rsvp.groupMembers || "").trim()) {
       names.push(String(rsvp.name || rsvp.group || "Guest").trim() || "Guest");
     }
-    for (let index = 0; index < plusOneCount; index += 1) {
-      names.push(index === 0 && plusOneName ? plusOneName : `Plus one${plusOneCount > 1 ? ` ${index + 1}` : ""}`);
-    }
+    getRsvpPlusOneNames(rsvp).forEach((name, index) => {
+      names.push(name || `Plus one${plusOneCount > 1 ? ` ${index + 1}` : ""}`);
+    });
     const childNames = childrenNote.split(/[,;\n]+|\s+&\s+|\s+and\s+/i)
       .map((name) => name.trim()).filter(Boolean);
     for (let index = 0; index < childrenCount; index += 1) {
