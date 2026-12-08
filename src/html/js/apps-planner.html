@@ -11021,6 +11021,7 @@ function sortTables(items) {
           assignments: renamedAssignments.map((guest) => ({ rowNumber: guest.rowNumber, tableName, tableOrder: guest.tableOrder }))
         });
         savedAssignments.forEach((assignment) => updateCachedGuestTableAssignment(assignment.rowNumber, assignment.tableName, assignment.tableOrder));
+        rerenderTableData();
       }
       savePlannerSessionCache();
       tableForm.reset();
