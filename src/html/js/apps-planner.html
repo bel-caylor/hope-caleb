@@ -9826,12 +9826,24 @@ function sortTables(items) {
     }
 
     if (plusOne) {
-      await backendRequest("savePlusOneTableAssignment", {
+      const saved = await backendRequest("savePlusOneTableAssignment", {
         name: plusOne.name, sourceKey: plusOne.sourceKey, type: plusOne.type,
         tableName, tableOrder: nextOrder
       });
+      const rowNumber = Number(saved?.rowNumber || 0);
+      if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+        throw new Error("The save response was incomplete. Refresh the dashboard before trying again.");
+      }
+      const guestRow = {
+        __rowNumber: String(rowNumber), name: plusOne.name, type: plusOne.type,
+        rsvp: "Yes", plusOneRsvp: "", "Table Number": tableName,
+        "Table Order": String(nextOrder), "Seating Plus One Key": plusOne.sourceKey
+      };
+      const existingIndex = cachedGuests.findIndex((row) => getGuestRowNumber(row) === rowNumber);
+      if (existingIndex >= 0) cachedGuests[existingIndex] = { ...cachedGuests[existingIndex], ...guestRow };
+      else cachedGuests.push(guestRow);
+      savePlannerSessionCache();
       await clearReservedOpenSeatIfNeeded(tableId, nextOrder);
-      await loadPlannerData();
       return;
     }
 
@@ -11012,8 +11024,13 @@ function sortTables(items) {
     }
   });
 
+  let addGuestSavePending = false;
   addGuestForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (addGuestSavePending) return;
+    addGuestSavePending = true;
+    const submitButton = addGuestForm.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
 
     try {
       requirePlannerAccess();
@@ -11031,6 +11048,9 @@ function sortTables(items) {
       closeAddGuestModal();
     } catch (error) {
       setStatus(addGuestStatusEl, error.message || "Unable to add guest to table.", "error");
+    } finally {
+      addGuestSavePending = false;
+      if (submitButton) submitButton.disabled = false;
     }
   });
 
