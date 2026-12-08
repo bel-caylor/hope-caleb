@@ -11084,7 +11084,18 @@ function sortTables(items) {
         shape: data.shape === "round" ? "round" : "rectangular",
         count: Number(data.count || 0)
       });
-      upsertCachedTable(savedTable);
+      const requestedShape = data.shape === "round" ? "round" : "rectangular";
+      if (savedTable?.shape !== requestedShape) {
+        throw new Error("The backend did not confirm the table shape. Please refresh the page and try again; the connected deployment may be out of date.");
+      }
+      const confirmedTables = await backendRequest("listTables", {});
+      const confirmedTable = Array.isArray(confirmedTables)
+        ? confirmedTables.find((table) => String(table.id || "").trim() === tableId)
+        : null;
+      if (confirmedTable?.shape !== requestedShape) {
+        throw new Error("The table shape could not be verified in Google Sheets. Please try saving again.");
+      }
+      upsertCachedTable(confirmedTable);
       if (renamedAssignments.length) {
         const savedAssignments = await backendRequest("saveGuestTableAssignments", {
           assignments: renamedAssignments.map((guest) => ({ rowNumber: guest.rowNumber, tableName, tableOrder: guest.tableOrder }))
