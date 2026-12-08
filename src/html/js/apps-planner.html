@@ -5193,7 +5193,12 @@
     renderTableLayoutForm();
     tablesListEl.dataset.roomLayout = getTableRoomLayout();
     if (tablesUnseatedCountEl) {
-      const unseatedCount = countUnseatedPeople();
+      const unseatedGuests = getUnseatedPeople();
+      const unseatedCount = unseatedGuests.length;
+      document.querySelector("#tablesUnseatedList").innerHTML = unseatedGuests.length
+        ? unseatedGuests.map((guest) => `<li>${escapeHtml(guest.name)}</li>`).join("")
+        : "<li>Everyone is seated.</li>";
+      document.querySelector("#tablesUnseatedDetails summary").textContent = `People not seated (${unseatedCount})`;
       tablesUnseatedCountEl.textContent = unseatedCount
         ? `${unseatedCount} ${unseatedCount === 1 ? "person" : "people"} not seated`
         : "Everyone is seated";
@@ -6330,7 +6335,7 @@
     return String(guest?.name || "").trim() || "Guest";
   }
 
-  function countUnseatedPeople() {
+  function getUnseatedPeople() {
     return cachedGuests
       .map((row) => ({
         rowNumber: getGuestRowNumber(row),
@@ -6342,7 +6347,8 @@
       .filter((guest) => guest.rowNumber && guest.name)
       .filter((guest) => getRsvpGroup(guest.attending) === "yes")
       .filter((guest) => !guest.tableNumber)
-      .length + getUnlistedRsvpGuests().length;
+      .concat(getUnlistedRsvpGuests())
+      .sort((left, right) => left.name.localeCompare(right.name));
   }
 
   function getDashboardRsvps() {
@@ -10935,6 +10941,14 @@ function sortTables(items) {
     renderTableLayoutForm();
   });
 
+  const tableSetupDialog = document.querySelector("#tableSetupDialog");
+  document.querySelector("#openTableSetup")?.addEventListener("click", () => {
+    renderTableLayoutForm();
+    setStatus(document.querySelector("#tableSetupStatus"), "", "");
+    tableSetupDialog.showModal();
+  });
+  document.querySelector("#closeTableSetup")?.addEventListener("click", () => tableSetupDialog.close());
+
   tableLayoutForm?.addEventListener("change", (event) => {
     const input = event.target.closest('input[name="roomLayout"]');
     if (!input?.checked) return;
@@ -10956,7 +10970,7 @@ function sortTables(items) {
       const sections = Array.from({ length: sectionCount }, (_, index) => String(data.get(`section${index + 1}`) || "").trim());
       if (sections.some((section) => !section)) throw new Error("Name every active section.");
       if (new Set(sections.map((section) => section.toLowerCase())).size !== sections.length) throw new Error("Each section needs a different name.");
-      setStatus(tableStatusEl, "Saving table setup...", "pending");
+      setStatus(document.querySelector("#tableSetupStatus"), "Saving table setup...", "pending");
       const previousSections = getTableSections();
       const savedLayout = await backendRequest("saveTableLayout", { sectionCount, roomLayout, sections });
       cachedTableLayout = savedLayout;
@@ -10969,10 +10983,11 @@ function sortTables(items) {
       cachedTables = sortTables(updatedTables);
       rerenderTableData();
       savePlannerSessionCache();
+      tableSetupDialog.close();
       setStatus(tableStatusEl, "Table setup saved.", "success");
     } catch (error) {
       renderTableLayoutForm();
-      setStatus(tableStatusEl, error.message || "Unable to save table setup.", "error");
+      setStatus(document.querySelector("#tableSetupStatus"), error.message || "Unable to save table setup.", "error");
     }
   });
 

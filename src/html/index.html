@@ -3027,6 +3027,23 @@
         align-content: start;
       }
 
+      #tableSetupDialog {
+        width: min(42rem, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        overflow: auto;
+        padding: 1.5rem;
+        border: 1px solid var(--planner-border);
+        border-radius: 14px;
+        color: var(--planner-ink);
+        background: #fffdf9;
+      }
+      #tableSetupDialog::backdrop { background: rgb(0 0 0 / 45%); }
+      #tablesUnseatedDetails { flex: 0 0 auto; margin-bottom: 1rem; }
+      #tablesUnseatedDetails summary { cursor: pointer; }
+      #tablesUnseatedList { columns: 14rem; padding-left: 1.5rem; }
+      #tablesUnseatedList li { break-inside: avoid; margin-bottom: 0.35rem; }
+      .list-header--tables { flex-wrap: wrap; }
+
       .table-layout-picker {
         display: grid;
         gap: 0.65rem;
@@ -3152,6 +3169,9 @@
       }
 
       .table-side-group {
+        align-self: start;
+        align-content: start;
+        grid-template-rows: auto auto;
         display: grid;
         gap: 0.8rem;
         min-width: 0;
@@ -7640,9 +7660,16 @@
               <h3>Tables</h3>
             </div>
             <p class="meta tables-unseated-status" id="tablesUnseatedCount"></p>
+            <button class="button button--light" type="button" id="openTableSetup">Table setup</button>
             <button class="button button--icon" type="button" id="openTableModal" aria-label="Add table">+</button>
           </div>
           <p class="status" id="tableStatus"></p>
+          <details id="tablesUnseatedDetails">
+            <summary>People not seated</summary>
+            <ul id="tablesUnseatedList"></ul>
+          </details>
+          <dialog id="tableSetupDialog" aria-labelledby="tableSetupTitle">
+            <h3 id="tableSetupTitle">Table setup</h3>
           <form id="tableLayoutForm" class="guest-filter" aria-label="Table section setup">
             <label>Sections
               <select name="sectionCount" id="tableSectionCount">
@@ -7667,8 +7694,10 @@
             <label data-table-section-name><span>Section 3</span><input name="section3"></label>
             <label data-table-section-name><span>Section 4</span><input name="section4"></label>
             <label data-table-section-name><span>Section 5</span><input name="section5"></label>
-            <div class="toolbar"><button class="button button--light" type="submit">Save table setup</button></div>
+            <div class="toolbar"><button class="button button--light" type="submit">Save table setup</button><button class="button button--light" type="button" id="closeTableSetup">Cancel</button></div>
+            <p class="status" id="tableSetupStatus" aria-live="polite"></p>
           </form>
+          </dialog>
           <div class="list" id="tablesList">
             <p class="meta">No tables loaded yet.</p>
           </div>
