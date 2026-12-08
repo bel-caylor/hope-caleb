@@ -4263,6 +4263,26 @@
         margin-top: 0.9rem;
       }
 
+      .table-layout-toggle { display: none; }
+
+      @media (min-width: 1200px) {
+        .table-layout-toggle { display: inline-flex; }
+        .table-assignment-list--horizontal {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          gap: 0.5rem;
+        }
+        .table-assignment-list--horizontal .table-seat {
+          min-width: 0;
+          padding: 0.6rem 0.4rem;
+          overflow-wrap: anywhere;
+        }
+        .table-assignment-list--horizontal .table-assignment-row {
+          flex-wrap: wrap;
+          gap: 0.35rem;
+        }
+        .table-assignment-list--horizontal .table-assignment-row__meta { min-width: 0; }
+      }
+
       .table-seat {
         display: grid;
         gap: 0.65rem;

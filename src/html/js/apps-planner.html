@@ -2016,7 +2016,7 @@
     }
 
     const eligibleGuests = getEligibleGuestsForTable(table);
-    const guestTypeLabel = getTableGuestTypeValue(table) || "guest";
+    const guestTypeLabel = tableAcceptsAnyGuest(table) ? "guest" : getTableGuestTypeValue(table) || "guest";
     guestField.innerHTML = `
       <option value="">Select a ${escapeHtml(guestTypeLabel)}</option>
       ${eligibleGuests.map((guest) => `
@@ -5182,6 +5182,10 @@
     `;
   }
 
+  function isTableHorizontal(table) {
+    return window.localStorage.getItem(`hopeCalebTableHorizontal:${table.id}`) === "true";
+  }
+
   function renderTables() {
     renderTableLayoutForm();
     tablesListEl.dataset.roomLayout = getTableRoomLayout();
@@ -5215,9 +5219,10 @@
                 <p class="meta">${assignedGuests.length} assigned</p>
               </div>
             </div>
+            <button class="button button--light table-layout-toggle" type="button" data-toggle-table-horizontal data-table-id="${escapeHtml(String(table.id || ""))}" aria-pressed="${isTableHorizontal(table)}">${isTableHorizontal(table) ? "Use 2 columns" : "Use 8 columns"}</button>
             <button class="button button--light" type="button" data-edit-table data-table-id="${escapeHtml(String(table.id || ""))}">Edit</button>
           </div>
-          <div class="table-assignment-list ${assignedGuests.length ? "" : "table-assignment-list--empty"}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
+          <div class="table-assignment-list ${isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
             ${renderTableSeatGrid(table, assignedGuests, seatCount)}
           </div>
         </article>
@@ -6227,7 +6232,7 @@
   }
 
   function tableAcceptsAnyGuest(table) {
-    return getTableTypes(table).length === 0;
+    return /^head(?:\s+table)?$/i.test(String(table?.tableName || "").trim()) || getTableTypes(table).length === 0;
   }
 
   function getTableGuestTypeValue(table) {
@@ -11776,6 +11781,16 @@ function sortTables(items) {
   });
 
   tablesListEl.addEventListener("click", async (event) => {
+    const layoutButton = event.target.closest("[data-toggle-table-horizontal]");
+    if (layoutButton) {
+      const table = getTableById(layoutButton.dataset.tableId);
+      if (!table) return;
+      window.localStorage.setItem(`hopeCalebTableHorizontal:${table.id}`, String(!isTableHorizontal(table)));
+      renderTables();
+      [...tablesListEl.querySelectorAll("[data-toggle-table-horizontal]")]
+        .find((button) => button.dataset.tableId === String(table.id))?.focus();
+      return;
+    }
     const editButton = event.target.closest("[data-edit-table]");
     if (editButton) {
       requirePlannerAccess();
