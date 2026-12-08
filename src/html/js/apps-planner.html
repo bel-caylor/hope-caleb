@@ -4937,7 +4937,10 @@
       const guestCount = Number.parseInt(getSubmissionGuestCount(latest), 10);
       return total + (Number.isNaN(guestCount) ? 0 : guestCount);
     }, 0);
-    const totalGuestsAttending = cachedGuests.filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").length;
+    // Seated plus-ones have guest rows for seating, but are already included
+    // in the RSVP plus-one total below.
+    const totalGuestsAttending = cachedGuests.filter((guest) => !isSeatingPlusOne(guest)
+      && getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").length;
     const countRsvpExtras = (field) => latestSubmissions.reduce((total, { latest }) => {
       const count = Number.parseInt(latest[field] || "0", 10);
       return total + (Number.isNaN(count) ? 0 : Math.max(0, count));
@@ -6312,6 +6315,11 @@
   function getGuestPlusOneRsvp(row) {
     const plusOneColumn = findGuestColumn(row, /plus\s*1.*rsvp|rsvp.*plus\s*1|plus\s*one.*rsvp/i);
     return String(plusOneColumn ? row[plusOneColumn] || "" : "").trim();
+  }
+
+  function isSeatingPlusOne(row) {
+    const keyColumn = findGuestColumn(row, /^Seating Plus One Key$/i);
+    return Boolean(String(keyColumn ? row[keyColumn] || "" : "").trim());
   }
 
   function isPlusOneAttending(plusOneRsvp) {
