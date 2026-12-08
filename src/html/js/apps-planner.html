@@ -6337,7 +6337,11 @@
   }
 
   function formatTableGuestName(guest) {
-    return String(guest?.name || "").trim() || "Guest";
+    const name = String(guest?.name || "").trim();
+    const parts = name.split(/\s+/);
+    if (!name) return "Guest";
+    if (parts.length === 1) return name;
+    return `${parts.slice(0, -1).join(" ")} ${Array.from(parts[parts.length - 1])[0]}.`;
   }
 
   function getUnseatedPeople() {
@@ -9762,7 +9766,7 @@ function sortTables(items) {
                     <path d="M15 18h.01"></path>
                   </svg>
                 </button>
-                <strong>${escapeHtml(guestName)}</strong>
+                <strong title="${escapeHtml(String(guest.name || ""))}">${escapeHtml(guestName)}</strong>
               </div>
               <div class="table-assignment-row__actions">
                 ${isPlusOneAttending(guest.plusOneRsvp) ? '<span class="table-assignment-row__plus-one" title="Plus one attending" aria-label="Plus one attending">+1</span>' : ""}
