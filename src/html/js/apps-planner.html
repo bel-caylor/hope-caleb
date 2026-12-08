@@ -6342,7 +6342,7 @@
       .filter((guest) => guest.rowNumber && guest.name)
       .filter((guest) => getRsvpGroup(guest.attending) === "yes")
       .filter((guest) => !guest.tableNumber)
-      .length + getUnlistedPlusOnes().length;
+      .length + getUnlistedRsvpGuests().length;
   }
 
   function getDashboardRsvps() {
@@ -9783,7 +9783,7 @@ function sortTables(items) {
     return Array.from({ length: count }, (_, index) => names[index] || "");
   }
 
-  function getUnlistedPlusOnes() {
+  function getUnlistedRsvpGuests() {
     const existingNames = new Set(cachedGuests.map((row) => getGuestDisplayName(row).trim().toLowerCase()));
     const existingKeys = new Set(cachedGuests.map((row) => String(row[findGuestColumn(row, /^Seating Plus One Key$/i)] || "")));
     return getLatestRsvpSubmissions().flatMap((rsvp) => {
@@ -9791,11 +9791,21 @@ function sortTables(items) {
       const count = Math.max(0, Number.parseInt(rsvp.plusOneCount || "0", 10) || 0);
       const host = cachedGuests.find((row) => getGuestDisplayName(row) === rsvp.name);
       const type = host ? getGuestTypeValue(host) : "Plus One";
-      return getRsvpPlusOneNames(rsvp).map((recordedName, index) => {
+      const plusOnes = getRsvpPlusOneNames(rsvp).map((recordedName, index) => {
         const name = recordedName || `${group}'s plus one${count > 1 ? ` ${index + 1}` : ""}`;
         const sourceKey = JSON.stringify([group, index]);
         return { rowNumber: `plus:${sourceKey}`, sourceKey, name, type, attending: "Yes", tableNumber: "", plusOneLabel: `plus one of ${group}` };
-      }).filter((guest) => !existingKeys.has(guest.sourceKey) && !existingNames.has(guest.name.toLowerCase()));
+      });
+      const childCount = Math.max(0, Number.parseInt(rsvp.childrenCount || "0", 10) || 0);
+      const childNames = String(rsvp.childrenNote || "").split(/[,;\n]+|\s+&\s+|\s+and\s+/i)
+        .map((name) => name.trim()).filter(Boolean);
+      const children = Array.from({ length: childCount }, (_, index) => {
+        const name = childNames[index] || `${group}'s child${childCount > 1 ? ` ${index + 1}` : ""}`;
+        const sourceKey = JSON.stringify([group, "child", index]);
+        return { rowNumber: `plus:${sourceKey}`, sourceKey, name, type: "Child", attending: "Yes", tableNumber: "", plusOneLabel: `child of ${group}` };
+      });
+      return plusOnes.concat(children)
+        .filter((guest) => !existingKeys.has(guest.sourceKey) && !existingNames.has(guest.name.toLowerCase()));
     });
   }
 
@@ -9810,7 +9820,7 @@ function sortTables(items) {
         tableNumber: getGuestTableNumber(row)
       }))
       .filter((guest) => guest.rowNumber && guest.name)
-      .concat(getUnlistedPlusOnes())
+      .concat(getUnlistedRsvpGuests())
       .filter((guest) => canGuestSitAtTable(guest, table))
       .filter((guest) => getRsvpGroup(guest.attending) === "yes")
       .filter((guest) => !guest.tableNumber)
@@ -9821,7 +9831,7 @@ function sortTables(items) {
     const tableName = String(table.tableName || "").trim();
     const tableId = String(table.id || "").trim();
     const plusOne = String(guestRowNumber || "").startsWith("plus:")
-      ? getUnlistedPlusOnes().find((guest) => guest.rowNumber === guestRowNumber) : null;
+      ? getUnlistedRsvpGuests().find((guest) => guest.rowNumber === guestRowNumber) : null;
     const nextRowNumber = plusOne ? -1 : Number(guestRowNumber || 0);
     const requestedSeatNumber = Number(seatNumber || 0);
     if (!tableName || !nextRowNumber) {
