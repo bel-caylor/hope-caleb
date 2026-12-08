@@ -1882,6 +1882,7 @@
     document.querySelector("#tableModalTitle").textContent = isEditing ? "Edit Table" : "Add Table";
     tableForm.querySelector('button[type="submit"]').textContent = isEditing ? "Save Changes" : "Add Table";
     renderTableSectionOptions(String(table?.location || ""));
+    tableForm.elements.namedItem("shape").value = isTableRound(table) ? "round" : "rectangular";
     if (table) {
       tableForm.elements.namedItem("id").value = String(table.id || "");
       tableForm.elements.namedItem("tableName").value = String(table.tableName || "");
@@ -5185,6 +5186,10 @@
     `;
   }
 
+  function isTableRound(table) {
+    return Boolean(table?.id) && localStorage.getItem(`hopeCalebTableShape:${table.id}`) === "round";
+  }
+
   function isTableHorizontal(table) {
     return window.localStorage.getItem(`hopeCalebTableHorizontal:${table.id}`) === "true";
   }
@@ -5218,7 +5223,7 @@
         <article class="card">
           <div class="table-control-row">
             <div class="table-control-row__title">
-              <h3>${escapeHtml(table.tableName || "Untitled Table")}</h3>
+              <h3>${escapeHtml(table.tableName || "Untitled Table")}${isTableRound(table) ? " · Round" : ""}</h3>
               <div class="table-control-row__details">
                 <p class="meta">${escapeHtml(getTableLayoutLabel(table))}</p>
                 ${Number.isFinite(getTableLayoutOrder(table)) ? `<p class="meta">Order ${escapeHtml(String(getTableLayoutOrder(table)))}</p>` : ""}
@@ -5230,7 +5235,7 @@
             <button class="button button--light table-layout-toggle" type="button" data-toggle-table-horizontal data-table-id="${escapeHtml(String(table.id || ""))}" aria-pressed="${isTableHorizontal(table)}">${isTableHorizontal(table) ? "Use 2 columns" : "Use 2 rows"}</button>
             <button class="button button--light" type="button" data-edit-table data-table-id="${escapeHtml(String(table.id || ""))}">Edit</button>
           </div>
-          <div class="table-assignment-list ${isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" style="--table-row-columns: ${Math.max(1, Math.ceil(seatCount / 2))}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
+          <div class="table-assignment-list ${isTableRound(table) ? "table-assignment-list--round" : isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" style="--round-grid-columns: ${Math.max(Math.floor(seatCount / 3), seatCount - Math.floor(seatCount / 3) * 2) * 2}; --table-row-columns: ${Math.max(1, Math.ceil(seatCount / 2))}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
             ${renderTableSeatGrid(table, assignedGuests, seatCount)}
           </div>
         </article>
@@ -9719,7 +9724,15 @@ function sortTables(items) {
 
     return Array.from({ length: seatCount }, (_, index) => {
       const seatNumber = index + 1;
-      return renderTableSeat(table, seatNumber, assignedBySeat.get(seatNumber) || null);
+      const seat = renderTableSeat(table, seatNumber, assignedBySeat.get(seatNumber) || null);
+      if (!isTableRound(table)) return seat;
+      const outer = Math.floor(seatCount / 3);
+      const middle = seatCount - outer * 2;
+      const row = index < outer ? 0 : index < outer + middle ? 1 : 2;
+      const count = row === 1 ? middle : outer;
+      const offset = row === 0 ? 0 : row === 1 ? outer : outer + middle;
+      const column = Math.max(outer, middle) - count + (index - offset) * 2 + 1;
+      return seat.replace('class="table-seat ', 'style="--round-column: ' + column + '; --round-row: ' + (row + 1) + '" class="table-seat ');
     }).join("");
   }
 

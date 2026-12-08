@@ -4313,6 +4313,14 @@
         transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, opacity 160ms ease;
       }
 
+      .table-card--round .table-control-row { background: #454c28; color: #fffdf5; border-radius: .8rem; padding: .8rem; }
+      .table-card--round .table-control-row h3, .table-card--round .table-control-row .meta { color: #fffdf5; }
+      .table-card--round .table-layout-toggle { display: none; }
+      @media (min-width: 1200px) {
+        .table-assignment-list--round { grid-template-columns: repeat(var(--round-grid-columns), minmax(0, 1fr)); gap: .5rem; }
+        .table-assignment-list--round .table-seat { grid-column: var(--round-column) / span 2; grid-row: var(--round-row); min-width: 0; padding: .6rem .4rem; overflow-wrap: anywhere; }
+        .table-assignment-list--round .table-assignment-row { flex-wrap: wrap; gap: .35rem; }
+      }
       /* Keep the seating overview dense while preserving usable controls. */
       #tablesList .table-control-row {
         padding: 0.65rem 0.85rem;
@@ -8222,6 +8230,7 @@
             <form id="tableForm" class="guest-filter">
               <input type="hidden" name="id">
               <label>Table Name <input name="tableName" type="text" required></label>
+              <label>Shape (saved in this browser)<select name="shape"><option value="rectangular">Rectangular</option><option value="round">Round</option></select></label>
               <label>Section
                 <select name="location" id="tableSection" required></select>
               </label>
