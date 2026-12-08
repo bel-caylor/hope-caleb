@@ -6341,7 +6341,7 @@
     const parts = name.split(/\s+/);
     if (!name) return "Guest";
     if (parts.length === 1) return name;
-    return `${parts.slice(0, -1).join(" ")} ${Array.from(parts[parts.length - 1])[0]}.`;
+    return parts.slice(0, -1).join(" ");
   }
 
   function getUnseatedPeople() {
@@ -9766,19 +9766,11 @@ function sortTables(items) {
                     <path d="M15 18h.01"></path>
                   </svg>
                 </button>
-                <strong title="${escapeHtml(String(guest.name || ""))}">${escapeHtml(guestName)}</strong>
+                <button class="table-guest-name" type="button" data-open-table-guest aria-label="View ${escapeHtml(guestName)} and change seat order">${escapeHtml(guestName)}</button>
               </div>
               <div class="table-assignment-row__actions">
                 ${isPlusOneAttending(guest.plusOneRsvp) ? '<span class="table-assignment-row__plus-one" title="Plus one attending" aria-label="Plus one attending">+1</span>' : ""}
-                <button class="button button--light table-remove-button" type="button" data-remove-table-guest data-row-number="${escapeHtml(String(guest.rowNumber || ""))}" data-table-name="${escapeHtml(tableName)}" aria-label="Remove ${escapeHtml(guestName)} from ${escapeHtml(tableName || "table")}">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M3 6h18"></path>
-                    <path d="M8 6V4h8v2"></path>
-                    <path d="M19 6l-1 14H6L5 6"></path>
-                    <path d="M10 11v6"></path>
-                    <path d="M14 11v6"></path>
-                  </svg>
-                </button>
+
               </div>
             </div>
           </div>
@@ -9794,6 +9786,54 @@ function sortTables(items) {
         `}
       </div>
     `;
+  }
+
+  function openTableGuestDialog(card) {
+    const rowNumber = Number(card.dataset.rowNumber);
+    const tableName = card.dataset.tableName;
+    const guest = getAssignedGuestByTableName(tableName).find((item) => Number(item.rowNumber) === rowNumber);
+    const table = getTableByName(tableName);
+    if (!guest || !table) return;
+    const dialog = document.createElement("dialog");
+    dialog.className = "table-guest-dialog";
+    dialog.setAttribute("aria-labelledby", "tableGuestDialogTitle");
+    dialog.innerHTML = `
+      <h3 id="tableGuestDialogTitle">${escapeHtml(guest.name)}</h3>
+      <p>${escapeHtml(tableName)}</p>
+      <form>
+        <label>Seat order <select name="seatOrder">${Array.from({ length: Number(table.count || 0) }, (_, index) => `<option value="${index + 1}" ${index + 1 === Number(guest.tableOrder) ? "selected" : ""}>${index + 1}</option>`).join("")}</select></label>
+        <p class="meta">Guests between the old and new positions shift to make room.</p>
+        <div class="toolbar"><button class="button" type="submit">Save order</button><button class="button button--light" type="button" data-remove>Remove from table</button><button class="button button--light" type="button" data-close>Cancel</button></div>
+        <p class="status" aria-live="polite"></p>
+      </form>`;
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      tablesListEl.querySelector(`[data-assigned-guest][data-row-number="${rowNumber}"] [data-open-table-guest]`)?.focus();
+    });
+    dialog.querySelector("[data-close]").onclick = () => dialog.close();
+    const save = async (remove) => {
+      const status = dialog.querySelector(".status");
+      try {
+        requirePlannerAccess();
+        dialog.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+        setStatus(status, "Saving...", "pending");
+        if (remove) await removeGuestFromTable({ dataset: { rowNumber: String(rowNumber), tableName } });
+        else await moveGuestToTablePosition(rowNumber, tableName, dialog.querySelector("select").value);
+        renderRsvps();
+        renderGuests();
+        renderTables();
+        renderSummary();
+        setStatus(tableStatusEl, remove ? "Guest removed from table." : "Seat order saved.", "success");
+        dialog.close();
+      } catch (error) {
+        setStatus(status, error.message || "Unable to save seat order.", "error");
+        dialog.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+      }
+    };
+    dialog.querySelector("form").onsubmit = (event) => { event.preventDefault(); void save(false); };
+    dialog.querySelector("[data-remove]").onclick = () => { void save(true); };
+    dialog.showModal();
   }
 
   function getRsvpPlusOneNames(rsvp) {
@@ -11999,6 +12039,12 @@ function sortTables(items) {
         setStatus(tableStatusEl, error.message || "Unable to move guest.", "error");
         await refreshRsvps();
       }
+      return;
+    }
+
+    const card = event.target.closest("[data-assigned-guest]");
+    if (card) {
+      openTableGuestDialog(card);
       return;
     }
 

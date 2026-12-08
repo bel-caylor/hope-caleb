@@ -3027,7 +3027,7 @@
         align-content: start;
       }
 
-      #tableSetupDialog {
+      #tableSetupDialog, .table-guest-dialog {
         width: min(42rem, calc(100vw - 2rem));
         max-height: calc(100dvh - 2rem);
         overflow: auto;
@@ -3037,7 +3037,9 @@
         color: var(--planner-ink);
         background: #fffdf9;
       }
-      #tableSetupDialog::backdrop { background: rgb(0 0 0 / 45%); }
+      #tableSetupDialog::backdrop, .table-guest-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+      .table-guest-name { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+      [data-assigned-guest] { cursor: pointer; }
       #tablesUnseatedDetails { flex: 0 0 auto; margin-bottom: 1rem; }
       #tablesUnseatedDetails summary { cursor: pointer; }
       #tablesUnseatedList { columns: 14rem; padding-left: 1.5rem; }
