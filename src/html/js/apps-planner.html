@@ -5271,7 +5271,7 @@
             <button class="button button--light table-layout-toggle" type="button" data-toggle-table-horizontal data-table-id="${escapeHtml(String(table.id || ""))}" aria-pressed="${isTableHorizontal(table)}">${isTableHorizontal(table) ? "Use 2 columns" : "Use 2 rows"}</button>
             <button class="button button--light" type="button" data-edit-table data-table-id="${escapeHtml(String(table.id || ""))}">Edit</button>
           </div>
-          <div class="table-assignment-list ${isTableRound(table) ? "table-assignment-list--round" : isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" style="--round-grid-columns: ${Math.max(Math.floor(seatCount / 3), seatCount - Math.floor(seatCount / 3) * 2) * 2}; --table-row-columns: ${Math.max(1, Math.ceil(seatCount / 2))}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
+          <div class="table-assignment-list ${isTableRound(table) ? "table-assignment-list--round" : isTableHorizontal(table) ? "table-assignment-list--horizontal" : ""} ${assignedGuests.length ? "" : "table-assignment-list--empty"}" style="--round-grid-columns: ${(Math.max(1, Math.floor(seatCount / 3)) + 1) * 2}; --table-row-columns: ${Math.max(1, Math.ceil(seatCount / 2))}" data-table-drop-list data-table-name="${escapeHtml(String(table.tableName || "").trim())}">
             ${renderTableSeatGrid(table, assignedGuests, seatCount)}
           </div>
         </article>
@@ -9766,13 +9766,27 @@ function sortTables(items) {
       const seatNumber = index + 1;
       const seat = renderTableSeat(table, seatNumber, assignedBySeat.get(seatNumber) || null);
       if (!isTableRound(table)) return seat;
-      const outer = Math.floor(seatCount / 3);
-      const middle = seatCount - outer * 2;
-      const row = index < outer ? 0 : index < outer + middle ? 1 : 2;
-      const count = row === 1 ? middle : outer;
-      const offset = row === 0 ? 0 : row === 1 ? outer : outer + middle;
-      const column = Math.max(outer, middle) - count + (index - offset) * 2 + 1;
-      return seat.replace('class="table-seat ', 'style="--round-column: ' + column + '; --round-row: ' + (row + 1) + '" class="table-seat ');
+      const outer = Math.max(1, Math.floor(seatCount / 3));
+      const sideSeats = Math.max(0, seatCount - outer * 2);
+      const rightSeats = Math.ceil(sideSeats / 2);
+      const lastRow = rightSeats + 2;
+      let row;
+      let column;
+      // Follow the perimeter clockwise: top, right, bottom, then left.
+      if (index < outer) {
+        row = 1;
+        column = 2 + index * 2;
+      } else if (index < outer + rightSeats) {
+        row = 2 + index - outer;
+        column = outer * 2 + 1;
+      } else if (index < outer * 2 + rightSeats) {
+        row = lastRow;
+        column = outer * 2 - (index - outer - rightSeats) * 2;
+      } else {
+        row = lastRow - 1 - (index - outer * 2 - rightSeats);
+        column = 1;
+      }
+      return seat.replace('class="table-seat ', 'style="--round-column: ' + column + '; --round-row: ' + row + '" class="table-seat ');
     }).join("");
   }
 
