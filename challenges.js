@@ -4,7 +4,7 @@
   const activities = [
     { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
-    { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Meet a Spanish-speaking guest and try a friendly introduction in Spanish. Invite them to teach you a word or phrase of their choice. Spanish speakers can join in by introducing themselves in English, too!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Said hola!' },
+    { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Greet or chat with someone in a language that isn’t your native language. Then ask them to add their name to your list below. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: ['Ask the person you greeted to add their name'], action: 'Add to my list' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'pastors', timing: 'dinner', title: 'Who’s Ordained?', description: 'Quite a few ordained pastors are celebrating with us tonight. Can your table name them all? Put your heads together and list your guesses below.', fields: ['Our guesses · names separated by commas or new lines'], multiline: true, action: 'Save our guesses' },
@@ -87,6 +87,39 @@
     }
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
+    let renderGreetings = () => {};
+    if (a.id === 'hola') {
+      const heading = document.createElement('h3');
+      heading.textContent = 'People I greeted in another language';
+      const list = document.createElement('ul');
+      list.setAttribute('aria-label', 'People you greeted');
+      const empty = document.createElement('p');
+      empty.className = 'dance-fine';
+      empty.textContent = 'Your list will grow as you meet people. Names are saved on this device.';
+      details.append(heading, empty, list);
+      renderGreetings = () => {
+        const names = Array.isArray(state.entries.hola?.names) ? state.entries.hola.names.filter(name => typeof name === 'string' && name.trim()) : [];
+        list.replaceChildren();
+        empty.hidden = names.length > 0;
+        names.forEach((name, index) => {
+          const item = document.createElement('li');
+          const label = document.createElement('span');
+          label.textContent = name;
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'dance-text-button';
+          remove.textContent = 'Remove';
+          remove.setAttribute('aria-label', `Remove ${name} from your greeting list`);
+          remove.style.marginLeft = '16px';
+          remove.addEventListener('click', () => {
+            const remaining = names.filter((_, i) => i !== index);
+            state.entries.hola = { complete: remaining.length > 0, answers: [], names: remaining };
+            renderGreetings(); persist('Name removed from your greeting list.');
+          });
+          item.append(label, remove); list.append(item);
+        });
+      };
+      renderGreetings();
+    }
     if (a.id === 'new-photo') {
       window.initChallengePhotos({ details, form, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
@@ -108,6 +141,14 @@
       if (!state.name) { status.textContent = 'Please save your name first.'; nameInput.focus(); return; }
       const blank = fields.find(field => !field.value.trim());
       if (blank) { blank.setCustomValidity('Please add a short answer.'); blank.reportValidity(); return; }
+      if (a.id === 'hola') {
+        const names = Array.isArray(state.entries.hola?.names) ? state.entries.hola.names.filter(name => typeof name === 'string' && name.trim()) : [];
+        state.entries.hola = { complete: true, answers: [], names: [...names, fields[0].value.trim()] };
+        fields[0].value = '';
+        renderGreetings(); persist('Name added to your greeting list.');
+        fields[0].focus();
+        return;
+      }
       state.entries[a.id] = { complete: true, answers: fields.map(f => f.value.trim()) };
       persist(`${a.title} completed.`);
     });
