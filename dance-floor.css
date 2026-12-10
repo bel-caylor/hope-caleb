@@ -202,3 +202,12 @@
 }
 
 .dance-preview-button { margin-top: 10px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--wine); font: inherit; cursor: pointer; }
+
+.dance-vote-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+.dance-vote-heading #songs-title { margin: 0; min-width: 0; }
+.dance-vote-heading .eyebrow { margin: 0; flex-shrink: 0; text-align: right; }
+@media (max-width: 480px) {
+  .dance-vote-heading { gap: 10px; }
+  .dance-vote-heading #songs-title { font-size: 1.65rem; }
+  .dance-vote-heading .eyebrow { font-size: .65rem; }
+}
