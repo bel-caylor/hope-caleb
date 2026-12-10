@@ -48,6 +48,10 @@ const { build } = require('esbuild');
   await getDancePicks('line', env, async () => { throw Error('Expected cached style picks'); });
   assert.equal(picksCalls, 10);
 
+  for (const file of ['dance-floor.js', 'dance-dj.js']) {
+    new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(file));
+  }
+
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : id === '.dance-mood' ? 400 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });

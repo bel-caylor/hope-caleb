@@ -77,7 +77,7 @@
     try {
       const body = await api("/dance-dj-state");
       if (current !== revision) return;
-      syncStatus.textContent = "Live updates connected · checks every 15 seconds.";
+      syncStatus.textContent = "Live updates connected. Checks every 15 seconds.";
       state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
       enabled = true;
       if (!quiet) status.textContent = "DJ controls ready. Choose and order the upcoming songs below.";

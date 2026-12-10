@@ -110,7 +110,7 @@
     try {
       const body = await danceApi("/dance-state", {});
       if (revision !== refreshRevision || identity !== identityRevision || voteBusy) return;
-      syncStatus.textContent = "Live updates connected · checks every 15 seconds.";
+      syncStatus.textContent = "Live updates connected. Checks every 15 seconds.";
       if (JSON.stringify([state.songs, state.queue]) !== JSON.stringify([body.songs, body.queue || []])) applySongs(body);
       if (!quiet) announce("Song votes are up to date.");
     } catch (error) {
