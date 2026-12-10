@@ -6,6 +6,7 @@
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
+    { id: 'pastors', timing: 'dinner', title: 'Who’s Ordained?', description: 'Quite a few ordained pastors are celebrating with us tonight. Can your table name them all? Put your heads together and list your guesses below.', fields: ['Our guesses · names separated by commas or new lines'], multiline: true, action: 'Save our guesses' },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit a different table. Use an extra chair at the end if one is available, and join the conversation.', fields: ['Someone you met', 'Something you talked about'] },
     { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
     { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor. Any style and any level of experience welcome!', fields: [], action: 'Mark complete' }
@@ -71,7 +72,7 @@
     const details = document.createElement('details');
     details.className = 'challenge-activity';
     // Only fixed activity copy is used in HTML; guest answers are assigned as values.
-    details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i ? 600 : 100}" required ${i ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
+    details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i || a.multiline ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i || a.multiline ? 600 : 100}" required ${i || a.multiline ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
     document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
