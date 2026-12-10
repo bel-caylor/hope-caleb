@@ -5,6 +5,7 @@ import { rpc } from "./rpc";
 import { completeWorkspaceTaskFromTextLink } from "./features/planner-v2";
 import { withSpreadsheetWriteLock } from "./util/sheets";
 import { PLANNER_BUILD_VERSION } from "./version";
+import { getChallengeNamesState, saveChallengeNames } from "./features/challenge-names";
 
 type RequestState = {
   __REQUEST_AUTH_TOKEN__?: string;
@@ -19,6 +20,10 @@ function include(filename: string) {
 }
 
 export function doGet(e?: GoogleAppsScript.Events.DoGet) {
+  if (e?.parameter?.feed === "challenge-names") {
+    try { return publicFeedResponse(getChallengeNamesState(String(e.parameter.guestName || ""), e.parameter.tables === "1"), e); }
+    catch (_) { return publicFeedResponse({ ok: false, error: "The challenge lists are temporarily unavailable." }, e); }
+  }
   if (String(e?.parameter?.completeTask || "").trim()) {
     return taskCompletionPage(e);
   }
@@ -99,6 +104,10 @@ function escapeHtml(value: unknown) {
 }
 
 export function doPost(e?: GoogleAppsScript.Events.DoPost) {
+  if (e?.parameter?.formType === "challenge-names") {
+    try { return jsonResponse(saveChallengeNames(e.parameter), e); }
+    catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to save your lists." }, e); }
+  }
   if (!isRpcRequest(e)) {
     try {
       return jsonResponse(savePublicSubmission(e?.parameter), e);

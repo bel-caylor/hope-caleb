@@ -11,6 +11,7 @@ import {
   RSVP_TAB_SHEET,
   TABLE_NUMBER_SHEET
 } from "../constants";
+import { TABLES_SHEET } from "../constants";
 import { getGuestSchedulePhoto } from "./planner-v2";
 import { getGuestLodging, getGuestSchedule } from "./guest-schedule";
 import { requirePlannerAccess, requireScriptEditorAccess } from "../auth";
@@ -1179,7 +1180,24 @@ function readPublicGuestLookupRows() {
   }));
 }
 
-/** Seating data is available only through the authenticated planner RPC. */
+/** Public challenge directory: table labels and names only, by organizer request. */
+export function listPublicChallengeTables() {
+  // This guest-facing directory intentionally includes names and table labels only.
+  const tables = new Map<string, string[]>();
+  for (const row of readRows(TABLES_SHEET)) {
+    const name = String(row["Table Name"] || "").trim();
+    if (name) tables.set(name, []);
+  }
+  for (const row of readPlannerGuestRows()) {
+    const table = String(row["Table Number"] || "").trim();
+    if (!table || !row.name || /^(no|not attending|declined)$/i.test(row.rsvp.trim())) continue;
+    if (!tables.has(table)) tables.set(table, []);
+    tables.get(table)!.push(row.name);
+  }
+  return [...tables].map(([name, guests]) => ({ name, guests: [...new Set(guests)].sort((a, b) => a.localeCompare(b)) })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+/** Full guest rows remain internal to the planner and narrowly scoped guest views. */
 function readPlannerGuestRows() {
   return readSheetObjects(GUESTS_SHEET).map((row) => {
     const name = firstNonEmptyValue(row, [

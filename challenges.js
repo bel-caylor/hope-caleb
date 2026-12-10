@@ -7,7 +7,7 @@
     { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Greet or chat with someone in a language that isn’t your native language. Then ask them to add their name to your list below. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: ['Ask the person you greeted to add their name'], action: 'Add to my list' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
-    { id: 'pastors', timing: 'dinner', title: 'Who’s Ordained?', description: 'Quite a few ordained pastors are celebrating with us tonight. Can your table name them all? Put your heads together and list your guesses below.', fields: ['Our guesses · names separated by commas or new lines'], multiline: true, action: 'Save our guesses' },
+    { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Put your heads together and see how many guests you can name in each category. Keep adding to your lists as the evening goes on. Use the table directory whenever you need help with a name.', fields: [] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit a different table. Use an extra chair at the end if one is available, and join the conversation.', fields: ['Someone you met', 'Something you talked about'] },
     { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
     { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor. Any style and any level of experience welcome!', fields: [], action: 'Mark complete' }
@@ -33,6 +33,10 @@
     if (saved && typeof saved.name === 'string' && saved.entries && typeof saved.entries === 'object' && !Array.isArray(saved.entries)) state = saved;
   } catch { /* The page still works when storage is unavailable. */ }
   if (guestName) state.name = guestName;
+  if (!state.entries['name-game'] && typeof state.entries.pastors?.answers?.[0] === 'string') {
+    const names = state.entries.pastors.answers[0].split(/[,\n]+/).map(name => name.trim()).filter(Boolean);
+    state.entries['name-game'] = { lists: { pastors: names }, complete: names.length > 0 };
+  }
   const status = document.querySelector('#challenge-status');
   const nameInput = document.querySelector('#challenge-name');
   const nameForm = document.querySelector('#challenge-name-form');
@@ -57,7 +61,8 @@
     activities.forEach(a => {
       const complete = state.entries[a.id]?.complete === true;
       document.querySelector(`#${a.id}-status`).textContent = complete ? '✓ Completed' : 'To try';
-      document.querySelector(`#${a.id}-undo`).hidden = !complete;
+      const undo = document.querySelector(`#${a.id}-undo`);
+      if (undo) undo.hidden = !complete;
     });
   }
   nameForm.addEventListener('submit', event => {
@@ -87,6 +92,12 @@
     }
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
+    if (a.id === 'name-game') {
+      window.initChallengeNames({ details, form, getName: () => state.name, getEntry: () => state.entries[a.id], saveEntry: (entry, message) => {
+        state.entries[a.id] = entry; persist(message);
+      } });
+      return;
+    }
     let renderGreetings = () => {};
     if (a.id === 'hola') {
       const heading = document.createElement('h3');
