@@ -45,17 +45,17 @@
           <button class="dance-text-button" id="dance-name-cancel" type="button">Cancel</button>
         </form>
       </dialog>
-      <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style to see requests and suggestions. Your vote counts once per song.</small></label>
+      <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Vote on any request below, or choose a style to filter songs and see suggestions. Your vote counts once per song.</small></label>
     </section>
     <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><a class="dance-text-button" href="dance-dj.html">DJ view</a></div>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
-    <div id="category-experience" hidden>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">
-        <p class="eyebrow">01 / Vote first</p><h2 id="songs-title">Songs in this style</h2>
+        <p class="eyebrow">01 / Vote first</p><h2 id="songs-title">All song requests</h2>
         <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div>
         <select id="song-category-filter" hidden aria-label="Selected dance style"></select>
         <div id="song-list"></div>
       </section>
+    <div id="category-experience" hidden>
       <section id="song-picker" class="dance-section" aria-labelledby="picker-title">
         <p class="eyebrow">02 / More ideas</p><h2 id="picker-title">Find another favorite</h2>
         <details id="style-suggestions" class="dance-suggestions">

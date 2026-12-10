@@ -280,7 +280,7 @@
     styleResultsList.removeAttribute("aria-busy");
     styleResults = [];
     document.querySelector("#category-experience").hidden = style === "uncategorized";
-    document.querySelector("#songs-title").textContent = `${styles[style]} requests`;
+    document.querySelector("#songs-title").textContent = style === "uncategorized" ? "All song requests" : `${styles[style]} requests`;
     document.querySelector("#own-song-description").textContent = `Search for your own ${styles[style]} song to add to this category.`;
     document.querySelector("#style-suggestions").open = !state.songs.some((song) => songStyles(song).includes(style));
     closePlayer();
