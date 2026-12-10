@@ -56,9 +56,16 @@
     update();
   }
   function update() {
-    document.querySelector('#progress-count').textContent = `${activities.filter(a => state.entries[a.id]?.complete === true).length} of ${activities.length} completed`;
+    const checkoffActivities = activities.filter(a => a.id !== 'name-game');
+    document.querySelector('#progress-count').textContent = `${checkoffActivities.filter(a => state.entries[a.id]?.complete === true).length} of ${checkoffActivities.length} completed`;
     document.querySelector('#challenge-person').textContent = state.name ? `Progress for ${state.name}` : 'Save your name before completing an activity.';
     activities.forEach(a => {
+      if (a.id === 'name-game') {
+        const lists = state.entries[a.id]?.lists || {};
+        const count = Object.values(lists).reduce((sum, names) => sum + (Array.isArray(names) ? names.length : 0), 0);
+        document.querySelector(`#${a.id}-status`).textContent = count ? `In progress · ${count} ${count === 1 ? 'name' : 'names'}` : 'Not started';
+        return;
+      }
       const complete = state.entries[a.id]?.complete === true;
       document.querySelector(`#${a.id}-status`).textContent = complete ? '✓ Completed' : 'To try';
       const undo = document.querySelector(`#${a.id}-undo`);
