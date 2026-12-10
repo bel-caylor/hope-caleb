@@ -22,6 +22,16 @@
 .challenge-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .challenge-media { margin: 24px 0; padding: 20px; background: #e8e9d9; border: 1px solid var(--line); border-radius: 10px; }
 .challenge-media h3 { margin-top: 0; }
+.challenge-photo-controls { display: grid; gap: 16px; }
+.challenge-photo-preview { max-height: 320px; width: 100%; object-fit: contain; border-radius: 8px; }
+.challenge-photo-preview[hidden] { display: none; }
+.challenge-photo-gallery-section { margin-top: 28px; }
+.challenge-photo-gallery-section h3 { margin-bottom: 0; }
+.challenge-photo-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.challenge-photo-gallery figure { margin: 0; min-width: 0; }
+.challenge-photo-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.challenge-photo-gallery figcaption { font-size: .8rem; padding-top: 8px; overflow-wrap: anywhere; }
+@media (min-width: 700px) { .challenge-photo-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .table-talk { padding: 18px 20px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
 .table-talk summary { cursor: pointer; font-weight: 600; }
 .page-challenges textarea:focus-visible, .page-challenges summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }

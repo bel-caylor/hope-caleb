@@ -4,7 +4,7 @@
   const activities = [
     { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
-    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together. Keep it on your phone for now; uploads aren’t available yet.', fields: [], action: 'Mark photo taken' },
+    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'story', timing: 'dinner', title: 'Story Collector', description: 'Ask a tablemate for a favorite memory of Hope or Caleb.', fields: ['Who shared the story?', 'A little of their story'] },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit a different table. Use an extra chair at the end if one is available, and join the conversation.', fields: ['Someone you met', 'Something you talked about'] },
@@ -76,6 +76,17 @@
     document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
+    if (a.id === 'new-photo') {
+      window.initChallengePhotos({ details, form, getName: () => state.name, onComplete: () => {
+        state.entries[a.id] = { complete: true, answers: [] };
+        persist('New-Friend Photo completed.');
+      } });
+      details.querySelector(`#${a.id}-undo`).addEventListener('click', () => {
+        state.entries[a.id] = { ...state.entries[a.id], complete: false };
+        persist('Completion undone. Your shared photos remain in the gallery.');
+      });
+      return;
+    }
     fields.forEach((field, i) => {
       const value = state.entries[a.id]?.answers?.[i];
       field.value = typeof value === 'string' ? value : '';
