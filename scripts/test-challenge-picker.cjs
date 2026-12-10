@@ -29,12 +29,16 @@ async function main() {
   ] };
   const document = {
     body: new Element('body'),
+    documentElement: new Element('html'),
     createElement(tag) { const element = new Element(tag); created.push(element); return element; },
     querySelector() { return new Element(); },
     head: { append(script) { const callback = new URL(script.src).searchParams.get('callback'); queueMicrotask(() => context.window[callback](response)); } }
   };
   // Phone LAN previews may not expose crypto.randomUUID. Exercise the fallback.
-  const context = vm.createContext({ window: {}, document, URL, crypto: {}, HOME_RSVP: { scriptUrl: 'https://example.test/exec' }, setTimeout, clearTimeout, setInterval() {} });
+  let restoredScroll;
+  document.body.style.cssText = '';
+  document.documentElement.style.cssText = '';
+  const context = vm.createContext({ window: { scrollY: 650, scrollTo(x, y) { restoredScroll = y; } }, document, URL, crypto: {}, HOME_RSVP: { scriptUrl: 'https://example.test/exec' }, setTimeout, clearTimeout, setInterval() {} });
   vm.runInContext(fs.readFileSync('challenges-names.js', 'utf8'), context);
   const form = new Element('form');
   context.window.initChallengeNames({ details: new Element('details'), form, getName: () => 'Guest', getEntry: () => entry, saveEntry(value) { entry = value; } });
@@ -47,6 +51,9 @@ async function main() {
   const click = index => pickers[index].events.click();
   await click(0);
   assert(dialog.open);
+  assert.equal(document.body.style.position, 'fixed', 'background page is locked while dialog is open');
+  assert.equal(document.body.style.top, '-650px');
+  assert.equal(dialog.querySelector('.challenge-dialog-body').scrollTop, 0);
   assert.deepEqual(displayedNames(), ['Alice Adams', 'Bob Brown', 'María Perez'], 'first-name sort uses one list');
   const alice = checkboxFor('Alice Adams'); alice.checked = true; alice.events.change();
   assert.equal(displays[0].textContent, 'Alice Adams'); assert.equal(entry.lists.pastors.length, 1);
@@ -57,7 +64,10 @@ async function main() {
   assert.deepEqual(displayedNames(), ['Alice Adams', 'María Perez', 'Bob Brown'], 'table sort keeps the complete list');
   assert.equal(checkboxFor('Alice Adams').checked, true, 'sorting retains selections');
   assert.equal(entry.lists.pastors.length, 1);
-  dialog.close(); await click(0);
+  dialog.close();
+  assert.equal(restoredScroll, 650, 'closing restores the original page scroll position');
+  assert.equal(document.body.style.cssText, '');
+  await click(0);
   assert.equal(checkboxFor('Alice Adams').checked, true, 'reopening restores checkmarks');
   dialog.close(); await click(1);
   assert.equal(checkboxFor('Alice Adams').checked, false, 'category selections are independent');
