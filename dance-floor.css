@@ -226,3 +226,16 @@
   .dance-mood-choice .dance-style-start { flex-basis: 50%; }
   .dance-mood-choice select { padding: 10px 6px; font-size: .8rem; }
 }
+
+/* Use the bold site type throughout the dance floor and DJ workspace. */
+.page-dance :is(h1, h2, h3, .dance-footer a, .dance-sticky-mood label, .section-nav__schedule-brand) {
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 800;
+}
+.page-dance .dance-shell h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.2; }
+.page-dance .dance-sticky-mood label { font-size: 1rem; }
+@media (max-width: 480px) {
+  .page-dance .dance-mood-choice #dance-mood-title { font-size: 1.35rem; }
+  .page-dance .dance-band-heading > h2 { font-size: 1.35rem; }
+  .page-dance .section-nav__schedule-brand { font-size: 1rem; }
+}
