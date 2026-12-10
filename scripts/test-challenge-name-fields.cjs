@@ -13,10 +13,10 @@ const source = fs.readFileSync('challenges.js', 'utf8');
 const block = source.slice(source.indexOf('    let chooseNames;'), source.indexOf("    form.addEventListener('submit', event =>", source.indexOf('    let chooseNames;')));
 for (const id of ['hello', 'hola', 'advice', 'visit']) {
   const first = new Element(); first.value = 'Previously Typed'; first.parentElement = new Element();
-  const fields = [first]; if (['advice', 'visit'].includes(id)) fields.push({ value: 'Keep my existing answer' });
+  const fields = [first]; if (id === 'advice') fields.push({ value: 'Keep my existing answer' });
   const state = { entries: { [id]: { complete: true, ...(id === 'hola' ? { names: ['Earlier Greeting'] } : {}) } } };
   let options, writes = 0;
-  const context = vm.createContext({ a: { id, title: id, fields: ['Guests'] }, fields, state, document: { createElement: () => new Element() }, window: { createChallengeGuestPicker: () => ({ open(settings) { options = settings; } }) }, persist() { writes++; } });
+  const context = vm.createContext({ a: { id, title: id, fields: ['Guests'] }, fields, state, form: { querySelector: () => null }, document: { createElement: () => new Element() }, window: { createChallengeGuestPicker: () => ({ open(settings) { options = settings; } }) }, persist() { writes++; } });
   vm.runInContext(block, context);
   const group = first.parentElement.replacement;
   assert.equal(first.type, 'hidden', 'typed name field is replaced with picker');
@@ -27,9 +27,11 @@ for (const id of ['hello', 'hola', 'advice', 'visit']) {
   assert.equal(first.value, 'Guest One, Guest Two');
   assert.equal(group.children[1].textContent, 'Guest One, Guest Two');
   assert.equal(state.entries[id].guestNames.length, 2);
+  if (id === 'visit') assert.equal(group.children.at(-1).textContent, 'Your running total: 2 guests');
   if (fields.length > 1) assert.equal(state.entries[id].answers[1], 'Keep my existing answer');
   options.onChange([]);
   assert.equal(state.entries[id].complete, false, 'removing names clears completion');
+  if (id === 'visit') assert.equal(group.children.at(-1).textContent, 'Your running total: 0 guests');
   assert.equal(writes, 2);
 }
 console.log('Name field checks passed: shared picker, legacy names, greeting migration, multiple selections, answer preservation, and removal.');
