@@ -160,6 +160,7 @@ const { build } = require('esbuild');
   assert.match(node('#dj-requests').innerHTML, /Alice Example/);
   assert.match(node('#dj-requests').innerHTML, /dance-dj-votes/);
   assert.equal(node('#dj-connect').hidden, true);
+  assert.equal(node('#dj-summary').textContent, '1 shared song requests / 3 votes');
   await node('#dj-panel').listeners.click({ target: { closest: () => ({ dataset: { songId, djAction: 'enqueue' } }) } });
   assert.equal(apiCalls.at(-1).payload.action, 'enqueue');
   assert.match(node('#dj-queue').innerHTML, /Test Song/);

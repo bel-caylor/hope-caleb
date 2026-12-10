@@ -50,7 +50,7 @@
     document.querySelector("#dj-connect").disabled = busy;
     document.querySelector("#dj-refresh").disabled = busy;
     document.querySelector("#export-requests").hidden = !enabled;
-    document.querySelector("#dj-summary").textContent = enabled ? `${state.songs.length} shared song requests · ${state.songs.reduce((n, song) => n + song.votes, 0)} votes` : "";
+    document.querySelector("#dj-summary").textContent = enabled ? `${state.songs.length} shared song requests / ${state.songs.reduce((n, song) => n + song.votes, 0)} votes` : "";
     const queue = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
     document.querySelector("#dj-queue").innerHTML = enabled ? `<h3>Upcoming order</h3>${queue.map((song, index) => row(song, index, true)).join("") || "<p>Add a request below to set the next song.</p>"}` : "";
     document.querySelector("#dj-requests").innerHTML = enabled ? `<h3>Song requests</h3>${sortedSongs().map((song, index) => row(song, index, false)).join("") || "<p>No song requests yet.</p>"}` : "";
@@ -62,7 +62,7 @@
   async function load(quiet = false) {
     if (busy) return;
     const current = ++revision;
-    if (!quiet) status.textContent = "Checking DJ access…";
+    if (!quiet) status.textContent = "Checking DJ accessâ€¦";
     busy = true; render();
     try {
       const body = await api("/dance-dj-state");
@@ -82,7 +82,7 @@
     const action = event.target.closest("[data-dj-action]");
     if (!action || busy || !enabled) return;
     const current = ++revision;
-    busy = true; render(); status.textContent = "Saving upcoming order…";
+    busy = true; render(); status.textContent = "Saving upcoming orderâ€¦";
     try {
       const body = await api("/dance-dj-action", { songId: action.dataset.songId, action: action.dataset.djAction });
       if (current !== revision) return;
