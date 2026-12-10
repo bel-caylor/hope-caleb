@@ -5,14 +5,99 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
   const button = form.querySelector('[type="submit"]');
   const controls = document.createElement('div');
   controls.className = 'challenge-photo-controls';
-  controls.innerHTML = `<label for="friend-photo">Choose or take a photo<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required></label>
+  controls.innerHTML = `<div class="challenge-actions"><button type="button" class="dance-button" id="friend-camera-start">Take a photo</button><button type="button" class="dance-text-button" id="friend-camera-retake" hidden>Retake photo</button></div>
+    <div id="friend-camera" class="challenge-camera" hidden>
+      <video id="friend-camera-video" autoplay muted playsinline aria-label="Live camera preview"></video>
+      <div class="challenge-actions"><button type="button" class="dance-button" id="friend-camera-capture" disabled>Capture photo</button><button type="button" class="dance-text-button" id="friend-camera-flip">Switch camera</button><button type="button" class="dance-text-button" id="friend-camera-close">Close camera</button></div>
+    </div>
+    <p id="friend-camera-status" class="dance-fine" role="status"></p>
+    <label for="friend-photo">Or choose from your phone<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
     <img id="friend-photo-preview" class="challenge-photo-preview" alt="Selected photo preview" hidden>
+    <p class="dance-fine">Review your photo before sharing. Taking a photo does not upload it or save it to your phone.</p>
     <label for="friend-photo-name">Your new friend’s first name<input id="friend-photo-name" maxlength="100" required autocomplete="off"></label>
     <p class="dance-fine">Ask everyone pictured before sharing. Photos and names will be visible to other guests in this gallery and stored in the couple’s shared photo collection. Choose a photo up to 10 MB.</p>`;
   form.prepend(controls);
   const fileInput = controls.querySelector('[type="file"]');
   const friendInput = controls.querySelector('[type="text"], #friend-photo-name');
   const preview = controls.querySelector('img');
+  const camera = controls.querySelector('#friend-camera');
+  const video = controls.querySelector('video');
+  const startCamera = controls.querySelector('#friend-camera-start');
+  const retake = controls.querySelector('#friend-camera-retake');
+  const capture = controls.querySelector('#friend-camera-capture');
+  const flip = controls.querySelector('#friend-camera-flip');
+  const closeCamera = controls.querySelector('#friend-camera-close');
+  const cameraStatus = controls.querySelector('#friend-camera-status');
+  let selectedPhoto = null;
+  let stream = null;
+  let cameraRequest = 0;
+  let facingMode = 'environment';
+  function stopCamera() {
+    cameraRequest++;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null; video.srcObject = null;
+    camera.hidden = true; capture.disabled = true; startCamera.disabled = busy;
+  }
+  async function openCamera() {
+    if (busy) return;
+    stopCamera();
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = 'The in-page camera needs HTTPS (or localhost) and a supported browser. You can still choose a photo from your phone below.';
+      return;
+    }
+    const request = ++cameraRequest;
+    startCamera.disabled = true;
+    cameraStatus.textContent = 'Opening camera… Allow camera access when asked.';
+    try {
+      const opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (request !== cameraRequest) { opened.getTracks().forEach(track => track.stop()); return; }
+      stream = opened; video.srcObject = opened; camera.hidden = false;
+      await video.play();
+      if (request !== cameraRequest) return;
+      capture.disabled = !video.videoWidth;
+      cameraStatus.textContent = 'Frame your photo, then tap Capture photo.';
+    } catch (error) {
+      if (request !== cameraRequest) return;
+      stopCamera();
+      cameraStatus.textContent = error.name === 'NotAllowedError'
+        ? 'Camera access was not allowed. Enable it in your browser settings or choose a photo from your phone below.'
+        : 'The camera could not open. Close other camera apps and try again, or choose a photo from your phone below.';
+    }
+  }
+  function showPhoto(file) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    selectedPhoto = file;
+    previewUrl = URL.createObjectURL(file); preview.src = previewUrl; preview.hidden = false;
+    retake.hidden = false; fileInput.setCustomValidity('');
+  }
+  startCamera.addEventListener('click', openCamera);
+  retake.addEventListener('click', openCamera);
+  flip.addEventListener('click', () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; void openCamera(); });
+  closeCamera.addEventListener('click', () => { stopCamera(); cameraStatus.textContent = ''; startCamera.focus(); });
+  video.addEventListener('loadeddata', () => { if (stream && !busy) capture.disabled = !video.videoWidth; });
+  capture.addEventListener('click', async () => {
+    if (!stream || !video.videoWidth || busy) return;
+    capture.disabled = true;
+    const request = cameraRequest;
+    try {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale); canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .9));
+      if (request !== cameraRequest) return;
+      if (!blob) throw new Error('Could not capture photo.');
+      showPhoto(new File([blob], 'new-friend-camera.jpg', { type: 'image/jpeg' }));
+      fileInput.value = ''; stopCamera();
+      cameraStatus.textContent = 'Photo captured. Review it below, retake it if you like, then share when ready.';
+      friendInput.focus();
+    } catch {
+      cameraStatus.textContent = 'The photo could not be captured. Please try again or choose a photo from your phone.';
+      capture.disabled = false;
+    }
+  });
+  window.addEventListener('pagehide', stopCamera);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
   const feedback = document.createElement('p');
   feedback.className = 'dance-fine';
   feedback.setAttribute('role', 'status');
@@ -81,6 +166,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       pending = null;
       retry.hidden = true;
       form.reset(); preview.hidden = true;
+      selectedPhoto = null; retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       feedback.textContent = 'Photo saved! It’s now in the gallery below.';
       onComplete();
@@ -98,17 +184,16 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     return loading;
   }
   refresh.addEventListener('click', loadGallery);
-  details.addEventListener('toggle', () => { if (details.open) void loadGallery(); });
+  details.addEventListener('toggle', () => { if (details.open) void loadGallery(); else stopCamera(); });
   fileInput.addEventListener('change', () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    preview.hidden = true;
+    stopCamera(); selectedPhoto = null; retake.hidden = true; preview.hidden = true;
     const file = fileInput.files[0];
     fileInput.setCustomValidity('');
     if (!file) return;
     if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || file.size > 10 * 1024 * 1024 || !file.size) {
       fileInput.setCustomValidity('Choose a JPEG, PNG, WebP, HEIC, or HEIF photo up to 10 MB.'); fileInput.reportValidity(); return;
     }
-    previewUrl = URL.createObjectURL(file); preview.src = previewUrl; preview.hidden = false;
+    showPhoto(file); cameraStatus.textContent = '';
   });
   preview.addEventListener('error', () => { preview.hidden = true; feedback.textContent = 'This phone cannot preview that format. You can still share it or choose a JPEG photo.'; });
   friendInput.addEventListener('input', () => friendInput.setCustomValidity(''));
@@ -118,9 +203,12 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh photos before submitting again to avoid duplicates.'; await loadGallery(); return; }
     if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name').focus(); return; }
     if (!friendInput.value.trim()) { friendInput.setCustomValidity('Please enter your new friend’s first name.'); friendInput.reportValidity(); return; }
-    const file = fileInput.files[0];
-    if (!file || !form.reportValidity()) return;
+    const file = selectedPhoto;
+    if (!file) { feedback.textContent = 'Take a photo or choose one from your phone first.'; startCamera.focus(); return; }
+    if (!form.reportValidity()) return;
+    stopCamera();
     busy = true; button.disabled = true; fileInput.disabled = true; friendInput.disabled = true;
+    startCamera.disabled = true; retake.disabled = true;
     feedback.textContent = 'Uploading photo… Please keep this page open.';
     try {
       const encoded = await new Promise((resolve, reject) => {
@@ -139,6 +227,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       }
       if (pending) feedback.textContent = 'We haven’t confirmed this photo was saved yet. Keep your original and use Refresh photos to check before trying another upload.';
     } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and refresh photos before retrying.' : error.message; }
-    finally { busy = false; button.disabled = false; fileInput.disabled = false; friendInput.disabled = false; retry.hidden = !pending; }
+    finally { busy = false; button.disabled = false; fileInput.disabled = false; friendInput.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };

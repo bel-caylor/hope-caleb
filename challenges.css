@@ -23,6 +23,11 @@
 .challenge-media { margin: 24px 0; padding: 20px; background: #e8e9d9; border: 1px solid var(--line); border-radius: 10px; }
 .challenge-media h3 { margin-top: 0; }
 .challenge-photo-controls { display: grid; gap: 16px; }
+.challenge-camera { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.challenge-camera[hidden], #friend-camera-retake[hidden] { display: none; }
+.challenge-camera video { display: block; width: 100%; max-height: 60svh; object-fit: contain; background: #241c1c; border-radius: 6px; margin-bottom: 12px; }
+.challenge-camera .challenge-actions { gap: 12px; }
+.challenge-photo-controls button:disabled { opacity: .6; cursor: default; }
 .challenge-photo-preview { max-height: 320px; width: 100%; object-fit: contain; border-radius: 8px; }
 .challenge-photo-preview[hidden] { display: none; }
 .challenge-photo-gallery-section { margin-top: 28px; }
