@@ -8,6 +8,12 @@
 #dance-name-editor[hidden] { display: none; }
 .dance-kicker { color: var(--muted); margin: 28px 0 8px; }
 .dance-intro h2 { font-size: clamp(2.3rem, 6vw, 3.6rem); margin: 0; font-weight: 700; }
+.dance-intro h2, .dance-mood h2 {
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
 .dance-shell .eyebrow { color: var(--palette-brown); }
 .dance-intro > p:last-of-type { max-width: 460px; font-size: 1.1rem; }
 .dance-style-start { display: grid; gap: 8px; max-width: 30rem; margin-top: 24px; font-weight: 600; }
