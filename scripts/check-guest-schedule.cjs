@@ -99,6 +99,22 @@ async function bundle(file, globals = {}) {
   console.log("PASS: event task linkage, guest/user/type assignees, duplicate names removed, unassigned tasks, private task fields excluded");
   console.log("PASS: individual/type matching, household isolation, deduplication, sorting, invalid dates, public field allowlist");
 
+  const commonRows = [
+    ["workspace_event_ef247a6a", "Ceremony", "2027-01-08T22:00:00Z"],
+    ["workspace_event_mtd7rsy4_nsi7jb", "Cocktails", "2027-01-08T23:00:00Z"],
+    ["workspace_event_mtd7sjrh_o6tbp0", "Dinner", "2027-01-09T00:05:00Z"]
+  ];
+  rows.push(...commonRows,
+    ["rehearsal-dinner", "Rehearsal Dinner", "2027-01-08T00:00:00Z"],
+    ["setup", "Set Up Dinner", "2027-01-07T19:00:00Z"],
+    ["vows", "Private Vows", "2027-01-08T12:00:00Z"]);
+  const uninvited = api.getGuestSchedule({ name: "Uninvited guest", type: "" });
+  assert.deepEqual(Array.from(uninvited, e => e.id), commonRows.map(row => row[0]));
+  const invited = api.getGuestSchedule(jane);
+  assert.equal(invited.filter(e => e.id === commonRows[0][0]).length, 1);
+  rows.splice(-6);
+  console.log("PASS: verified shared records appear for every guest; private vows, rehearsal and setup remain invitation-specific");
+
   const worker = (await bundle("wedding-planner-proxy/src/index.ts", { URL, Response, Request, fetch: async (input) => {
     const url = new URL(input);
     assert.equal(url.searchParams.get("lookup"), "schedule");
@@ -153,6 +169,16 @@ async function bundle(file, globals = {}) {
   assert(lodgingHtml.includes("Cabin &lt;3&gt;"));
   assert(lodgingHtml.includes("Queen Bed"));
   assert(!lodgingHtml.includes("javascript:"));
+  assert(elements.get("[data-schedule-lodging]").className.includes("--onsite"));
+  assert(lodgingHtml.includes("Your dinner table"));
+  payload.people[0].table = "Table <7>";
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  assert(elements.get("[data-schedule-lodging]").innerHTML.includes("Table &lt;7&gt;"));
+  payload.people[0].lodging = [];
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  assert(!elements.get("[data-schedule-lodging]").className.includes("--onsite"));
+  assert(!elements.get("[data-schedule-lodging]").innerHTML.includes("Your room"));
+  assert(elements.get("[data-schedule-lodging]").innerHTML.includes("Table &lt;7&gt;"));
   const html = elements.get("[data-schedule-events]").innerHTML;
   assert(html.includes("Thursday, January 7"));
   assert(html.includes("6:00 PM"));

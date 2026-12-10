@@ -27,4 +27,5 @@ yarn-error.log*
 Thumbs.db
 
 # Codex conversation attachments
+.codex-attachments/
 .codex-remote-attachments/

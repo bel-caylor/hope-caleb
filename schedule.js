@@ -26,11 +26,13 @@
     document.querySelector("[data-schedule-name]").textContent = seeAll ? "Everyone’s schedule" : `${String(person.name || currentNames.firstName).trim().split(/\s+/)[0]}'s schedule`;
     const lodgingPanel = document.querySelector("[data-schedule-lodging]");
     const lodging = Array.isArray(person.lodging) ? person.lodging : [];
-    lodgingPanel.hidden = seeAll || !lodging.length;
-    lodgingPanel.innerHTML = lodging.length ? `<article class="content-block"><h3>Where you're staying</h3>${lodging.map((stay) => {
+    const table = String(person.table || "").trim();
+    lodgingPanel.hidden = seeAll;
+    lodgingPanel.className = `personal-schedule-assignments${lodging.length ? " personal-schedule-assignments--onsite" : ""}`;
+    lodgingPanel.innerHTML = (lodging.length ? `<article class="content-block"><h3>Your room</h3>${lodging.map((stay) => {
       const url = /^https?:\/\//i.test(String(stay.url || "")) ? stay.url : "";
       return `<p><strong>${escapeHtml(stay.night)}</strong>: ${escapeHtml(stay.lodging)} · ${escapeHtml(stay.bed)}${stay.room ? ` (${escapeHtml(stay.room)})` : ""}${url ? ` <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">View lodging</a>` : ""}</p>`;
-    }).join("")}</article>` : "";
+    }).join("")}</article>` : "") + `<article class="content-block"><h3>Your dinner table</h3><p>${table ? escapeHtml(table) : "Not assigned yet"}</p></article>`;
     const scheduleEvents = seeAll ? person.allEvents : person.events;
     const events = (Array.isArray(scheduleEvents) ? scheduleEvents : [])
       .filter((event) => {

@@ -29,9 +29,18 @@ function eventDate(value: unknown) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : "";
 }
 
+/** Confirmed shared wedding-day records; never match rehearsal/setup by substring. */
+export function isCommonWeddingEvent(row: Record<string, unknown>) {
+  return [
+    "workspace_event_ef247a6a", // Ceremony
+    "workspace_event_mtd7rsy4_nsi7jb", // Cocktails
+    "workspace_event_mtd7sjrh_o6tbp0" // Dinner (no separate Reception record exists)
+  ].includes(String(row.Id || ""));
+}
+
 export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false) {
   const rows = readRows(PLANNER_V2_EVENTS_SHEET)
-    .filter((row) => String(row.Title || "").trim() && (seeAll || isGuestInvited(row.Invitees, guest)));
+    .filter((row) => String(row.Title || "").trim() && (seeAll || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest)));
   const assignments = seeAll ? getScheduleEventAssignees(rows.map((row) => row.AssignedUserIds)) : [];
   const events = rows
     .map((row, index) => ({

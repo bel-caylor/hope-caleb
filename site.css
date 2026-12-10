@@ -4029,6 +4029,10 @@ h4#rsvp-volunteer-heading {
 
 /* Personalized guest itinerary */
 .personal-schedule-main { max-width: 900px; margin: 0 auto; }
+.personal-schedule-assignments { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.personal-schedule-assignments[hidden] { display: none; }
+.personal-schedule-assignments--onsite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.personal-schedule-assignments > .content-block { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .personal-schedule-main > .section { padding-top: 0; }
 .personal-schedule-main #schedule-title { font-size: clamp(2.3rem, 6vw, 3.6rem); }
 .personal-schedule-main form > button { margin-top: 1rem; }

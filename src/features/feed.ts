@@ -242,10 +242,13 @@ export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: s
     normalizeLookupNamePart(guest.firstName || extractFirstName(guest.name)) === firstName
     && normalizeLookupNamePart(guest.lastName || extractLastName(guest.name)) === lastName
   );
+  // Read seating only for the matched person; keep it out of the RSVP snapshot.
+  const seating = guests.length ? readPlannerGuestRows() : [];
   return { people: guests.map((guest) => ({
     name: guest.name,
     group: guest.group,
     lodging: getGuestLodging(guest),
+    table: seating.find((row) => row.__rowNumber === guest.rowNumber)?.["Table Number"] || "",
     allEvents: getGuestSchedule(guest, true),
     events: getGuestSchedule(guest)
   })) };
