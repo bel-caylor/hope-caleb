@@ -45,9 +45,11 @@
         <div><div class="dance-list-header"><h3>Requested songs</h3><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div><div id="song-list"></div></div>
         <form id="request" class="dance-request">
           <p class="eyebrow">Your song, please</p><h3>What should we play?</h3>
+          <label for="song-spotify">Spotify track link <span>(optional)</span><input id="song-spotify" name="spotify" type="url" maxlength="300" aria-describedby="spotify-help spotify-status" placeholder="https://open.spotify.com/track/…"><small id="spotify-help">Paste a song link to fill in the title and artist, or enter them below.</small></label>
+          <button class="dance-text-button" type="button" id="spotify-lookup">Look up song</button>
+          <p id="spotify-status" class="dance-fine" role="status" aria-live="polite"></p>
           <label for="song-title">Song title <input id="song-title" name="title" required maxlength="100" placeholder="The one you can't sit still for"></label>
           <label for="song-artist">Artist <input id="song-artist" name="artist" required maxlength="100" placeholder="Who sings it?"></label>
-          <label for="song-spotify">Spotify track link <span>(optional)</span><input id="song-spotify" name="spotify" type="url" maxlength="300" placeholder="https://open.spotify.com/track/…"><small>In Spotify, choose Share → Copy song link.</small></label>
           <button class="dance-button" type="submit">Add my request <span aria-hidden="true">+</span></button>
           <p class="dance-fine">Have the same song in mind? Vote for the existing request. One vote per song in this browser.</p>
         </form>

@@ -23,6 +23,73 @@
       return url.protocol === "https:" && url.hostname === "open.spotify.com" && match ? `https://open.spotify.com/track/${match[1]}` : "";
     } catch { return ""; }
   }
+  const requestForm = document.querySelector("#request");
+  const spotifyInput = document.querySelector("#song-spotify");
+  const lookupButton = document.querySelector("#spotify-lookup");
+  const lookupStatus = document.querySelector("#spotify-status");
+  let lookupTimer;
+  let lookupController;
+  let lookupRevision = 0;
+  let lastAutofill = { title: "", artist: "" };
+  function cancelLookup() {
+    clearTimeout(lookupTimer);
+    lookupController?.abort();
+    lookupRevision += 1;
+    lookupButton.disabled = false;
+    lookupButton.textContent = "Look up song";
+    requestForm.removeAttribute("aria-busy");
+  }
+  async function lookupSong() {
+    cancelLookup();
+    const spotify = spotifyTrack(spotifyInput.value.trim());
+    if (!spotify) {
+      lookupStatus.textContent = "Please paste a full Spotify song link (open.spotify.com/track/…).";
+      return;
+    }
+    const revision = lookupRevision;
+    const fields = requestForm.elements;
+    const original = { title: fields.title.value, artist: fields.artist.value };
+    const controller = new AbortController();
+    lookupController = controller;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    lookupButton.disabled = true;
+    lookupButton.textContent = "Looking up…";
+    requestForm.setAttribute("aria-busy", "true");
+    lookupStatus.textContent = "Getting the song title and artist from Spotify…";
+    try {
+      const response = await fetch(`https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/spotify-track?id=${spotify.split("/").pop()}`, { signal: controller.signal });
+      const body = await response.json();
+      if (revision !== lookupRevision) return;
+      if (!response.ok || !body.ok) throw new Error(body.error || "Spotify couldn't load the song. Please enter the details manually.");
+      if (typeof body.title !== "string" || !body.title.trim() || typeof body.artist !== "string" || !body.artist.trim()) throw new Error("Spotify didn't return the song details. Please enter them manually.");
+      let filled = 0;
+      for (const key of ["title", "artist"]) {
+        // Don't replace existing manual details, including edits made during lookup.
+        if (fields[key].value === original[key] && (!original[key].trim() || original[key] === lastAutofill[key])) {
+          fields[key].value = body[key].slice(0, 100);
+          lastAutofill[key] = fields[key].value;
+          filled += 1;
+        }
+      }
+      lookupStatus.textContent = filled ? "Song details filled in. Check them before adding your request." : `Spotify found ${body.title} by ${body.artist}. Your entered details were kept.`;
+    } catch (error) {
+      if (revision !== lookupRevision) return;
+      lookupStatus.textContent = error.name === "AbortError" ? "Spotify took too long to respond. Try again or enter the details manually." : error.message || "Spotify lookup is unavailable. Please enter the details manually.";
+    } finally {
+      clearTimeout(timeout);
+      if (revision === lookupRevision) {
+        lookupButton.disabled = false;
+        lookupButton.textContent = "Look up song";
+        requestForm.removeAttribute("aria-busy");
+      }
+    }
+  }
+  spotifyInput.addEventListener("input", () => {
+    cancelLookup();
+    lookupStatus.textContent = "";
+    if (spotifyTrack(spotifyInput.value.trim())) lookupTimer = setTimeout(lookupSong, 400);
+  });
+  lookupButton.addEventListener("click", lookupSong);
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
     if (saved && Array.isArray(saved.dances) && Array.isArray(saved.songs)) {
@@ -98,6 +165,9 @@
       save("Your request is saved in this browser's preview.");
     }
     form.reset();
+    cancelLookup();
+    lastAutofill = { title: "", artist: "" };
+    lookupStatus.textContent = "";
   });
   document.querySelector("#song-sort").addEventListener("change", render);
   document.querySelector("#dj-toggle").addEventListener("click", (event) => {

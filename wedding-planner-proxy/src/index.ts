@@ -1,6 +1,10 @@
+import { lookupSpotifyTrack, SpotifyLookupError } from "./spotify";
+
 type SessionRecord = { email: string; sub: string; expires: number };
 
 type Env = {
+  SPOTIFY_CLIENT_ID?: string;
+  SPOTIFY_CLIENT_SECRET?: string;
   APPS_SCRIPT_BASE?: string;
   PUBLIC_RSVP_LOOKUP_SYNC_TOKEN?: string;
   AMAZON_REGISTRY_URL?: string;
@@ -32,6 +36,13 @@ export default {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
     if (request.method === "GET") {
+      if (url.pathname === "/spotify-track") {
+        try {
+          return jsonResponse({ ok: true, ...await lookupSpotifyTrack(url.searchParams.get("id") || "", env) }, allowedOrigin);
+        } catch (error) {
+          return jsonResponse({ ok: false, code: error instanceof SpotifyLookupError ? error.code : "SPOTIFY_UNAVAILABLE", error: error instanceof SpotifyLookupError ? error.message : "Spotify lookup is temporarily unavailable. Please enter the song details manually." }, allowedOrigin, error instanceof SpotifyLookupError ? error.status : 502);
+        }
+      }
       if (url.pathname === "/guest-schedule") return proxyGuestSchedule(url, env, allowedOrigin);
       if (url.pathname === "/rsvp-lookup") {
         return proxyPublicRsvpLookup(url, env, allowedOrigin, ctx);
