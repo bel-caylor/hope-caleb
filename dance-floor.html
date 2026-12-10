@@ -32,10 +32,6 @@
     </aside>
     <section class="dance-mood" aria-labelledby="dance-mood-title">
       <h2 id="dance-mood-title">I'm in the mood for</h2>
-      <div class="dance-voter-bar">
-        <p id="dance-current-voter">Choose a name before voting.</p>
-        <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
-      </div>
       <dialog id="dance-name-editor" aria-labelledby="dance-name-title">
         <h3 id="dance-name-title">Who's voting?</h3>
         <form id="dance-voter-form">
@@ -46,6 +42,10 @@
         </form>
       </dialog>
       <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Vote on any request below, or choose a style to filter songs and see suggestions. Your vote counts once per song.</small></label>
+      <div class="dance-voter-bar">
+        <p id="dance-current-voter">Choose a name before voting.</p>
+        <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
+      </div>
     <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><a class="dance-text-button" href="dance-dj.html">DJ view</a></div>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
     </section>
