@@ -35,7 +35,6 @@
       <select id="sticky-request-style" aria-label="Dance style"></select>
     </aside>
     <section class="dance-mood" aria-labelledby="dance-mood-title">
-      <h2 id="dance-mood-title">I'm in the mood for</h2>
       <dialog id="dance-name-editor" aria-labelledby="dance-name-title">
         <h3 id="dance-name-title">Who's voting?</h3>
         <form id="dance-voter-form">
@@ -45,7 +44,11 @@
           <button class="dance-text-button" id="dance-name-cancel" type="button">Cancel</button>
         </form>
       </dialog>
-      <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Vote on any request below, or choose a style to filter songs and see suggestions. Your vote counts once per song.</small></label>
+      <div class="dance-mood-choice">
+        <h2 id="dance-mood-title">I'm in the mood for</h2>
+        <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select></label>
+      </div>
+      <p id="request-style-help" class="dance-fine">Vote on any request below, or choose a style to filter songs and see suggestions. Your vote counts once per song.</p>
       <div class="dance-voter-bar">
         <p id="dance-current-voter">Choose a name before voting.</p>
         <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
