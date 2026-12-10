@@ -2,6 +2,12 @@
 .challenge-intro, #after-dinner { background: #edf0e4; }
 .challenge-progress, #dinner { background: var(--paper); }
 #cocktail { background: #eee2de; }
+.challenge-volunteer-card { margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.challenge-volunteer-card h3 { margin: 0 0 16px; font-family: inherit; font-weight: 700; font-size: 1.35rem; line-height: 1.35; }
+.challenge-volunteer-links { display: grid; gap: 12px; margin: 24px 0 0; }
+.challenge-volunteer-links .dance-button { justify-content: flex-start; gap: 10px; text-align: left; line-height: 1.4; }
+.challenge-volunteer-links button:disabled { opacity: .65; cursor: default; }
+.challenge-volunteer-thanks { font-style: italic; margin-bottom: 0; color: var(--muted); }
 .challenge-pins { background: #f2e8d9; }
 .challenge-intro h2 { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 400; margin: 8px 0; line-height: 1.25; }
 .challenge-intro > p { max-width: 40rem; }
