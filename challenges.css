@@ -1,0 +1,28 @@
+.challenge-band { padding: 32px max(16px, calc((100% - 836px) / 2)); scroll-margin-top: 80px; }
+.challenge-intro, #after-dinner { background: #edf0e4; }
+.challenge-progress, #dinner { background: var(--paper); }
+#cocktail { background: #eee2de; }
+.challenge-pins { background: #f2e8d9; }
+.challenge-intro h2 { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 400; margin: 8px 0; line-height: 1.25; }
+.challenge-intro > p { max-width: 40rem; }
+.challenge-timings { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 12px; }
+.challenge-timings a { padding: 12px 16px; background: var(--wine); color: var(--white); border-radius: 6px; font-weight: 600; text-decoration: none; }
+.challenge-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.challenge-heading h2 { margin: 0; }
+.challenge-heading strong { font-size: .9rem; color: var(--wine); }
+#challenge-name-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 16px; }
+#challenge-name-form label { flex: 1 1 220px; }
+.page-challenges :is(input, textarea) { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 16px; background: var(--white); color: var(--ink); }
+.challenge-activity { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.challenge-activity summary { cursor: pointer; padding: 8px 0; font-size: 1.1rem; font-weight: 600; color: var(--palette-brown); }
+.challenge-activity summary span { display: inline-block; margin-left: 8px; color: var(--wine); font-size: .8rem; }
+.challenge-activity form { display: grid; gap: 16px; margin-top: 16px; }
+.challenge-activity label { font-size: .9rem; font-weight: 600; }
+.challenge-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.challenge-media { margin: 24px 0; padding: 20px; background: #e8e9d9; border: 1px solid var(--line); border-radius: 10px; }
+.challenge-media h3 { margin-top: 0; }
+.table-talk { padding: 18px 20px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
+.table-talk summary { cursor: pointer; font-weight: 600; }
+.page-challenges textarea:focus-visible, .page-challenges summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+#challenge-status { font-size: .85rem; color: var(--wine); }
+@media (max-width: 480px) { .challenge-timings { gap: 6px; } .challenge-timings a { flex: 1; text-align: center; padding: 12px 8px; font-size: .8rem; } .challenge-heading h2 { font-size: 1.8rem; } }

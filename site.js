@@ -127,6 +127,7 @@ const currentNavPage = document.body.classList.contains("page-story")
   ? "story"
   : document.body.classList.contains("page-travel") ? "travel"
   : document.body.classList.contains("page-schedule") ? "schedule"
+  : document.body.classList.contains("page-challenges") ? "challenges"
   : document.body.classList.contains("page-dance") ? "dance" : "home";
 document.querySelectorAll("[data-nav-page]").forEach((link) => {
   if (link.dataset.navPage === currentNavPage) {

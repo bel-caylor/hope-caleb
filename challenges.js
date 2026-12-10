@@ -1,0 +1,70 @@
+(() => {
+  "use strict";
+  document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
+  const activities = [
+    { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name', 'Something you learned about them'] },
+    { id: 'match', timing: 'cocktail', title: 'Find Your Match', description: 'Find something you have in common: a birth month, hobby, favorite place, or unexpected interest.', fields: ['Their first name', 'What do you have in common?'] },
+    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together. Keep it on your phone for now; uploads aren’t available yet.', fields: [], action: 'Mark photo taken' },
+    { id: 'story', timing: 'dinner', title: 'Story Collector', description: 'Ask a tablemate for a favorite memory of Hope or Caleb.', fields: ['Who shared the story?', 'A little of their story'] },
+    { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
+    { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit a different table. Use an extra chair at the end if one is available, and join the conversation.', fields: ['Someone you met', 'Something you talked about'] },
+    { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
+    { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor. Any style and any level of experience welcome!', fields: [], action: 'Mark complete' }
+  ];
+  const key = 'hope-caleb-challenges-v1';
+  let state = { name: '', entries: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (saved && typeof saved.name === 'string' && saved.entries && typeof saved.entries === 'object' && !Array.isArray(saved.entries)) state = saved;
+  } catch { /* The page still works when storage is unavailable. */ }
+  const status = document.querySelector('#challenge-status');
+  const nameInput = document.querySelector('#challenge-name');
+  nameInput.value = state.name;
+  function persist(message) {
+    try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = message + ' Saved on this device.'; }
+    catch { status.textContent = 'Browser storage is unavailable or full. Changes last only while this page stays open.'; }
+    update();
+  }
+  function update() {
+    document.querySelector('#progress-count').textContent = `${activities.filter(a => state.entries[a.id]?.complete === true).length} of ${activities.length} completed`;
+    document.querySelector('#challenge-person').textContent = state.name ? `Progress for ${state.name}` : 'Save your name before completing an activity.';
+    activities.forEach(a => {
+      const complete = state.entries[a.id]?.complete === true;
+      document.querySelector(`#${a.id}-status`).textContent = complete ? '✓ Completed' : 'To try';
+      document.querySelector(`#${a.id}-undo`).hidden = !complete;
+    });
+  }
+  document.querySelector('#challenge-name-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!nameInput.value.trim()) { nameInput.setCustomValidity('Please enter your name.'); nameInput.reportValidity(); return; }
+    state.name = nameInput.value.trim(); persist('Name updated.');
+  });
+  nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+  activities.forEach(a => {
+    const details = document.createElement('details');
+    details.className = 'challenge-activity';
+    // Only fixed activity copy is used in HTML; guest answers are assigned as values.
+    details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i ? 600 : 100}" required ${i ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
+    document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
+    const form = details.querySelector('form');
+    const fields = [...form.querySelectorAll('input, textarea')];
+    fields.forEach((field, i) => {
+      const value = state.entries[a.id]?.answers?.[i];
+      field.value = typeof value === 'string' ? value : '';
+      field.addEventListener('input', () => field.setCustomValidity(''));
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!state.name) { status.textContent = 'Please save your name first.'; nameInput.focus(); return; }
+      const blank = fields.find(field => !field.value.trim());
+      if (blank) { blank.setCustomValidity('Please add a short answer.'); blank.reportValidity(); return; }
+      state.entries[a.id] = { complete: true, answers: fields.map(f => f.value.trim()) };
+      persist(`${a.title} completed.`);
+    });
+    details.querySelector(`#${a.id}-undo`).addEventListener('click', () => {
+      state.entries[a.id] = { ...state.entries[a.id], complete: false };
+      persist(`${a.title} marked as still to try.`);
+    });
+  });
+  update();
+})();
