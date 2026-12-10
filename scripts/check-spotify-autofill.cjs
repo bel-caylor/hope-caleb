@@ -50,7 +50,7 @@ const { build } = require('esbuild');
 
   const nodes = new Map();
   function node(id) {
-    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() {}, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; } });
+    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });
     return nodes.get(id);
   }
   const form = node('#request');
@@ -105,6 +105,16 @@ const { build } = require('esbuild');
   assert.equal(node('#category-experience').hidden, false);
   assert.equal(node('#style-suggestions').open, false, 'existing requests appear before collapsed Spotify picks');
   assert.match(node('#style-results').innerHTML, /Queued/);
+  const previewTrigger = { dataset: { previewTrack: id }, focus() { this.focused = true; } };
+  await node('#style-results').listeners.click({ target: { closest: (selector) => selector === '[data-preview-track]' ? previewTrigger : null } });
+  assert.equal(node('#spotify-player').open, true, 'preview opens as a modal dialog');
+  assert.match(node('#spotify-player-title').textContent, /Test Song/);
+  assert.match(node('#spotify-player-frame').children[0].src, /open.spotify.com\/embed\/track/);
+  node('#spotify-player-close').listeners.click();
+  assert.equal(node('#spotify-player').open, false);
+  assert.equal(node('#spotify-player-frame').children.length, 0, 'closing removes playback');
+  assert.equal(previewTrigger.focused, true, 'focus returns to the preview button');
+
   const staleStyle = (() => { node('#request-style').value = 'waltz'; return node('#request-style').listeners.change(); })();
   node('#request-style').value = 'uncategorized';
   await node('#request-style').listeners.change();
