@@ -387,6 +387,9 @@
       iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       document.querySelector("#spotify-player-frame").replaceChildren(iframe);
       document.querySelector("#spotify-player").hidden = false;
+      document.querySelector("#spotify-player").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
+      document.querySelector("#spotify-player-close").focus({ preventScroll: true });
+      if (previewButton) styleStatus.textContent = `Player opened for ${song.title}. Press play in the Spotify player to listen.`;
       searchStatus.textContent = `Player opened for ${song.title}. Playback availability depends on Spotify and your browser.`;
     }
   }
