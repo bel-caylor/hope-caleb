@@ -41,7 +41,7 @@
 .table-talk summary { cursor: pointer; font-weight: 600; }
 .page-challenges textarea:focus-visible, .page-challenges summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 #challenge-status { font-size: .85rem; color: var(--wine); }
-.challenge-name-category { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.challenge-name-category { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); box-shadow: 0 2px 8px rgba(63, 48, 52, .04); }
 .challenge-name-category p { grid-column: 1 / -1; margin: 6px 0 0; }
 .challenge-name-category h4 { grid-column: 1; grid-row: 1; margin: 0; font: inherit; font-weight: 700; overflow-wrap: anywhere; }
 .challenge-name-category .challenge-selected-names { margin: 8px 0 12px; overflow-wrap: anywhere; }
