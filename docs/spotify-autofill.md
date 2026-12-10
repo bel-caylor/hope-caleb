@@ -1,6 +1,8 @@
 # Spotify song autofill
 
-The Dance Floor form looks up pasted `https://open.spotify.com/track/...` links through the Cloudflare Worker's `/spotify-track?id=...` endpoint. No guest sign-in is required. It uses Spotify's Client Credentials flow and the track metadata API; credentials never reach the browser. Short `spotify.link` links must first be opened and copied as full track URLs.
+The Dance Floor song picker searches Spotify through the Cloudflare Worker's `/spotify-search?q=...` endpoint. Results include album art, title, artist, Request and Preview controls. Preview loads Spotify's embedded track player only when selected; actual playback depends on Spotify and the browser. Requests and votes still use browser-local storage, not a shared DJ queue. Selecting an existing request counts the browser's vote once. Album art is saved with requests; older Spotify requests fetch their artwork when the page opens.
+
+The fallback form looks up pasted `https://open.spotify.com/track/...` links through `/spotify-track?id=...`. No guest sign-in is required. Both endpoints use Spotify's Client Credentials flow; credentials never reach the browser. Short `spotify.link` links must first be opened and copied as full track URLs. Search returns up to eight results and caches each query for five minutes per Worker instance.
 
 ## One-time account setup
 
@@ -16,3 +18,7 @@ The Dance Floor form looks up pasted `https://open.spotify.com/track/...` links 
 4. Paste a full track link into the Dance Floor request form. Confirm both fields fill in; also test an invalid link and manual song entry.
 
 Without credentials the endpoint returns `SPOTIFY_NOT_CONFIGURED` and the form explains that manual entry is still available. Both autofilled fields stay editable. In-flight lookups cannot replace a new link's result or manual edits. Repeated metadata lookups are cached for an hour in each Worker instance; access tokens are reused until shortly before expiration. Spotify API access remains subject to the app's current account eligibility and access tier.
+
+## Dance styles
+
+Guests can select Line Dance, Slow Dance, Salsa, Waltz, Swing, Two-step, Bachata, Party Favorites or Other when requesting a song. Existing requests default to Not categorized. The list can be filtered by style, categories can be corrected on each saved request, and CSV exports include the style. Categories are guest-selected rather than inferred from Spotify.

@@ -1,4 +1,4 @@
-import { lookupSpotifyTrack, SpotifyLookupError } from "./spotify";
+import { lookupSpotifyTrack, searchSpotifyTracks, SpotifyLookupError } from "./spotify";
 
 type SessionRecord = { email: string; sub: string; expires: number };
 
@@ -36,6 +36,13 @@ export default {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
     if (request.method === "GET") {
+      if (url.pathname === "/spotify-search") {
+        try {
+          return jsonResponse({ ok: true, tracks: await searchSpotifyTracks(url.searchParams.get("q") || "", env) }, allowedOrigin);
+        } catch (error) {
+          return jsonResponse({ ok: false, error: error instanceof SpotifyLookupError ? error.message : "Spotify search is temporarily unavailable. Please use manual entry below." }, allowedOrigin, error instanceof SpotifyLookupError ? error.status : 502);
+        }
+      }
       if (url.pathname === "/spotify-track") {
         try {
           return jsonResponse({ ok: true, ...await lookupSpotifyTrack(url.searchParams.get("id") || "", env) }, allowedOrigin);

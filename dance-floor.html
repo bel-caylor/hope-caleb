@@ -24,7 +24,7 @@
       <p class="dance-kicker">Good company. Great music.</p>
       <h2>Meet us on the dance floor.</h2>
       <p>Pick a dance you love. Request that one song. Help make this a night to remember.</p>
-      <a class="dance-button" href="#request">Request a song <span aria-hidden="true">↗</span></a>
+      <a class="dance-button" href="#song-picker">Request a song <span aria-hidden="true">↗</span></a>
     </header>
 
     <aside class="dance-preview"><strong>A little rehearsal.</strong> This is a preview: choices are saved only in this browser. They aren't sent to the DJ or combined with other guests' votes yet.</aside>
@@ -42,7 +42,21 @@
     <section id="songs" class="dance-section" aria-labelledby="songs-title">
       <div class="dance-section-heading"><div><p class="eyebrow">02 / The soundtrack</p><h2 id="songs-title">Put in a good word.</h2></div><p>Support a request or add your own.<br>The DJ gets the final mix.</p></div>
       <div class="dance-song-layout">
-        <div><div class="dance-list-header"><h3>Requested songs</h3><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div><div id="song-list"></div></div>
+        <div><div class="dance-list-header"><h3>Requested songs</h3><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div><label class="dance-filter" for="song-category-filter">Dance style<select id="song-category-filter"></select></label><div id="song-list"></div></div>
+        <div class="dance-request-area">
+        <section id="song-picker" class="dance-request" aria-labelledby="picker-title">
+          <p class="eyebrow">Find it on Spotify</p><h3 id="picker-title">Your next dance starts here.</h3>
+          <label for="request-style">Request a dance style<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style for your next request. You can change it later.</small></label>
+          <form id="spotify-search-form" role="search" aria-label="Search Spotify songs">
+            <label for="spotify-search">Song title or artist<input id="spotify-search" type="search" minlength="2" maxlength="100" required placeholder="Search songs or artists…" aria-describedby="spotify-search-status" autocomplete="off"></label>
+            <button class="dance-button" type="submit">Search Spotify <span aria-hidden="true">↗</span></button>
+          </form>
+          <p id="spotify-search-status" class="dance-fine" role="status" aria-live="polite">Find a song, then tap Request. No Spotify sign-in needed.</p>
+          <div id="spotify-results" aria-label="Spotify search results"></div>
+          <div id="spotify-player" hidden><button type="button" class="dance-text-button" id="spotify-player-close">Close player</button><div id="spotify-player-frame"></div></div>
+          <p class="dance-fine">Music and artwork from Spotify. Requests and votes are saved in this browser for now.</p>
+        </section>
+        <details class="dance-manual"><summary>Have a link, or prefer manual entry?</summary>
         <form id="request" class="dance-request">
           <p class="eyebrow">Your song, please</p><h3>What should we play?</h3>
           <label for="song-spotify">Spotify track link <span>(optional)</span><input id="song-spotify" name="spotify" type="url" maxlength="300" aria-describedby="spotify-help spotify-status" placeholder="https://open.spotify.com/track/…"><small id="spotify-help">Paste a song link to fill in the title and artist, or enter them below.</small></label>
@@ -53,6 +67,8 @@
           <button class="dance-button" type="submit">Add my request <span aria-hidden="true">+</span></button>
           <p class="dance-fine">Have the same song in mind? Vote for the existing request. One vote per song in this browser.</p>
         </form>
+        </details>
+        </div>
       </div>
     </section>
     <section id="dj-panel" class="dance-section dance-dj" hidden aria-labelledby="dj-title">
