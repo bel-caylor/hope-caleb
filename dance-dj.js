@@ -1,16 +1,25 @@
 (() => {
   "use strict";
   const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const styles = { uncategorized: "Not categorized", line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
-  const categoryOf = (value) => Object.hasOwn(styles, value) ? value : "uncategorized";
-  const songStyles = (song) => [...new Set((Array.isArray(song.categories) ? song.categories : [song.category]).map(categoryOf))].filter((style) => style !== "uncategorized");
+  function trackId(song) {
+    const match = /^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})\/?$/.exec(song.spotify || "");
+    return match ? match[1] : "";
+  }
   function songInfo(song) {
-    return `${song.image ? `<a class="dance-song-art" href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(song.title)} in Spotify"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></a>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} · ${escape(song.status)}</p>${songStyles(song).length > 1 ? `<p class="dance-fine">Queued for ${songStyles(song).map((style) => styles[style]).join(", ")}</p>` : ""}${song.spotify ? `<a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>` : ""}<p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" · ") || "Not categorized"}</p></div>`;
+    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p>${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
   function priorityBadge(song) {
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
     return label ? `<span class="dance-priority">${label}</span>` : "";
   }
+  const player = document.querySelector("#spotify-player");
+  let previewTrigger = null;
+  document.querySelector("#spotify-player-close").addEventListener("click", () => player.close());
+  player.addEventListener("close", () => {
+    document.querySelector("#spotify-player-frame").replaceChildren();
+    previewTrigger?.focus({ preventScroll: true });
+    previewTrigger = null;
+  });
   let state = { songs: [], queue: [], voters: [] };
   let enabled = false;
   let busy = false;
@@ -79,6 +88,21 @@
   document.querySelector("#dj-connect").addEventListener("click", () => load());
   document.querySelector("#dj-refresh").addEventListener("click", () => load());
   document.querySelector("#dj-panel").addEventListener("click", async (event) => {
+    const preview = event.target.closest("[data-dj-preview]");
+    if (preview?.dataset.djPreview) {
+      const song = state.songs.find((item) => item.id === preview.dataset.djPreview);
+      if (song && trackId(song)) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://open.spotify.com/embed/track/${trackId(song)}`;
+        iframe.title = `Spotify player: ${song.title} by ${song.artist}`;
+        iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        document.querySelector("#spotify-player-frame").replaceChildren(iframe);
+        document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
+        previewTrigger = preview;
+        player.showModal();
+      }
+      return;
+    }
     const action = event.target.closest("[data-dj-action]");
     if (!action || busy || !enabled) return;
     const current = ++revision;
@@ -105,7 +129,7 @@
   setInterval(() => { if (enabled && document.visibilityState !== "hidden") load(true); }, 15000);
   document.querySelector("#export-requests").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
-    const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, songStyles(song).map((style) => styles[style]).join("; ") || styles.uncategorized, song.votes || 0, song.status, song.spotify])];
+    const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, (song.categories || []).join("; ") || "Not categorized", song.votes || 0, song.status, song.spotify])];
     const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "hope-caleb-dance-requests.csv"; link.click();

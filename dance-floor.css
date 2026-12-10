@@ -175,11 +175,12 @@
 
 /* DJ rows keep artwork and votes together beside the song details. */
 .dance-dj-song.dance-song { display: grid; grid-template-columns: minmax(0, 1fr) 80px; grid-template-rows: auto auto auto auto; align-items: start; gap: 10px 16px; }
-.dance-dj-song > .dance-song-info { grid-column: 1; grid-row: 1 / span 2; }
+.dance-dj-song > .dance-song-info { grid-column: 1; grid-row: 1 / span 3; }
 .dance-dj-song > .dance-song-art { grid-column: 2; grid-row: 1; justify-self: center; width: 56px; height: 56px; }
 .dance-dj-votes { grid-column: 2; grid-row: 2; text-align: center; font-size: .85rem; }
-.dance-dj-song > .dance-dj-actions { grid-column: 1 / -1; grid-row: 3; }
-.dance-dj-voters { grid-column: 1 / -1; grid-row: 4; font-size: .85rem; }
+.dance-dj-song > .dance-dj-actions { grid-column: 1 / -1; grid-row: 4; }
+.dance-dj-voters { grid-column: 2; grid-row: 3; font-size: .8rem; overflow-wrap: anywhere; }
+.dance-dj-voters ul { padding-left: 16px; }
 
 #spotify-player-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--wine); text-decoration: none; font-size: 1.8rem; line-height: 1; cursor: pointer; }
 

@@ -159,6 +159,15 @@ const { build } = require('esbuild');
   await new Promise(resolve => setImmediate(resolve));
   assert.match(node('#dj-requests').innerHTML, /Alice Example/);
   assert.match(node('#dj-requests').innerHTML, /dance-dj-votes/);
+  assert.ok(!node('#dj-requests').innerHTML.includes('Open in Spotify'));
+  assert.ok(!node('#dj-requests').innerHTML.includes('dance-song-style'));
+  const djPreview = { dataset: { djPreview: songId }, focus() {} };
+  await node('#dj-panel').listeners.click({ target: { closest: (selector) => selector === '[data-dj-preview]' ? djPreview : null } });
+  assert.equal(node('#spotify-player').open, true);
+  assert.equal(node('#spotify-player-frame').children[0].src, `https://open.spotify.com/embed/track/${id}`);
+  node('#spotify-player-close').listeners.click();
+  assert.equal(node('#spotify-player-frame').children.length, 0);
+
   assert.equal(node('#dj-connect').hidden, true);
   assert.equal(node('#dj-summary').textContent, '1 shared song requests / 3 votes');
   await node('#dj-panel').listeners.click({ target: { closest: () => ({ dataset: { songId, djAction: 'enqueue' } }) } });
