@@ -3,7 +3,7 @@
   document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
   const activities = [
     { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
-    { id: 'match', timing: 'cocktail', title: 'Find Your Match', description: 'Find something you have in common: a birth month, hobby, favorite place, or unexpected interest.', fields: ['Their first name', 'What do you have in common?'] },
+    { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together. Keep it on your phone for now; uploads aren’t available yet.', fields: [], action: 'Mark photo taken' },
     { id: 'story', timing: 'dinner', title: 'Story Collector', description: 'Ask a tablemate for a favorite memory of Hope or Caleb.', fields: ['Who shared the story?', 'A little of their story'] },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
