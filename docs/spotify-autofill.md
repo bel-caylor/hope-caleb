@@ -1,28 +1,39 @@
-# Spotify song autofill
+# Dance Floor and Spotify
 
-The Dance Floor song picker searches Spotify through the Cloudflare Worker's `/spotify-search?q=...` endpoint. Results include album art, title, artist, Request and Preview controls. Preview loads Spotify's embedded track player only when selected; actual playback depends on Spotify and the browser. Requests and votes still use browser-local storage, not a shared DJ queue. Selecting an existing request counts the browser's vote once. Album art is saved with requests; older Spotify requests fetch their artwork when the page opens.
+The guest page starts with a dance style, shows shared requests to vote on, then Spotify suggestions, then custom search and manual/link entry at the bottom. Bachata is intentionally omitted from the style selector. Spotify suggestions have cover art, request and preview controls. Playback uses Spotify's player and does not control the DJ's music software.
 
-The fallback form looks up pasted `https://open.spotify.com/track/...` links through `/spotify-track?id=...`. No guest sign-in is required. Both endpoints use Spotify's Client Credentials flow; credentials never reach the browser. Short `spotify.link` links must first be opened and copied as full track URLs. Search returns up to eight results and caches each query for five minutes per Worker instance.
+## Shared named voting
 
-## One-time account setup
+The Worker stores guests, songs, styles, requests, votes and upcoming order in Cloudflare D1 (`DANCE_DB`, database `hope-caleb-dance`). `dance-schema.sql` initializes the tables idempotently. No Apps Script deployment is needed for these endpoints.
 
-1. Sign into https://developer.spotify.com/dashboard with a Premium account and create an app using the Web API. The account holder must review and accept Spotify's developer terms.
-2. Add the app credentials privately to the existing Cloudflare Worker as secrets named `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Use the Cloudflare dashboard's Worker settings, or run these commands from `wedding-planner-proxy` and paste each value at its prompt:
+- `POST /dance-state`: public song totals, current name's vote flags and upcoming order.
+- `POST /dance-request`: adds the song to a style and records the requester's vote.
+- `POST /dance-vote`: explicitly adds or withdraws a vote.
+- `POST /dance-dj-state`: approved Google session required; includes private voter names.
+- `POST /dance-dj-action`: approved Google session required; enqueue, move earlier/later, remove, or mark played.
 
-   ```powershell
-   npx wrangler secret put SPOTIFY_CLIENT_ID
-   npx wrangler secret put SPOTIFY_CLIENT_SECRET
-   ```
+First/last names come from URL parameters or the page's name form. NFKC normalization, case, repeated spaces and apostrophe variants are normalized to one identity. A database primary key on `(guest_id, song_id)` guarantees at most one active vote per name per song across tabs, devices and styles. Withdraw/revote updates the same record. Old local preview votes are not silently assigned to a guest. Polling refreshes totals and upcoming order every 15 seconds.
 
-3. Deploy the Worker from `wedding-planner-proxy` with `npm run deploy`. This lookup does not use Apps Script and does not require an Apps Script deployment or URL change.
-4. Paste a full track link into the Dance Floor request form. Confirm both fields fill in; also test an invalid link and manual song entry.
+This is name-based deduplication, not verified authentication: guests could use another person's name or a different spelling, and two guests with exactly the same name would share an identity. Individual invitation tokens would be needed for stronger identity protection.
 
-Without credentials the endpoint returns `SPOTIFY_NOT_CONFIGURED` and the form explains that manual entry is still available. Both autofilled fields stay editable. In-flight lookups cannot replace a new link's result or manual edits. Repeated metadata lookups are cached for an hour in each Worker instance; access tokens are reused until shortly before expiration. Spotify API access remains subject to the app's current account eligibility and access tier.
+## Request highlights
 
-## Dance styles
+The server matches the exact guest member in the existing private RSVP snapshot. It uses organizer-controlled Type values: Bride/Groom/Couple, Parents, Wedding Party. Household members do not inherit another member's role. A role provided in a URL or payload is ignored. Highlight badges use the highest role among the people who requested a song; a regular vote alone does not create a priority request. Public responses contain badges, never voter names.
 
-Guests can select Line Dance, Slow Dance, Salsa, Waltz, Swing, Two-step, Bachata, Party Favorites or Other when requesting a song. Existing requests default to Not categorized. The list can be filtered by style, categories can be corrected on each saved request, and CSV exports include the style. Categories are guest-selected rather than inferred from Spotify.
+## DJ queue
 
-## Dance-style suggestions
+`DANCE_DJ_EMAILS` is the comma-separated allowlist. Currently only `belinda.caylor@gmail.com` is approved, as requested. Sign into `dashboard.html` on the same origin, return to Dance Floor, open DJ view, and select Enable DJ controls. The existing dashboard session is validated on every protected request. DJ controls display private voter names and manage upcoming order without changing vote totals or playing audio. Public guests see the ordered upcoming list. Sign-out in another dashboard tab clears the private DJ view.
 
-Choosing a style loads ten curated Spotify picks, with voting for existing requests and a custom song search below. A song can appear in more than one style queue without duplicating its request or browser vote. Waltz and Swing are snapshots of the first ten exact track IDs in the supplied playlists; the source links appear above the suggestions. They do not auto-sync future playlist edits. Other styles use editable starter title/artist pairs in `wedding-planner-proxy/src/dance-picks.ts`. Verified complete lists are cached in the Worker KV for 24 hours. Increment the cache version in the endpoint when replacing a list.
+## Spotify setup and suggestions
+
+The Worker uses Spotify Client Credentials, keeping `SPOTIFY_CLIENT_SECRET` in Cloudflare Secrets and `SPOTIFY_CLIENT_ID` in Wrangler configuration. Guests do not sign into Spotify.
+
+- `/spotify-search?q=...` returns up to eight results; queries are cached for five minutes per Worker instance.
+- `/spotify-track?id=...` resolves pasted full track links and caches track metadata for an hour. Short spotify.link URLs must first be expanded to full track URLs.
+- `/spotify-dance-picks?style=...` returns ten curated suggestions. Complete lists are cached in Worker KV for 24 hours.
+
+Waltz and Swing use snapshots of the first ten exact track IDs in the user-supplied playlists, with source links. They do not automatically sync later playlist edits. Other styles use editable starter title/artist pairs in `src/dance-picks.ts`. Increment the endpoint's cache version when changing lists. These are curated picks, not Spotify chart rankings.
+
+## Validation
+
+Run `node scripts/check-dance-votes.cjs` for actual SQLite/server tests and `node scripts/check-spotify-autofill.cjs` for Spotify and browser-flow checks. `scripts/check-live-dance-votes.ps1` performs a production smoke test with synthetic records and scoped cleanup in its finally block. Build the public site with `npm run build:public`; Worker-only changes deploy from `wedding-planner-proxy` using `npm run deploy`.

@@ -21,51 +21,58 @@
   <main class="dance-shell">
     <header class="dance-intro">
       <p class="eyebrow">Dance Floor</p>
-      <p class="dance-kicker">Good company. Great music.</p>
-      <h2>Meet us on the dance floor.</h2>
-      <p>Pick a dance you love. Request that one song. Help make this a night to remember.</p>
-      <a class="dance-button" href="#song-picker">Request a song <span aria-hidden="true">↗</span></a>
+      <h2>What would you like to dance?</h2>
+      <p>Choose a style, vote for a request, and help shape the next dance.</p>
+      <label class="dance-style-start" for="request-style">I'm in the mood for<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Start with a dance style. Your vote counts once per song.</small></label>
     </header>
-
-    <aside class="dance-preview"><strong>A little rehearsal.</strong> This is a preview: choices are saved only in this browser. They aren't sent to the DJ or combined with other guests' votes yet.</aside>
-    <div class="dance-toolbar">
-      <nav aria-label="Dance Floor sections"><a href="#dances">Pick a dance</a><a href="#songs">Song requests</a></nav>
-      <button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ preview</button>
-    </div>
-    <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
-
-    <section id="dances" class="dance-section" aria-labelledby="dances-title">
-      <div class="dance-section-heading"><div><p class="eyebrow">01 / Find your rhythm</p><h2 id="dances-title">What gets you dancing?</h2></div><p>Choose as many as you like.<br>Tap again to undo your vote.</p></div>
-      <div class="dance-grid" id="dance-options"></div>
+    <section class="dance-up-next" aria-labelledby="up-next-title">
+      <p class="eyebrow">From the DJ</p><h3 id="up-next-title">Coming up on the dance floor</h3>
+      <div id="dance-up-next"><p>The DJ is planning the next songs. Check back soon.</p></div>
+      <p class="dance-fine">The DJ controls the order. Updates automatically.</p>
     </section>
-
-    <section id="songs" class="dance-section" aria-labelledby="songs-title">
-      <div class="dance-section-heading"><div><p class="eyebrow">02 / The soundtrack</p><h2 id="songs-title">Put in a good word.</h2></div><p>Support a request or add your own.<br>The DJ gets the final mix.</p></div>
-      <div class="dance-song-layout">
-        <div><div class="dance-list-header"><h3>Requested songs</h3><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div><label class="dance-filter" for="song-category-filter">Dance style<select id="song-category-filter"></select></label><div id="song-list"></div></div>
-        <div class="dance-request-area">
-        <section id="song-picker" class="dance-request" aria-labelledby="picker-title">
-          <p class="eyebrow">Find it on Spotify</p><h3 id="picker-title">Your next dance starts here.</h3>
-          <label for="request-style">Request a dance style<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style for your next request. You can change it later.</small></label>
-          <h4 id="style-picks-title">Choose a dance style for ten song picks</h4>
-          <p id="style-picks-status" class="dance-fine" role="status" aria-live="polite">Curated starting points for the dance floor, not Spotify chart rankings. The DJ chooses the right version and tempo.</p>
+    <section class="dance-identity" aria-labelledby="dance-voter-title">
+      <h3 id="dance-voter-title">Who's voting?</h3>
+      <p id="dance-current-voter">Browse songs now. Enter your name to request or vote.</p>
+      <details id="dance-name-editor"><summary>Enter or change your name</summary>
+        <form id="dance-voter-form">
+          <label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label>
+          <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label>
+          <button class="dance-button" type="submit">Use this name</button>
+        </form>
+      </details>
+      <button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button>
+    </section>
+    <div class="dance-toolbar"><p class="dance-fine">One vote per guest name per song. Guest names stay private.</p><button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ view</button></div>
+    <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
+    <div id="category-experience" hidden>
+      <section id="songs" class="dance-section" aria-labelledby="songs-title">
+        <p class="eyebrow">01 / Vote first</p><h2 id="songs-title">Songs in this style</h2>
+        <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div>
+        <select id="song-category-filter" hidden aria-label="Selected dance style"></select>
+        <div id="song-list"></div>
+      </section>
+      <section id="song-picker" class="dance-section" aria-labelledby="picker-title">
+        <p class="eyebrow">02 / More ideas</p><h2 id="picker-title">Find another favorite</h2>
+        <details id="style-suggestions" class="dance-suggestions">
+          <summary>Add more suggestions from Spotify</summary>
+          <h4 id="style-picks-title">Ten song picks</h4>
+          <p id="style-picks-status" class="dance-fine" role="status" aria-live="polite"></p>
           <a id="style-playlist-link" class="dance-fine" target="_blank" rel="noopener noreferrer" hidden>From our dance playlist · Open in Spotify ↗</a>
           <button type="button" id="style-picks-retry" class="dance-text-button" hidden>Try song picks again</button>
           <div id="style-results" aria-labelledby="style-picks-title"></div>
-          <div id="spotify-player" hidden><button type="button" class="dance-text-button" id="spotify-player-close">Close player</button><div id="spotify-player-frame"></div></div>
-          <div class="dance-own-song">
-          <h4>Have your own song in mind?</h4>
-          <p class="dance-fine">Search below to add another song to your selected dance style.</p>
-          <form id="spotify-search-form" role="search" aria-label="Search Spotify songs">
-            <label for="spotify-search">Song title or artist<input id="spotify-search" type="search" minlength="2" maxlength="100" required placeholder="Search songs or artists…" aria-describedby="spotify-search-status" autocomplete="off"></label>
-            <button class="dance-button" type="submit">Search Spotify <span aria-hidden="true">↗</span></button>
-          </form>
-          <p id="spotify-search-status" class="dance-fine" role="status" aria-live="polite">Find a song, then tap Request. No Spotify sign-in needed.</p>
-          <div id="spotify-results" aria-label="Spotify search results"></div>
-          </div>
-          <p class="dance-fine">Music and artwork from Spotify. Requests and votes are saved in this browser for now.</p>
-        </section>
-        <details class="dance-manual"><summary>Have a link, or prefer manual entry?</summary>
+        </details>
+        <div id="spotify-player" hidden><button type="button" class="dance-text-button" id="spotify-player-close">Close player</button><div id="spotify-player-frame"></div></div>
+      </section>
+      <section class="dance-section dance-own-song" aria-labelledby="own-song-title">
+        <p class="eyebrow">03 / Your own request</p><h2 id="own-song-title">Have another song in mind?</h2>
+        <p id="own-song-description">Search for your own song to add to this style.</p>
+        <form id="spotify-search-form" class="dance-request" role="search" aria-label="Search Spotify songs">
+          <label for="spotify-search">Song title or artist<input id="spotify-search" type="search" minlength="2" maxlength="100" required placeholder="Search songs or artists…" aria-describedby="spotify-search-status" autocomplete="off"></label>
+          <button class="dance-button" type="submit">Search Spotify</button>
+        </form>
+        <p id="spotify-search-status" class="dance-fine" role="status" aria-live="polite">No Spotify sign-in needed.</p>
+        <div id="spotify-results" aria-label="Spotify search results"></div>
+        <details class="dance-manual"><summary>Paste a Spotify link or enter a song manually</summary>
         <form id="request" class="dance-request">
           <p class="eyebrow">Your song, please</p><h3>What should we play?</h3>
           <label for="song-spotify">Spotify track link <span>(optional)</span><input id="song-spotify" name="spotify" type="url" maxlength="300" aria-describedby="spotify-help spotify-status" placeholder="https://open.spotify.com/track/…"><small id="spotify-help">Paste a song link to fill in the title and artist, or enter them below.</small></label>
@@ -74,16 +81,18 @@
           <label for="song-title">Song title <input id="song-title" name="title" required maxlength="100" placeholder="The one you can't sit still for"></label>
           <label for="song-artist">Artist <input id="song-artist" name="artist" required maxlength="100" placeholder="Who sings it?"></label>
           <button class="dance-button" type="submit">Add my request <span aria-hidden="true">+</span></button>
-          <p class="dance-fine">Have the same song in mind? Vote for the existing request. One vote per song in this browser.</p>
+          <p class="dance-fine">Have the same song in mind? Vote for the existing request. Your name can vote once per song.</p>
         </form>
         </details>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
     <section id="dj-panel" class="dance-section dance-dj" hidden aria-labelledby="dj-title">
-      <p class="eyebrow">Behind the music</p><h2 id="dj-title">DJ preview</h2>
-      <p>Try managing this browser's requests. These controls are for the preview only; the live DJ view will require organizer access.</p>
-      <div id="dj-summary"></div><div id="dj-requests"></div>
+      <p class="eyebrow">Behind the music</p><h2 id="dj-title">DJ view</h2>
+      <p>Review requests, then choose what guests see coming up. Queue controls don't start music playback.</p>
+      <p><a href="dashboard.html" target="_blank" rel="noopener">Sign into the dashboard</a> with an approved DJ account, then return here.</p>
+      <button class="dance-button" type="button" id="dj-connect">Enable DJ controls</button>
+      <p id="dj-status" role="status" aria-live="polite"></p>
+      <div id="dj-summary"></div><div id="dj-queue"></div><div id="dj-requests"></div>
       <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
     </section>
     <footer class="dance-footer">A little input. A lot of dancing.<br><a href="index.html">Hope &amp; Caleb</a></footer>

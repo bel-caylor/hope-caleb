@@ -3,6 +3,11 @@ main = "src/index.ts"
 compatibility_date = "2026-06-03"
 workers_dev = true
 
+[[d1_databases]]
+binding = "DANCE_DB"
+database_name = "hope-caleb-dance"
+database_id = "68a6985e-ecf2-435b-9393-47cb76dca440"
+
 [[kv_namespaces]]
 binding = "PLANNER_SESSIONS"
 id = "7de2ae61852e489d98503d614b87977d"
@@ -21,4 +26,5 @@ PLANNER_ORIGIN = "https://hope-caleb.site"
 PLANNER_ORIGINS = "https://my-plan-5bi.pages.dev"
 GOOGLE_CLIENT_ID = "1013045170295-uqapcrbk5aie1megfqa8jk62t87b2kha.apps.googleusercontent.com"
 SPOTIFY_CLIENT_ID = "04cfb910edbd40c39e1afab29e53f224"
+DANCE_DJ_EMAILS = "belinda.caylor@gmail.com"
 # SPOTIFY_CLIENT_SECRET stays in Cloudflare Secrets, never in this file.

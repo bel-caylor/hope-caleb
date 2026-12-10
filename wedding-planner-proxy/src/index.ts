@@ -1,9 +1,12 @@
 import { getDancePicks, lookupSpotifyTrack, searchSpotifyTracks, SpotifyLookupError } from "./spotify";
 import { DANCE_PICKS, PLAYLIST_PICKS } from "./dance-picks";
+import { danceState, submitDanceRequest, submitDanceVote, manageDanceQueue, danceVoterRecords, DanceError } from "./dance-votes";
 
 type SessionRecord = { email: string; sub: string; expires: number };
 
 type Env = {
+  DANCE_DB?: D1Database;
+  DANCE_DJ_EMAILS?: string;
   SPOTIFY_CLIENT_ID?: string;
   SPOTIFY_CLIENT_SECRET?: string;
   APPS_SCRIPT_BASE?: string;
@@ -33,6 +36,31 @@ export default {
     const allowedOrigin = getAllowedOrigin(origin, env);
     if (!allowedOrigin) return jsonResponse({ ok: false, error: "This planner endpoint is not available from this site." }, defaultOrigin(env), 403);
     if (request.method === "OPTIONS") return new Response("", { headers: cors(allowedOrigin) });
+    if (request.method === "POST" && ["/dance-state", "/dance-request", "/dance-vote", "/dance-dj-state", "/dance-dj-action"].includes(url.pathname)) {
+      try {
+        if (Number(request.headers.get("Content-Length") || 0) > 12000) return jsonResponse({ ok: false, error: "Request too large." }, allowedOrigin, 413);
+        const raw = await request.text();
+        if (raw.length > 12000) return jsonResponse({ ok: false, error: "Request too large." }, allowedOrigin, 413);
+        let input: Record<string, unknown>;
+        try { input = JSON.parse(raw); } catch { throw new DanceError("Please try again with a valid request."); }
+        if (!input || typeof input !== "object" || Array.isArray(input)) throw new DanceError("Invalid song request.");
+        const isDj = url.pathname.startsWith("/dance-dj-");
+        if (isDj) {
+          const token = String(input.authToken || "");
+          if (!token) throw new DanceError("Sign into the dashboard with an approved DJ account first.", 403);
+          const sessionId = getSessionToken(token);
+          const identity = sessionId ? await getSession(env, sessionId) : await verifyGoogleToken(token, env);
+          const allowed = String(env.DANCE_DJ_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+          if (!identity || !allowed.includes(identity.email.toLowerCase())) throw new DanceError("Sign into the dashboard with an approved DJ account to manage upcoming songs.", 403);
+        }
+        const payload = url.pathname === "/dance-state" || url.pathname === "/dance-dj-state" ? await danceState(input, env) : url.pathname === "/dance-request" ? await submitDanceRequest(input, env) : url.pathname === "/dance-dj-action" ? await manageDanceQueue(input, env) : await submitDanceVote(input, env);
+        const response = jsonResponse(isDj ? { ...payload, voters: await danceVoterRecords(env) } : payload, allowedOrigin);
+        response.headers.set("Cache-Control", "no-store");
+        return response;
+      } catch (error) {
+        return jsonResponse({ ok: false, error: error instanceof DanceError ? error.message : "Unable to save or load song votes. Please try again." }, allowedOrigin, error instanceof DanceError ? error.status : 502);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/rsvp-submit") {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
