@@ -415,7 +415,7 @@
       iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       document.querySelector("#spotify-player-frame").replaceChildren(iframe);
       previewTrigger = previewButton;
-      document.querySelector("#spotify-player-title").textContent = `${song.title} — ${song.artist}`;
+      document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
       playerDialog.showModal();
       document.querySelector("#spotify-player-close").focus({ preventScroll: true });
       if (previewButton) styleStatus.textContent = `Player opened for ${song.title}. Press play in the Spotify player to listen.`;

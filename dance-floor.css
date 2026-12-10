@@ -136,9 +136,9 @@
 .spotify-result-actions .spotify-request { background: var(--wine); color: var(--white); }
 .spotify-result-actions button:disabled { opacity: .65; cursor: default; }
 #spotify-player iframe { display: block; border: 0; border-radius: 12px; width: 100%; height: 152px; }
-#spotify-player { width: min(520px, calc(100vw - 24px)); max-height: 85svh; margin: auto; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+#spotify-player { position: fixed; width: min(520px, calc(100vw - 24px)); max-height: 85svh; margin: auto; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 #spotify-player::backdrop { background: rgba(0, 0, 0, .45); }
-#spotify-player-title { margin: 0; font-family: inherit; font-size: 1.1rem; }
+#spotify-player-title { margin: 0 44px 16px 0; overflow-wrap: anywhere; font-family: inherit; font-size: 1.1rem; }
 #spotify-search-form button:disabled { opacity: .65; cursor: wait; }
 .dance-fine { font-size: .78rem; color: var(--muted); margin-bottom: 0; }
 .dance-empty { border: 1px dashed var(--line); padding: 32px 24px; border-radius: 8px; color: var(--muted); margin-top: 12px; }
@@ -181,3 +181,5 @@
 .dance-dj-votes { grid-column: 2; grid-row: 2; text-align: center; font-size: .85rem; }
 .dance-dj-song > .dance-dj-actions { grid-column: 1 / -1; grid-row: 3; }
 .dance-dj-voters { grid-column: 1 / -1; grid-row: 4; font-size: .85rem; }
+
+#spotify-player-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--wine); text-decoration: none; font-size: 1.8rem; line-height: 1; cursor: pointer; }

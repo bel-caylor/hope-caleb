@@ -108,7 +108,7 @@ const { build } = require('esbuild');
   const previewTrigger = { dataset: { previewTrack: id }, focus() { this.focused = true; } };
   await node('#style-results').listeners.click({ target: { closest: (selector) => selector === '[data-preview-track]' ? previewTrigger : null } });
   assert.equal(node('#spotify-player').open, true, 'preview opens as a modal dialog');
-  assert.match(node('#spotify-player-title').textContent, /Test Song/);
+  assert.equal(node('#spotify-player-title').textContent, 'Test Song by Test Artist');
   assert.match(node('#spotify-player-frame').children[0].src, /open.spotify.com\/embed\/track/);
   node('#spotify-player-close').listeners.click();
   assert.equal(node('#spotify-player').open, false);
