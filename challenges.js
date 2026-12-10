@@ -5,7 +5,6 @@
     { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
-    { id: 'story', timing: 'dinner', title: 'Story Collector', description: 'Ask a tablemate for a favorite memory of Hope or Caleb.', fields: ['Who shared the story?', 'A little of their story'] },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit a different table. Use an extra chair at the end if one is available, and join the conversation.', fields: ['Someone you met', 'Something you talked about'] },
     { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
