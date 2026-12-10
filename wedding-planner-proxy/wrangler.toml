@@ -23,7 +23,7 @@ crons = ["*/5 * * * *"]
 PLANNER_ORIGIN = "https://hope-caleb.site"
 # Optional comma-separated production origins, in addition to the built-in
 # local development addresses (localhost and 127.0.0.1 on port 5173).
-PLANNER_ORIGINS = "https://my-plan-5bi.pages.dev"
+PLANNER_ORIGINS = "https://my-plan-5bi.pages.dev,http://192.168.50.136:5173"
 GOOGLE_CLIENT_ID = "1013045170295-uqapcrbk5aie1megfqa8jk62t87b2kha.apps.googleusercontent.com"
 SPOTIFY_CLIENT_ID = "04cfb910edbd40c39e1afab29e53f224"
 DANCE_DJ_EMAILS = "belinda.caylor@gmail.com"
