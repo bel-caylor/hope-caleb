@@ -205,11 +205,11 @@
 
 .dance-band-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
 .dance-band-heading > h2 { margin: 0; min-width: 0; }
-.dance-band-heading .eyebrow { margin: 0; flex-shrink: 0; text-align: right; }
+.dance-band-heading .eyebrow { margin: 0; flex-shrink: 0; text-align: right; font-size: 1rem; }
 @media (max-width: 480px) {
   .dance-band-heading { gap: 10px; }
   .dance-band-heading > h2 { font-size: 1.65rem; }
-  .dance-band-heading .eyebrow { font-size: .65rem; }
+  .dance-band-heading .eyebrow { font-size: .85rem; max-width: 45%; }
 }
 
 .dance-sticky-mood[hidden] { display: none; }
