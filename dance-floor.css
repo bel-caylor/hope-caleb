@@ -1,7 +1,13 @@
 .dance-shell { max-width: 900px; margin: auto; padding: 0 32px; }
-.dance-intro { padding: 24px 0 40px; }
+.dance-intro { padding: 24px 0 20px; }
+.dance-mood { padding-top: 32px; }
+.dance-mood h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.2; }
+.dance-voter-bar { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin: 10px 0 0; }
+.dance-voter-bar p { margin: 0; color: var(--muted); font-size: .85rem; }
+.dance-voter-bar button { font-size: .85rem; }
+#dance-name-editor[hidden] { display: none; }
 .dance-kicker { color: var(--muted); margin: 28px 0 8px; }
-.dance-intro h2 { font-size: clamp(2.3rem, 6vw, 3.6rem); margin: 0 0 24px; }
+.dance-intro h2 { font-size: clamp(2.3rem, 6vw, 3.6rem); margin: 0; }
 .dance-shell .eyebrow { color: var(--palette-brown); }
 .dance-intro > p:last-of-type { max-width: 460px; font-size: 1.1rem; }
 .dance-style-start { display: grid; gap: 8px; max-width: 30rem; margin-top: 24px; font-weight: 600; }
@@ -104,7 +110,7 @@
 .page-dance :is(button, a, input, select):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 @media (max-width: 700px) {
   .dance-shell { padding: 0 20px; }
-  .dance-intro { padding: 24px 0 40px; }
+  .dance-intro { padding: 24px 0 20px; }
   .dance-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .dance-card { padding: 17px; min-height: 160px; }
   .dance-card strong { font-size: 1.2rem; }

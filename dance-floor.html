@@ -20,29 +20,29 @@
   <!-- SECTION_NAV -->
   <main class="dance-shell">
     <header class="dance-intro">
-      <p class="eyebrow">Dance Floor</p>
-      <h2>What would you like to dance?</h2>
-      <p>Choose a style, vote for a request, and help shape the next dance.</p>
-      <label class="dance-style-start" for="request-style">I'm in the mood for<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Start with a dance style. Your vote counts once per song.</small></label>
+      <h2>Dance Floor</h2>
     </header>
     <section class="dance-up-next" aria-labelledby="up-next-title">
       <p class="eyebrow">From the DJ</p><h3 id="up-next-title">Coming up on the dance floor</h3>
       <div id="dance-up-next"><p>The DJ is planning the next songs. Check back soon.</p></div>
       <p class="dance-fine">The DJ controls the order. Updates automatically.</p>
     </section>
-    <section class="dance-identity" aria-labelledby="dance-voter-title">
-      <h3 id="dance-voter-title">Who's voting?</h3>
-      <p id="dance-current-voter">Browse songs now. Enter your name to request or vote.</p>
-      <details id="dance-name-editor"><summary>Enter or change your name</summary>
+    <section class="dance-mood" aria-labelledby="dance-mood-title">
+      <h2 id="dance-mood-title">What are you in the mood for?</h2>
+      <div class="dance-voter-bar">
+        <p id="dance-current-voter">Choose a name before voting.</p>
+        <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
+      </div>
+      <div id="dance-name-editor" hidden>
         <form id="dance-voter-form">
           <label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label>
           <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label>
           <button class="dance-button" type="submit">Use this name</button>
         </form>
-      </details>
-      <button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button>
+      </div>
+      <label class="dance-style-start" for="request-style">I'm in the mood for<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style to see requests and suggestions. Your vote counts once per song.</small></label>
     </section>
-    <div class="dance-toolbar"><p class="dance-fine">One vote per guest name per song. Guest names stay private.</p><button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ view</button></div>
+    <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ view</button></div>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
     <div id="category-experience" hidden>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">

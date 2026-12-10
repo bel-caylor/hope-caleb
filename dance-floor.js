@@ -18,14 +18,35 @@
   let refreshRevision = 0;
   const pageNames = new URLSearchParams(globalThis.location?.search || "");
   let voter = { firstName: (pageNames.get("firstName") || "").trim(), lastName: (pageNames.get("lastName") || "").trim() };
+  if (!pageNames.has("firstName") && !pageNames.has("lastName")) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("hope-caleb-rsvp-lookup") || "{}");
+      if (typeof saved.firstName === "string" && typeof saved.lastName === "string") voter = { firstName: saved.firstName.trim(), lastName: saved.lastName.trim() };
+    } catch { /* Guests can still choose their name on this page. */ }
+  }
   const voterForm = document.querySelector("#dance-voter-form");
   const nameEditor = document.querySelector("#dance-name-editor");
+  const changePersonButton = document.querySelector("#dance-change-person");
+  function displayName(name) {
+    const value = name.trim();
+    return value === value.toLocaleLowerCase() || value === value.toLocaleUpperCase()
+      ? value.toLocaleLowerCase().replace(/(^|[\s'’-])\p{L}/gu, (letter) => letter.toLocaleUpperCase()) : value;
+  }
+  function editName(open) {
+    nameEditor.hidden = !open;
+    changePersonButton.setAttribute("aria-expanded", String(open));
+    if (open) voterForm.elements.firstName.focus();
+  }
   function showVoter() {
-    document.querySelector("#dance-current-voter").textContent = voter.firstName && voter.lastName ? `Voting as ${voter.firstName} ${voter.lastName}. One vote per song.` : "Browse songs now. Enter your first and last name to vote.";
+    const known = voter.firstName && voter.lastName;
+    document.querySelector("#dance-mood-title").textContent = known ? `${displayName(voter.firstName)}, what are you in the mood for?` : "What are you in the mood for?";
+    document.querySelector("#dance-current-voter").textContent = known ? `Voting as ${displayName(voter.firstName)} ${displayName(voter.lastName)}` : "Choose a name before voting.";
+    changePersonButton.textContent = known ? "Change person" : "Enter your name";
     voterForm.elements.firstName.value = voter.firstName;
     voterForm.elements.lastName.value = voter.lastName;
   }
   showVoter();
+  changePersonButton.addEventListener("click", () => editName(nameEditor.hidden));
   async function danceApi(path, data, identity = voter) {
     const response = await fetch(apiBase + path, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -62,8 +83,7 @@
   async function mutateSong(path, payload) {
     if (voteBusy) return false;
     if (!voter.firstName || !voter.lastName) {
-      nameEditor.open = true;
-      voterForm.elements.firstName.focus();
+      editName(true);
       announce("Enter your first and last name before requesting or voting.");
       return false;
     }
@@ -94,12 +114,14 @@
     if (!voter.firstName || !voter.lastName) return;
     identityRevision += 1;
     state.songs = [];
+    try { localStorage.setItem("hope-caleb-rsvp-lookup", JSON.stringify(voter)); } catch {}
     if (globalThis.location && globalThis.history) {
       const url = new URL(location.href);
       url.searchParams.set("firstName", voter.firstName); url.searchParams.set("lastName", voter.lastName);
       history.replaceState(null, "", url);
     }
-    nameEditor.open = false;
+    if (typeof preserveRsvpLookupInMenuLinks === "function") preserveRsvpLookupInMenuLinks();
+    editName(false);
     showVoter();
     render();
     refreshSongs();
