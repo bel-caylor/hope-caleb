@@ -4,6 +4,7 @@
   const activities = [
     { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
+    { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Meet a Spanish-speaking guest and try a friendly introduction in Spanish. Invite them to teach you a word or phrase of their choice. Spanish speakers can join in by introducing themselves in English, too!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Said hola!' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'pastors', timing: 'dinner', title: 'Who’s Ordained?', description: 'Quite a few ordained pastors are celebrating with us tonight. Can your table name them all? Put your heads together and list your guesses below.', fields: ['Our guesses · names separated by commas or new lines'], multiline: true, action: 'Save our guesses' },
@@ -74,6 +75,16 @@
     // Only fixed activity copy is used in HTML; guest answers are assigned as values.
     details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i || a.multiline ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i || a.multiline ? 600 : 100}" required ${i || a.multiline ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
     document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
+    if (a.phrase) {
+      const phrase = document.createElement('p');
+      const spanish = document.createElement('strong');
+      spanish.lang = 'es';
+      spanish.textContent = a.phrase;
+      const translation = document.createElement('span');
+      translation.textContent = a.translation;
+      phrase.append(spanish, document.createElement('br'), translation);
+      details.insertBefore(phrase, details.querySelector('form'));
+    }
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
     if (a.id === 'new-photo') {
