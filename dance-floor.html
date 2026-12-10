@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Help choose the soundtrack for Hope and Caleb's celebration.">
+  <title>Hope &amp; Caleb | Dance Floor</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css?v=dance-floor-1">
+  <link rel="stylesheet" href="dance-floor.css?v=1">
+</head>
+<body class="page-dance">
+  <!-- SECTION_NAV -->
+  <main class="dance-shell">
+    <header class="dance-intro">
+      <p class="eyebrow">Hope &amp; Caleb · January 8, 2027</p>
+      <p class="dance-kicker">Good company. Great music.</p>
+      <h1>Meet us on<br>the dance floor.</h1>
+      <p>Pick a dance you love. Request that one song. Help make this a night to remember.</p>
+      <a class="dance-button" href="#request">Request a song <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <aside class="dance-preview"><strong>A little rehearsal.</strong> This is a preview: choices are saved only in this browser. They aren't sent to the DJ or combined with other guests' votes yet.</aside>
+    <div class="dance-toolbar">
+      <nav aria-label="Dance Floor sections"><a href="#dances">Pick a dance</a><a href="#songs">Song requests</a></nav>
+      <button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ preview</button>
+    </div>
+    <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
+
+    <section id="dances" class="dance-section" aria-labelledby="dances-title">
+      <div class="dance-section-heading"><div><p class="eyebrow">01 / Find your rhythm</p><h2 id="dances-title">What gets you dancing?</h2></div><p>Choose as many as you like.<br>Tap again to undo your vote.</p></div>
+      <div class="dance-grid" id="dance-options"></div>
+    </section>
+
+    <section id="songs" class="dance-section" aria-labelledby="songs-title">
+      <div class="dance-section-heading"><div><p class="eyebrow">02 / The soundtrack</p><h2 id="songs-title">Put in a good word.</h2></div><p>Support a request or add your own.<br>The DJ gets the final mix.</p></div>
+      <div class="dance-song-layout">
+        <div><div class="dance-list-header"><h3>Requested songs</h3><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div><div id="song-list"></div></div>
+        <form id="request" class="dance-request">
+          <p class="eyebrow">Your song, please</p><h3>What should we play?</h3>
+          <label for="song-title">Song title <input id="song-title" name="title" required maxlength="100" placeholder="The one you can't sit still for"></label>
+          <label for="song-artist">Artist <input id="song-artist" name="artist" required maxlength="100" placeholder="Who sings it?"></label>
+          <label for="song-spotify">Spotify track link <span>(optional)</span><input id="song-spotify" name="spotify" type="url" maxlength="300" placeholder="https://open.spotify.com/track/…"><small>In Spotify, choose Share → Copy song link.</small></label>
+          <button class="dance-button" type="submit">Add my request <span aria-hidden="true">+</span></button>
+          <p class="dance-fine">Have the same song in mind? Vote for the existing request. One vote per song in this browser.</p>
+        </form>
+      </div>
+    </section>
+    <section id="dj-panel" class="dance-section dance-dj" hidden aria-labelledby="dj-title">
+      <p class="eyebrow">Behind the music</p><h2 id="dj-title">DJ preview</h2>
+      <p>Try managing this browser's requests. These controls are for the preview only; the live DJ view will require organizer access.</p>
+      <div id="dj-summary"></div><div id="dj-requests"></div>
+      <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
+    </section>
+    <footer class="dance-footer">A little input. A lot of dancing.<br><a href="index.html">Hope &amp; Caleb</a></footer>
+  </main>
+  <script src="site.js?v=dance-floor-1"></script>
+  <script src="dance-floor.js?v=1"></script>
+</body>
+</html>

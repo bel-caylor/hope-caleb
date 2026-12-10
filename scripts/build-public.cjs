@@ -16,6 +16,7 @@ const FILES = [
   "slideshow.html", "rehearsal-slideshow-manager.html", "rehearsal-slideshow.html",
   "styles.css", "script.js", "slideshow.css", "rehearsal-slideshow-manager.css",
   "slideshow.js", "rehearsal-slideshow-manager.js", "rehearsal-slideshow.js",
+  "dance-floor.html", "dance-floor.css", "dance-floor.js",
   "favicon.svg", "manifest.webmanifest", "service-worker.js", "robots.txt", "CNAME"
 ];
 
@@ -72,19 +73,20 @@ const sectionNav = fs.readFileSync(SECTION_NAV_TEMPLATE, "utf8").trim();
 for (const file of FILES) {
   const source = path.join(ROOT, file);
   const destination = path.join(OUT_DIR, file);
-  if (["index.html", "story.html", "travel.html", "schedule.html"].includes(file)) {
+  if (["index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html"].includes(file)) {
     const html = fs.readFileSync(source, "utf8").replace("<!-- SECTION_NAV -->", sectionNav);
     fs.writeFileSync(destination, html);
   } else {
     fs.copyFileSync(source, destination);
   }
 }
-for (const file of ["index.html", "story.html", "travel.html", "schedule.html"]) {
+for (const file of ["index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html"]) {
   const destination = path.join(OUT_DIR, file);
   let html = fs.readFileSync(destination, "utf8");
   html = html.replace(/site\.css\?v=[^"']+/g, `site.css?v=${publicVersion}`)
     .replace(/site\.js\?v=[^"']+/g, `site.js?v=${publicVersion}`)
     .replace(/schedule\.js\?v=[^"']+/g, `schedule.js?v=${publicVersion}`)
+    .replace(/dance-floor\.(css|js)\?v=[^"']+/g, (_, extension) => `dance-floor.${extension}?v=${publicVersion}`)
     .replace(/(<head(?:\s[^>]*)?>)/i, `$1\n    <script>\n      (() => {\n        const key = "hopeCalebPublicVersion";\n        const current = "${publicVersion}";\n        fetch("public-version.json?check=" + Date.now(), { cache: "no-store" })\n          .then((response) => response.ok ? response.json() : null)\n          .then((release) => {\n            if (!release?.version || release.version === current) {\n              sessionStorage.removeItem(key);\n              return;\n            }\n            if (sessionStorage.getItem(key) !== release.version) {\n              sessionStorage.setItem(key, release.version);\n              window.location.reload();\n            }\n          })\n          .catch(() => {});\n      })();\n    </script>`);
   fs.writeFileSync(destination, html);
 }

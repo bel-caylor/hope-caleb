@@ -126,7 +126,8 @@ document.querySelectorAll("[data-travel-nav-item]").forEach((item) => {
 const currentNavPage = document.body.classList.contains("page-story")
   ? "story"
   : document.body.classList.contains("page-travel") ? "travel"
-  : document.body.classList.contains("page-schedule") ? "schedule" : "home";
+  : document.body.classList.contains("page-schedule") ? "schedule"
+  : document.body.classList.contains("page-dance") ? "dance" : "home";
 document.querySelectorAll("[data-nav-page]").forEach((link) => {
   if (link.dataset.navPage === currentNavPage) {
     link.setAttribute("aria-current", "page");
