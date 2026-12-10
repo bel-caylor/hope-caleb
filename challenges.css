@@ -44,7 +44,10 @@
 .challenge-name-category { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .challenge-name-category p { margin: 6px 0 0; }
 .challenge-name-total, .challenge-name-leaders { padding: 16px; border-radius: 6px; background: #e8e9d9; font-weight: 600; overflow-wrap: anywhere; }
-.challenge-seating-dialog { width: min(700px, calc(100% - 24px)); max-height: 85svh; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.challenge-seating-dialog { width: min(700px, calc(100% - 24px)); max-height: 85svh; padding: 24px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.challenge-seating-dialog > .challenge-heading { position: sticky; top: 0; z-index: 2; flex-wrap: nowrap; margin: -24px -24px 16px; padding: 20px 24px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.challenge-seating-dialog > .challenge-heading h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.challenge-seating-dialog > .challenge-heading button { flex-shrink: 0; min-height: 44px; }
 .challenge-seating-dialog::backdrop { background: rgba(35, 20, 15, .5); }
 .challenge-seating-dialog h2 { font-size: 2rem; }
 .challenge-seating-dialog :is(button, input):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
