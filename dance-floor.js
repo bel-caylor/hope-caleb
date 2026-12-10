@@ -9,6 +9,8 @@
   const requestStyle = document.querySelector("#request-style");
   categoryFilter.innerHTML = '<option value="all">All dance styles</option>' + categoryOptions("");
   requestStyle.innerHTML = '<option value="uncategorized">Choose a dance style…</option>' + categoryOptions("").replace('<option value="uncategorized" >Not categorized</option>', "");
+  const stickyStyle = document.querySelector("#sticky-request-style");
+  stickyStyle.innerHTML = requestStyle.innerHTML;
   let state = { songs: [], queue: [] };
   const apiBase = "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev";
   let voteBusy = false;
@@ -37,6 +39,13 @@
     const top = mobile ? 64 : Math.max(0, navBottom);
     sticky.style.setProperty("--dance-sticky-top", `${top}px`);
     sticky.hidden = !stickyNextSong || card.getBoundingClientRect().bottom > top;
+    const mood = document.querySelector(".dance-mood");
+    const stickyMood = document.querySelector("#dance-sticky-mood");
+    const moodTop = top + (sticky.hidden ? 0 : sticky.getBoundingClientRect().height || 0);
+    stickyMood.style.setProperty("--dance-mood-top", `${moodTop}px`);
+    stickyMood.hidden = mood.getBoundingClientRect().bottom > moodTop;
+    stickyStyle.value = requestStyle.value;
+
   }
   function scheduleStickyNext() {
     if (stickyFrame) return;
@@ -325,6 +334,15 @@
     }
   }
   requestStyle.addEventListener("change", loadStylePicks);
+  stickyStyle.addEventListener("change", () => {
+    requestStyle.value = stickyStyle.value;
+    loadStylePicks();
+  });
+  if (typeof ResizeObserver !== "undefined") {
+    const stickySizeObserver = new ResizeObserver(scheduleStickyNext);
+    stickySizeObserver.observe(document.querySelector("#dance-sticky-next"));
+    if (pageNav) stickySizeObserver.observe(pageNav);
+  }
   styleRetry.addEventListener("click", loadStylePicks);
   function showSourcePlaylist(url) {
     const valid = /^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]{22}$/.test(url || "");

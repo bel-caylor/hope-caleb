@@ -50,7 +50,7 @@ const { build } = require('esbuild');
 
   const nodes = new Map();
   function node(id) {
-    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });
+    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : id === '.dance-mood' ? 400 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });
     return nodes.get(id);
   }
   const form = node('#request');
@@ -145,6 +145,16 @@ const { build } = require('esbuild');
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(node('#dance-sticky-next').hidden, false, 'next song sticks once the original card has scrolled past');
   assert.equal(node('#dance-sticky-title').textContent, 'Test Song');
+  assert.equal(node('#dance-sticky-mood').hidden, true, 'style bar stays hidden while original mood section is visible');
+  node('.dance-mood').rectBottom = -10;
+  windowEvents.scroll();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(node('#dance-sticky-mood').hidden, false, 'style bar appears after scrolling past the mood section');
+  node('#sticky-request-style').value = 'salsa';
+  await node('#sticky-request-style').listeners.change();
+  assert.equal(node('#request-style').value, 'salsa');
+  assert.equal(node('#songs-title').textContent, 'Salsa requests');
+
   vm.runInNewContext(fs.readFileSync('dance-dj.js', 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
   assert.match(node('#dj-requests').innerHTML, /Alice Example/);

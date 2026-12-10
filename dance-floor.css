@@ -211,3 +211,8 @@
   .dance-band-heading > h2 { font-size: 1.65rem; }
   .dance-band-heading .eyebrow { font-size: .65rem; }
 }
+
+.dance-sticky-mood[hidden] { display: none; }
+.dance-sticky-mood { position: fixed; top: var(--dance-mood-top, 64px); left: 0; right: 0; z-index: 18; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(16px, calc((100% - 836px) / 2)); background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 4px 12px rgba(63, 48, 52, .12); }
+.dance-sticky-mood label { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 1.4rem; line-height: 1.2; }
+.dance-sticky-mood select { min-width: 0; max-width: 55%; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); color: var(--palette-brown); font: inherit; font-size: .85rem; }
