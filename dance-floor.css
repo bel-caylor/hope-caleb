@@ -1,4 +1,4 @@
-.dance-shell { max-width: 900px; margin: auto; padding: 0 24px; }
+.dance-shell { width: 100%; max-width: 900px; margin: auto; padding: 0 16px; }
 .dance-intro { padding: 24px 0 20px; }
 .dance-mood { padding-top: 32px; }
 .dance-mood h2 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.2; font-weight: 700; }
@@ -115,7 +115,7 @@
 .dance-footer a { display: inline-block; font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 1.8rem; margin-top: 12px; color: var(--palette-brown); text-decoration: none; }
 .page-dance :is(button, a, input, select):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 @media (max-width: 700px) {
-  .dance-shell { padding: 0 16px; }
+  .dance-shell { padding: 0 12px; }
   .dance-intro { padding: 24px 0 20px; }
   .dance-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .dance-card { padding: 17px; min-height: 160px; }
@@ -134,4 +134,9 @@
 @media (max-width: 900px) {
   .dance-intro { padding-top: 5rem; }
   .dance-intro h2 { font-size: clamp(1.7rem, 5.5vw, 3rem); }
+}
+
+.dance-nav-title { font-size: 1.25rem; }
+@media (max-width: 900px) {
+  .page-dance .dance-nav-title { font-size: clamp(1.1rem, 4.2vw, 1.25rem); }
 }
