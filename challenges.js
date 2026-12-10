@@ -2,9 +2,9 @@
   "use strict";
   document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
   const activities = [
-    { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['Their first name'] },
+    { id: 'hello', timing: 'cocktail', title: 'Meet & Mingle', description: 'Say hello to someone you haven’t met, especially someone from the other family.', fields: ['People you met'] },
     { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction', description: 'Introduce two guests who haven’t met yet. Share how you know each person to get the conversation started.', fields: [], action: 'Made an introduction' },
-    { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Greet or chat with someone in a language that isn’t your native language. Then ask them to add their name to your list below. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: ['Ask the person you greeted to add their name'], action: 'Add to my list' },
+    { id: 'hola', timing: 'cocktail', title: 'Say Hola', description: 'Greet or chat with someone in a language that isn’t your native language. Then choose their name from the guest checklist below. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: ['People you greeted'], action: 'Save my list' },
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Tap Choose guests beside a category to open the guest checklist. Sort by first name or table, then check the people you discover fit that category. Tap Done to return to your list and share your totals automatically. Keep adding names throughout the evening.', fields: [] },
@@ -105,39 +105,6 @@
       } });
       return;
     }
-    let renderGreetings = () => {};
-    if (a.id === 'hola') {
-      const heading = document.createElement('h3');
-      heading.textContent = 'People I greeted in another language';
-      const list = document.createElement('ul');
-      list.setAttribute('aria-label', 'People you greeted');
-      const empty = document.createElement('p');
-      empty.className = 'dance-fine';
-      empty.textContent = 'Your list will grow as you meet people. Names are saved on this device.';
-      details.append(heading, empty, list);
-      renderGreetings = () => {
-        const names = Array.isArray(state.entries.hola?.names) ? state.entries.hola.names.filter(name => typeof name === 'string' && name.trim()) : [];
-        list.replaceChildren();
-        empty.hidden = names.length > 0;
-        names.forEach((name, index) => {
-          const item = document.createElement('li');
-          const label = document.createElement('span');
-          label.textContent = name;
-          const remove = document.createElement('button');
-          remove.type = 'button'; remove.className = 'dance-text-button';
-          remove.textContent = 'Remove';
-          remove.setAttribute('aria-label', `Remove ${name} from your greeting list`);
-          remove.style.marginLeft = '16px';
-          remove.addEventListener('click', () => {
-            const remaining = names.filter((_, i) => i !== index);
-            state.entries.hola = { complete: remaining.length > 0, answers: [], names: remaining };
-            renderGreetings(); persist('Name removed from your greeting list.');
-          });
-          item.append(label, remove); list.append(item);
-        });
-      };
-      renderGreetings();
-    }
     if (a.id === 'new-photo') {
       window.initChallengePhotos({ details, form, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
@@ -154,20 +121,43 @@
       field.value = typeof value === 'string' ? value : '';
       field.addEventListener('input', () => field.setCustomValidity(''));
     });
+    let chooseNames;
+    if (['hello', 'hola', 'advice', 'visit'].includes(a.id)) {
+      const nameField = fields[0];
+      let selected = state.entries[a.id]?.guestNames || (a.id === 'hola' ? state.entries[a.id]?.names : null);
+      if (!Array.isArray(selected)) selected = nameField.value.split(',').map(name => name.trim()).filter(Boolean);
+      selected = selected.filter(name => typeof name === 'string' && name.trim());
+      const originalLabel = nameField.parentElement;
+      const group = document.createElement('div'); group.className = 'challenge-name-choice';
+      const label = document.createElement('p'); label.textContent = a.fields[0];
+      const display = document.createElement('p'); display.className = 'challenge-selected-names';
+      chooseNames = document.createElement('button'); chooseNames.type = 'button'; chooseNames.className = 'dance-button'; chooseNames.textContent = 'Choose guests';
+      chooseNames.setAttribute('aria-haspopup', 'dialog'); chooseNames.setAttribute('aria-label', `Choose guests for ${a.title}`);
+      nameField.type = 'hidden'; nameField.required = false;
+      function renderNames() { nameField.value = selected.join(', '); display.textContent = selected.length ? selected.join(', ') : 'No guests selected yet.'; }
+      renderNames();
+      group.append(label, display, chooseNames, nameField); originalLabel.replaceWith(group);
+      const guestPicker = window.createChallengeGuestPicker();
+      chooseNames.addEventListener('click', () => guestPicker.open({
+        title: a.title, getSelected: () => selected,
+        onChange: names => {
+          selected = names; renderNames();
+          const previous = state.entries[a.id] || {};
+          state.entries[a.id] = { ...previous, guestNames: selected, answers: fields.map(field => field.value.trim()), complete: ['hello', 'hola'].includes(a.id) ? selected.length > 0 : Boolean(previous.complete && selected.length), ...(a.id === 'hola' ? { names: selected } : {}) };
+          persist(`${a.title}: guest list updated.`);
+        }
+      }));
+    }
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!state.name) { status.textContent = 'Please save your name first.'; nameInput.focus(); return; }
       const blank = fields.find(field => !field.value.trim());
-      if (blank) { blank.setCustomValidity('Please add a short answer.'); blank.reportValidity(); return; }
-      if (a.id === 'hola') {
-        const names = Array.isArray(state.entries.hola?.names) ? state.entries.hola.names.filter(name => typeof name === 'string' && name.trim()) : [];
-        state.entries.hola = { complete: true, answers: [], names: [...names, fields[0].value.trim()] };
-        fields[0].value = '';
-        renderGreetings(); persist('Name added to your greeting list.');
-        fields[0].focus();
+      if (blank) {
+        if (blank.type === 'hidden') { status.textContent = 'Choose at least one guest first.'; chooseNames.focus(); }
+        else { blank.setCustomValidity('Please add a short answer.'); blank.reportValidity(); }
         return;
       }
-      state.entries[a.id] = { complete: true, answers: fields.map(f => f.value.trim()) };
+      state.entries[a.id] = { ...state.entries[a.id], complete: true, answers: fields.map(f => f.value.trim()) };
       persist(`${a.title} completed.`);
     });
     details.querySelector(`#${a.id}-undo`).addEventListener('click', () => {

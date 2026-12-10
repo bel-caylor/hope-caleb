@@ -45,6 +45,11 @@
 .challenge-name-category p { grid-column: 1 / -1; margin: 6px 0 0; }
 .challenge-name-category h4 { grid-column: 1; grid-row: 1; margin: 0; font: inherit; font-weight: 700; overflow-wrap: anywhere; }
 .challenge-name-category .challenge-selected-names { margin: 8px 0 12px; overflow-wrap: anywhere; }
+.challenge-name-choice { display: grid; gap: 8px; }
+.challenge-name-choice > p { margin: 0; }
+.challenge-name-choice > p:first-child { font-weight: 600; font-size: .9rem; }
+.challenge-name-choice .dance-button { justify-self: start; }
+.challenge-selected-names { overflow-wrap: anywhere; }
 .challenge-name-total, .challenge-name-leaders { padding: 16px; border-radius: 6px; background: #e8e9d9; font-weight: 600; overflow-wrap: anywhere; }
 .challenge-seating-dialog { width: min(700px, calc(100% - 24px)); height: 85vh; height: 85svh; max-height: calc(100% - 24px); padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 .challenge-seating-dialog[open] { display: flex; flex-direction: column; isolation: isolate; }

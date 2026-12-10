@@ -50,6 +50,7 @@ async function main() {
       response.leader = { total: Object.values(lists).reduce((n, names) => n + names.length, 0), names: ['Guest'] };
       return {};
     }, HOME_RSVP: { scriptUrl: 'https://example.test/exec' }, setTimeout, clearTimeout, setInterval() {} });
+  vm.runInContext(fs.readFileSync('challenge-guest-picker.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('challenges-names.js', 'utf8'), context);
   const form = new Element('form');
   context.window.initChallengeNames({ details: new Element('details'), form, getName: () => 'Guest', getEntry: () => entry, saveEntry(value) { entry = value; } });

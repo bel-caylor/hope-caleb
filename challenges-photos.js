@@ -16,11 +16,21 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     <label for="friend-photo">Or choose from your phone<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
     <img id="friend-photo-preview" class="challenge-photo-preview" alt="Selected photo preview" hidden>
     <p class="dance-fine">Review your photo before sharing. Taking a photo does not upload it or save it to your phone.</p>
-    <label for="friend-photo-name">Your new friend’s first name<input id="friend-photo-name" maxlength="100" required autocomplete="off"></label>
+    <div class="challenge-name-choice"><p>Who’s in your new-friend photo?</p><p id="friend-photo-names" class="challenge-selected-names">No guests selected yet.</p><button type="button" class="dance-button" id="friend-photo-choose">Choose guests</button></div>
     <p class="dance-fine">Ask everyone pictured before sharing. Photos and names will be visible to other guests in this gallery and stored in the couple’s shared photo collection. Choose a photo up to 10 MB.</p>`;
   form.prepend(controls);
   const fileInput = controls.querySelector('[type="file"]');
-  const friendInput = controls.querySelector('[type="text"], #friend-photo-name');
+  const friendButton = controls.querySelector('#friend-photo-choose');
+  const friendNames = controls.querySelector('#friend-photo-names');
+  let selectedFriends = [];
+  const guestPicker = window.createChallengeGuestPicker();
+  friendButton.setAttribute('aria-haspopup', 'dialog');
+  friendButton.addEventListener('click', () => {
+    stopCamera();
+    return guestPicker.open({ title: 'Who’s in your photo?', getSelected: () => selectedFriends, onChange: names => {
+      selectedFriends = names; friendNames.textContent = names.length ? names.join(', ') : 'No guests selected yet.';
+    } });
+  });
   const preview = controls.querySelector('img');
   const camera = controls.querySelector('#friend-camera');
   const video = controls.querySelector('video');
@@ -92,7 +102,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       showPhoto(new File([blob], 'new-friend-camera.jpg', { type: 'image/jpeg' }));
       fileInput.value = ''; stopCamera();
       cameraStatus.textContent = 'Photo captured. Review it below, retake it if you like, then share when ready.';
-      friendInput.focus();
+      friendButton.focus();
     } catch {
       cameraStatus.textContent = 'The photo could not be captured. Please try again or choose a photo from your phone.';
       capture.disabled = false;
@@ -168,6 +178,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       pending = null;
       retry.hidden = true;
       form.reset(); preview.hidden = true;
+      selectedFriends = []; friendNames.textContent = 'No guests selected yet.';
       selectedPhoto = null; retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       feedback.textContent = 'Photo saved! It’s now in the gallery below.';
@@ -198,18 +209,17 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     showPhoto(file); cameraStatus.textContent = '';
   });
   preview.addEventListener('error', () => { preview.hidden = true; feedback.textContent = 'This phone cannot preview that format. You can still share it or choose a JPEG photo.'; });
-  friendInput.addEventListener('input', () => friendInput.setCustomValidity(''));
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
     if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh photos before submitting again to avoid duplicates.'; await loadGallery(); return; }
     if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name').focus(); return; }
-    if (!friendInput.value.trim()) { friendInput.setCustomValidity('Please enter your new friend’s first name.'); friendInput.reportValidity(); return; }
+    if (!selectedFriends.length) { feedback.textContent = 'Choose the guests in your photo first.'; friendButton.focus(); return; }
     const file = selectedPhoto;
     if (!file) { feedback.textContent = 'Take a photo or choose one from your phone first.'; startCamera.focus(); return; }
     if (!form.reportValidity()) return;
     stopCamera();
-    busy = true; button.disabled = true; fileInput.disabled = true; friendInput.disabled = true;
+    busy = true; button.disabled = true; fileInput.disabled = true; friendButton.disabled = true;
     startCamera.disabled = true; retake.disabled = true;
     feedback.textContent = 'Uploading photo… Please keep this page open.';
     try {
@@ -217,7 +227,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
         const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('This photo could not be read. Please choose it again.')); reader.readAsDataURL(file);
       });
       const token = requestId();
-      const comment = prefix + JSON.stringify({ id: token, friend: friendInput.value.trim() });
+      const comment = prefix + JSON.stringify({ id: token, friend: selectedFriends.join(', ') });
       const fileName = 'new-friend-' + token + '.' + ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'}[file.type]);
       const body = new FormData();
       Object.entries({ formType: 'note', name: getName(), comment, mediaName: fileName, mediaType: file.type, mediaData: encoded, submittedAt: new Date().toISOString() }).forEach(([key, value]) => body.set(key, value));
@@ -229,6 +239,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       }
       if (pending) feedback.textContent = 'We haven’t confirmed this photo was saved yet. Keep your original and use Refresh photos to check before trying another upload.';
     } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and refresh photos before retrying.' : error.message; }
-    finally { busy = false; button.disabled = false; fileInput.disabled = false; friendInput.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
+    finally { busy = false; button.disabled = false; fileInput.disabled = false; friendButton.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };

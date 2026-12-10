@@ -136,95 +136,18 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     finally { busy = false; save.disabled = false; pickers.forEach(picker => picker.disabled = false); }
   }
   form.addEventListener('submit', shareLists);
-  const dialog = document.createElement('dialog'); dialog.className = 'challenge-seating-dialog';
-  dialog.setAttribute('aria-labelledby', 'challenge-seating-title');
-  dialog.innerHTML = '<div class="challenge-heading"><h2 id="challenge-seating-title">Who’s at each table?</h2><button type="button" class="dance-text-button">Done</button></div><div class="challenge-dialog-body"><p class="dance-fine" id="challenge-picker-help"></p><label class="challenge-picker-sort" for="challenge-seating-sort">Sort guests by<select id="challenge-seating-sort"><option value="name">First name</option><option value="table">Table</option></select></label><p class="dance-fine" role="status"></p><p class="challenge-picker-selected" aria-live="polite"></p><ul class="challenge-guest-list"></ul></div>';
-  document.body.append(dialog);
-  const tableStatus = dialog.querySelector('[role="status"]'), tableList = dialog.querySelector('.challenge-guest-list');
-  const sort = dialog.querySelector('select');
-  sort.value = 'name';
-  const selectedList = dialog.querySelector('.challenge-picker-selected');
-  const pickerHelp = dialog.querySelector('#challenge-picker-help');
-  let tables = [], activeCategory = null, seatingLoaded = false, dialogRequest = 0;
-  let pageLock = null;
-  function lockPage() {
-    if (pageLock) return;
-    pageLock = { y: window.scrollY || 0, body: document.body.style.cssText, root: document.documentElement.style.cssText };
-    document.documentElement.style.overflow = 'hidden';
-    Object.assign(document.body.style, { position: 'fixed', top: `-${pageLock.y}px`, left: '0', right: '0', width: '100%', overflow: 'hidden' });
-  }
-  function unlockPage() {
-    if (!pageLock) return;
-    const saved = pageLock; pageLock = null;
-    document.body.style.cssText = saved.body;
-    document.documentElement.style.cssText = saved.root;
-    // Avoid the site's smooth scrolling while restoring the underlying page.
-    const behavior = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.scrollTo(0, saved.y);
-    document.documentElement.style.scrollBehavior = behavior;
-  }
-  function changeSelection(name, checked) {
-    if (!activeCategory || busy) return;
-    const names = selections.get(activeCategory).filter(value => normalize(value) !== normalize(name));
-    if (checked) names.push(name);
-    selections.set(activeCategory, names); saveDraft(); renderSelected();
-  }
-  function renderSelected() {
-    selectedList.textContent = '';
-    if (!activeCategory) return;
-    const names = selections.get(activeCategory);
-    selectedList.textContent = `${names.length} selected`;
-  }
-  function renderTables() {
-    tableList.replaceChildren();
-    const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
-    const guests = tables.flatMap(table => table.guests.map(name => ({ name, table: table.name })));
-    const unique = [...new Map(guests.map(guest => [normalize(guest.name), guest])).values()];
-    unique.sort((a, b) => sort.value === 'table' ? a.table.localeCompare(b.table, undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b) : byName(a, b));
-    const selected = new Set(activeCategory ? selections.get(activeCategory).map(normalize) : []);
-    unique.forEach(({ name, table }) => {
-        const item = document.createElement('li');
-        const text = document.createElement('span'); text.className = 'challenge-guest-name'; text.textContent = name;
-        const tableLabel = document.createElement('small'); tableLabel.textContent = table;
-        if (activeCategory) {
-          const label = document.createElement('label'); label.className = 'challenge-guest-choice';
-          const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = selected.has(normalize(name));
-          checkbox.addEventListener('change', () => changeSelection(name, checkbox.checked));
-          label.append(checkbox, text, tableLabel); item.append(label);
-        } else { const row = document.createElement('div'); row.className = 'challenge-guest-choice'; row.append(text, tableLabel); item.append(row); }
-        tableList.append(item);
-    });
-    tableStatus.textContent = unique.length ? `${unique.length} guests` : 'Seating assignments have not been published yet.';
-  }
-  dialog.querySelector('button').addEventListener('click', async () => {
-    dialog.close();
-    if (dirty) await shareLists({ preventDefault() {} });
-  });
-  dialog.addEventListener('close', () => { dialogRequest++; unlockPage(); });
-  sort.addEventListener('change', renderTables);
-  async function openPicker(category = null) {
+  const guestPicker = window.createChallengeGuestPicker();
+  toolbar.children[0].addEventListener('click', () => guestPicker.open({ title: 'Who’s at each table?', help: 'Sort guests by first name or table.' }));
+  pickers.forEach((picker, id) => picker.addEventListener('click', () => {
     if (busy) return;
-    activeCategory = category;
-    dialog.querySelector('h2').textContent = category ? categories.find(([id]) => id === category)[1] : 'Who’s at each table?';
-    pickerHelp.textContent = category ? 'Check the guests who fit, then tap Done.' : 'Sort by first name or table. Choose guests within a category to add names to your list.';
-    renderSelected(); tableList.replaceChildren();
-    lockPage();
-    try { dialog.showModal(); }
-    catch (error) { unlockPage(); throw error; }
-    dialog.querySelector('.challenge-dialog-body').scrollTop = 0;
-    if (seatingLoaded) renderTables();
-    tableStatus.textContent = 'Loading seating…';
-    const request = ++dialogRequest;
-    try {
-      const data = await feed(true);
-      if (request !== dialogRequest) return;
-      tables = Array.isArray(data.tables) ? data.tables : []; seatingLoaded = true;
-      renderTables();
-    } catch (error) { if (request === dialogRequest) tableStatus.textContent = error.message; }
-  }
-  toolbar.children[0].addEventListener('click', () => openPicker());
-  pickers.forEach((picker, id) => picker.addEventListener('click', () => openPicker(id)));
+    return guestPicker.open({
+      title: categories.find(([category]) => category === id)[1],
+      help: 'Check the guests who fit, then tap Done.',
+      getSelected: () => selections.get(id),
+      onChange: names => { selections.set(id, names); saveDraft(); },
+      onDone: async () => { if (dirty) await shareLists({ preventDefault() {} }); }
+    });
+  }));
   update();
   void refresh();
 };
