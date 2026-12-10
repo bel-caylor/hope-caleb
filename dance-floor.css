@@ -183,3 +183,21 @@
 .dance-dj-voters { grid-column: 1 / -1; grid-row: 4; font-size: .85rem; }
 
 #spotify-player-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--wine); text-decoration: none; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+
+/* Edge-to-edge guest sections, with comfortable spacing inside each band. */
+.page-dance-guest .dance-shell { max-width: none; width: 100%; padding-left: 0; padding-right: 0; padding-top: 0; }
+.page-dance-guest :is(.dance-up-next, .dance-mood, .dance-section, .dance-footer) {
+  padding: 32px max(16px, calc((100% - 836px) / 2));
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.page-dance-guest .dance-up-next { background: #e8e9d9; }
+.page-dance-guest .dance-mood { background: #f6eee4; }
+.page-dance-guest #songs { background: #eee2de; }
+.page-dance-guest #song-picker { background: #edf0e4; }
+.page-dance-guest .dance-own-song { background: #f2e8d9; }
+.page-dance-guest .dance-footer { background: #e8e9d9; }
+@media (max-width: 900px) {
+  .page-dance-guest .dance-shell { padding-top: 64px; }
+}

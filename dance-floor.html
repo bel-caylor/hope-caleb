@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="site.css?v=dance-floor-1">
   <link rel="stylesheet" href="dance-floor.css?v=1">
 </head>
-<body class="page-dance">
+<body class="page-dance page-dance-guest">
   <header class="site-header" id="top">
     <section class="hero-copy"><h1>Hope &amp; Caleb</h1></section>
   </header>
@@ -46,9 +46,9 @@
         </form>
       </dialog>
       <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Vote on any request below, or choose a style to filter songs and see suggestions. Your vote counts once per song.</small></label>
-    </section>
     <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><a class="dance-text-button" href="dance-dj.html">DJ view</a></div>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
+    </section>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">
         <p class="eyebrow">01 / Vote first</p><h2 id="songs-title">All song requests</h2>
         <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div>
