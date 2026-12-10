@@ -62,7 +62,7 @@ const { build } = require('esbuild');
   let resolveFetch;
   const apiCalls = [];
   const windowEvents = {};
-  const context = { document: { querySelector: node, querySelectorAll: () => [], createElement: () => ({}) }, localStorage: { getItem: () => 'session.test' }, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, setInterval: () => 0,
+  const context = { document: { addEventListener: (event, handler) => { windowEvents[event] = handler; }, querySelector: node, querySelectorAll: () => [], createElement: () => ({}) }, localStorage: { getItem: () => 'session.test' }, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, setInterval: () => 0,
     location: { search: '?firstName=Alice&lastName=Example' }, addEventListener: (event, handler) => { windowEvents[event] = handler; }, requestAnimationFrame: (callback) => { setImmediate(callback); return 1; }, matchMedia: () => ({ matches: false }),
     fetch: (url, options) => {
       const route = new URL(url).pathname;
@@ -154,6 +154,26 @@ const { build } = require('esbuild');
   await node('#sticky-request-style').listeners.change();
   assert.equal(node('#request-style').value, 'salsa');
   assert.equal(node('#songs-title').textContent, 'Salsa requests');
+
+  const normalFetch = context.fetch;
+  let finishRefresh;
+  context.fetch = () => new Promise(resolve => { finishRefresh = resolve; });
+  const beforeRefresh = apiCalls.length;
+  context.document.visibilityState = 'visible';
+  windowEvents.visibilitychange();
+  const firstRefresh = finishRefresh;
+  windowEvents.online();
+  assert.equal(finishRefresh, firstRefresh, 'returning online must not overlap a pending refresh');
+  context.fetch = normalFetch;
+  firstRefresh(Response.json({ ok: true, songs: serverSongs, queue: serverQueue }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(apiCalls.length, beforeRefresh + 1, 'a pending return refresh runs after the current request');
+  context.fetch = async () => { throw new Error('Connection lost'); };
+  await node('#dance-refresh').listeners.click();
+  assert.match(node('#dance-sync-status').textContent, /Updates interrupted/);
+  context.fetch = normalFetch;
+  await node('#dance-refresh').listeners.click();
+  assert.match(node('#dance-sync-status').textContent, /Live updates connected/);
 
   vm.runInNewContext(fs.readFileSync('dance-dj.js', 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));

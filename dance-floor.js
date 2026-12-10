@@ -16,6 +16,9 @@
   let voteBusy = false;
   let identityRevision = 0;
   let refreshRevision = 0;
+  let refreshBusy = false;
+  let refreshPending = false;
+  const syncStatus = document.querySelector("#dance-sync-status");
   const pageNames = new URLSearchParams(globalThis.location?.search || "");
   let voter = { firstName: (pageNames.get("firstName") || "").trim(), lastName: (pageNames.get("lastName") || "").trim() };
   if (!pageNames.has("firstName") && !pageNames.has("lastName")) {
@@ -100,15 +103,24 @@
   }
   async function refreshSongs(quiet = false) {
     if (voteBusy) return;
+    if (refreshBusy) { refreshPending = true; return; }
+    refreshBusy = true;
     const revision = ++refreshRevision;
     const identity = identityRevision;
     try {
       const body = await danceApi("/dance-state", {});
       if (revision !== refreshRevision || identity !== identityRevision || voteBusy) return;
-      applySongs(body);
+      syncStatus.textContent = "Live updates connected · checks every 15 seconds.";
+      if (JSON.stringify([state.songs, state.queue]) !== JSON.stringify([body.songs, body.queue || []])) applySongs(body);
       if (!quiet) announce("Song votes are up to date.");
     } catch (error) {
-      if (revision === refreshRevision && !quiet) announce(error.message);
+      if (revision === refreshRevision && identity === identityRevision) {
+        syncStatus.textContent = "Updates interrupted. Showing the last loaded songs; retrying automatically.";
+        if (!quiet) announce(error.message);
+      }
+    } finally {
+      refreshBusy = false;
+      if (refreshPending) { refreshPending = false; refreshSongs(true); }
     }
   }
   async function mutateSong(path, payload) {
@@ -510,5 +522,9 @@
   categoryFilter.addEventListener("change", render);
   render();
   refreshSongs();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshSongs(true);
+  });
+  globalThis.addEventListener("online", () => refreshSongs(true));
   setInterval(() => { if (document.visibilityState !== "hidden" && !voteBusy) refreshSongs(true); }, 15000);
 })();

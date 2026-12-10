@@ -24,6 +24,7 @@
   let enabled = false;
   let busy = false;
   let revision = 0;
+  const syncStatus = document.querySelector("#dj-sync-status");
   const status = document.querySelector("#dj-status");
   document.querySelector(".section-nav")?.prepend(document.querySelector("#dance-page-title"));
   function sortedSongs() {
@@ -76,11 +77,13 @@
     try {
       const body = await api("/dance-dj-state");
       if (current !== revision) return;
+      syncStatus.textContent = "Live updates connected · checks every 15 seconds.";
       state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
       enabled = true;
       if (!quiet) status.textContent = "DJ controls ready. Choose and order the upcoming songs below.";
     } catch (error) {
       if (current !== revision) return;
+      syncStatus.textContent = error.status === 403 ? "Live updates paused. Enable DJ controls to reconnect." : "Updates interrupted. Showing the last loaded songs; retrying automatically.";
       if (error.status === 403) clearAccess();
       if (!quiet || error.status === 403) status.textContent = error.message;
     } finally { busy = false; render(); }
@@ -126,6 +129,10 @@
   });
   render();
   if (token()) load();
+  document.addEventListener("visibilitychange", () => {
+    if (enabled && document.visibilityState === "visible") load(true);
+  });
+  globalThis.addEventListener("online", () => { if (enabled) load(true); });
   setInterval(() => { if (enabled && document.visibilityState !== "hidden") load(true); }, 15000);
   document.querySelector("#export-requests").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
