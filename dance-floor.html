@@ -50,14 +50,14 @@
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
     </section>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">
-        <div class="dance-vote-heading"><h2 id="songs-title">All song requests</h2><p class="eyebrow">01 / Vote first</p></div>
+        <div class="dance-band-heading"><h2 id="songs-title">All song requests</h2><p class="eyebrow">01 / Vote first</p></div>
         <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div>
         <select id="song-category-filter" hidden aria-label="Selected dance style"></select>
         <div id="song-list"></div>
       </section>
     <div id="category-experience" hidden>
       <section id="song-picker" class="dance-section" aria-labelledby="picker-title">
-        <p class="eyebrow">02 / More ideas</p><h2 id="picker-title">Find another favorite</h2>
+        <div class="dance-band-heading"><h2 id="picker-title">Find another favorite</h2><p class="eyebrow">02 / More ideas</p></div>
         <div id="style-suggestions" class="dance-suggestions">
           <h4 id="style-picks-title">Ten song picks</h4>
           <p id="style-picks-status" class="dance-fine" role="status" aria-live="polite"></p>
@@ -67,7 +67,7 @@
         </div>
       </section>
       <section class="dance-section dance-own-song" aria-labelledby="own-song-title">
-        <p class="eyebrow">03 / Your own request</p><h2 id="own-song-title">Have another song in mind?</h2>
+        <div class="dance-band-heading"><h2 id="own-song-title">Have another song in mind?</h2><p class="eyebrow">03 / Your own request</p></div>
         <p id="own-song-description">Search for your own song to add to this style.</p>
         <form id="spotify-search-form" class="dance-request" role="search" aria-label="Search Spotify songs">
           <label for="spotify-search">Song title or artist<input id="spotify-search" type="search" minlength="2" maxlength="100" required placeholder="Search songs or artists…" aria-describedby="spotify-search-status" autocomplete="off"></label>
