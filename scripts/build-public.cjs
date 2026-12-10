@@ -74,7 +74,11 @@ for (const file of FILES) {
   const source = path.join(ROOT, file);
   const destination = path.join(OUT_DIR, file);
   if (["index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html", "dance-dj.html"].includes(file)) {
-    const html = fs.readFileSync(source, "utf8").replace("<!-- SECTION_NAV -->", sectionNav);
+    let html = fs.readFileSync(source, "utf8").replace("<!-- SECTION_NAV -->", sectionNav);
+    if (file === "dance-dj.html") {
+      const local = readLocalEnv();
+      html = html.replace("<?: googleClientId ?>", escapeHtml(process.env.GOOGLE_CLIENT_ID || local.GOOGLE_CLIENT_ID || ""));
+    }
     fs.writeFileSync(destination, html);
   } else {
     fs.copyFileSync(source, destination);

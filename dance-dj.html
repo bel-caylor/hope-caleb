@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="description" content="Manage song requests and the upcoming dance floor queue.">
   <title>Hope &amp; Caleb | DJ View</title>
+  <meta name="google-client-id" content="<?: googleClientId ?>">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +26,7 @@
     <section id="dj-panel" class="dance-section dance-dj" aria-labelledby="dj-panel-label">
       <p class="eyebrow" id="dj-panel-label">Behind the music</p>
       <p>Review requests, then choose what guests see coming up. Queue controls don't start music playback.</p>
-      <p id="dj-sign-in"><a href="dashboard.html" target="_blank" rel="noopener">Sign into the dashboard</a> with an approved DJ account, then return here.</p>
+      <div id="dj-sign-in"><p>Sign in with your approved DJ Google account to manage songs here.</p><div id="dj-google-sign-in"></div></div>
       <button class="dance-button" type="button" id="dj-connect">Enable DJ controls</button>
     <p id="dj-sync-status" class="dance-fine" role="status" aria-live="polite">Enable DJ controls to connect to live updates.</p>
       <p id="dj-status" role="status" aria-live="polite"></p>
@@ -36,5 +37,6 @@
   </main>
   <script src="site.js?v=1"></script>
   <script src="dance-dj.js?v=1"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeDjSignIn()"></script>
 </body>
 </html>

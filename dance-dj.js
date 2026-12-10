@@ -30,7 +30,29 @@
   function sortedSongs() {
     return [...state.songs].sort((a, b) => b.priority - a.priority || b.votes - a.votes || a.created - b.created);
   }
-  function token() { try { return localStorage.getItem("hope-caleb-dashboard-session-token") || ""; } catch { return ""; } }
+  // DJ sign-in stays separate from planner credentials and permissions.
+  let djCredential = "";
+  function token() { try { return djCredential || sessionStorage.getItem("hope-caleb-dj-credential") || localStorage.getItem("hope-caleb-dashboard-session-token") || ""; } catch { return djCredential; } }
+  globalThis.initializeDjSignIn = () => {
+    const clientId = document.querySelector('meta[name="google-client-id"]')?.content;
+    if (!clientId || clientId.startsWith("<?")) {
+      status.textContent = "DJ sign-in is not configured. Please contact the couple.";
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: clientId,
+      auto_select: false,
+      callback: async (response) => {
+        if (!response.credential) return;
+        ++revision;
+        clearAccess();
+        djCredential = response.credential;
+        try { sessionStorage.setItem("hope-caleb-dj-credential", djCredential); } catch {}
+        await load();
+      }
+    });
+    google.accounts.id.renderButton(document.querySelector("#dj-google-sign-in"), { theme: "outline", size: "large" });
+  };
   async function api(path, data = {}) {
     const response = await fetch("https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev" + path, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -85,7 +107,7 @@
       if (current !== revision) return;
       syncStatus.textContent = error.status === 403 ? "Live updates paused. Enable DJ controls to reconnect." : "Updates interrupted. Showing the last loaded songs; retrying automatically.";
       if (error.status === 403) clearAccess();
-      if (!quiet || error.status === 403) status.textContent = error.message;
+      if (!quiet || error.status === 403) status.textContent = error.status === 403 ? "Sign in here with an approved DJ Google account. If you just signed in, ask the couple to confirm DJ access for that email." : error.message;
     } finally { busy = false; render(); }
   }
   document.querySelector("#dj-connect").addEventListener("click", () => load());
@@ -124,7 +146,7 @@
   globalThis.addEventListener("storage", (event) => {
     if (event.key === "hope-caleb-dashboard-session-token") {
       ++revision; clearAccess(); render();
-      status.textContent = "Dashboard sign-in changed. Enable DJ controls again to continue.";
+      status.textContent = "Sign-in changed. Enable DJ controls again to continue.";
     }
   });
   render();
