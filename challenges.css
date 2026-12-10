@@ -11,6 +11,7 @@
 .challenge-heading h2 { margin: 0; }
 .challenge-heading strong { font-size: .9rem; color: var(--wine); }
 #challenge-name-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 16px; }
+#challenge-name-form[hidden] { display: none; }
 #challenge-name-form label { flex: 1 1 220px; }
 .page-challenges :is(input, textarea) { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 16px; background: var(--white); color: var(--ink); }
 .challenge-activity { padding: 22px 0; border-bottom: 1px solid var(--line); }

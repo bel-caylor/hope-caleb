@@ -11,15 +11,40 @@
     { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
     { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor. Any style and any level of experience welcome!', fields: [], action: 'Mark complete' }
   ];
-  const key = 'hope-caleb-challenges-v1';
+  const legacyKey = 'hope-caleb-challenges-v1';
+  const normalizeName = value => String(value || '').trim().replace(/\s+/g, ' ');
+  const identityKey = name => `${legacyKey}:${encodeURIComponent(normalizeName(name).toLocaleLowerCase())}`;
+  const params = new URLSearchParams(window.location.search);
+  const hasUrlName = params.has('firstName') || params.has('lastName');
+  // Use the site's existing guest context (URL first, then its saved RSVP name).
+  const guest = hasUrlName
+    ? { firstName: params.get('firstName'), lastName: params.get('lastName') }
+    : getSavedRsvpLookupNames();
+  const guestName = normalizeName([guest.firstName, guest.lastName].filter(Boolean).join(' '));
+  let key = guestName ? identityKey(guestName) : legacyKey;
   let state = { name: '', entries: {} };
   try {
-    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    let saved = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!saved && guestName) {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (normalizeName(legacy?.name).toLocaleLowerCase() === guestName.toLocaleLowerCase()) saved = legacy;
+    }
     if (saved && typeof saved.name === 'string' && saved.entries && typeof saved.entries === 'object' && !Array.isArray(saved.entries)) state = saved;
   } catch { /* The page still works when storage is unavailable. */ }
+  if (guestName) state.name = guestName;
   const status = document.querySelector('#challenge-status');
   const nameInput = document.querySelector('#challenge-name');
+  const nameForm = document.querySelector('#challenge-name-form');
   nameInput.value = state.name;
+  nameForm.hidden = Boolean(state.name);
+  if (guestName) {
+    const danceLink = document.querySelector('.challenge-band a[href="dance-floor.html"]');
+    const destination = new URL(danceLink.href);
+    for (const part of ['firstName', 'lastName']) {
+      if (guest[part]) destination.searchParams.set(part, guest[part]);
+    }
+    danceLink.href = destination.toString();
+  }
   function persist(message) {
     try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = message + ' Saved on this device.'; }
     catch { status.textContent = 'Browser storage is unavailable or full. Changes last only while this page stays open.'; }
@@ -34,10 +59,13 @@
       document.querySelector(`#${a.id}-undo`).hidden = !complete;
     });
   }
-  document.querySelector('#challenge-name-form').addEventListener('submit', event => {
+  nameForm.addEventListener('submit', event => {
     event.preventDefault();
     if (!nameInput.value.trim()) { nameInput.setCustomValidity('Please enter your name.'); nameInput.reportValidity(); return; }
-    state.name = nameInput.value.trim(); persist('Name updated.');
+    state.name = normalizeName(nameInput.value);
+    key = identityKey(state.name);
+    nameForm.hidden = true;
+    persist('Name updated.');
   });
   nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
   activities.forEach(a => {
