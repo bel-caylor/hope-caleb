@@ -39,7 +39,7 @@ async function main() {
   const form = new Element('form');
   context.window.initChallengeNames({ details: new Element('details'), form, getName: () => 'Guest', getEntry: () => entry, saveEntry(value) { entry = value; } });
   const pickers = created.filter(element => element.tag === 'button' && element.textContent === 'Choose guests');
-  const inputs = created.filter(element => element.tag === 'textarea');
+  const displays = created.filter(element => element.className === 'challenge-selected-names');
   const dialog = created.find(element => element.tag === 'dialog');
   const tableList = dialog.querySelector('.challenge-guest-list');
   const displayedNames = () => descendants(tableList).filter(element => element.className === 'challenge-guest-name').map(element => element.textContent);
@@ -49,7 +49,10 @@ async function main() {
   assert(dialog.open);
   assert.deepEqual(displayedNames(), ['Alice Adams', 'Bob Brown', 'María Perez'], 'first-name sort uses one list');
   const alice = checkboxFor('Alice Adams'); alice.checked = true; alice.events.change();
-  assert.equal(inputs[0].value, 'Alice Adams'); assert.equal(entry.lists.pastors.length, 1);
+  assert.equal(displays[0].textContent, 'Alice Adams'); assert.equal(entry.lists.pastors.length, 1);
+  const bob = checkboxFor('Bob Brown'); bob.checked = true; bob.events.change();
+  assert.equal(displays[0].textContent, 'Alice Adams, Bob Brown', 'selected names are comma-separated text');
+  bob.checked = false; bob.events.change();
   dialog.querySelector('select').value = 'table'; dialog.querySelector('select').events.change();
   assert.deepEqual(displayedNames(), ['Alice Adams', 'María Perez', 'Bob Brown'], 'table sort keeps the complete list');
   assert.equal(checkboxFor('Alice Adams').checked, true, 'sorting retains selections');
@@ -63,7 +66,8 @@ async function main() {
   cubaAlice.checked = false; cubaAlice.events.change();
   assert.equal(entry.lists.cuba.length, 0); assert.equal(entry.lists.pastors.length, 1);
   assert.equal(checkboxFor('Alice Adams').checked, false);
-  assert(inputs.every(input => input.readOnly), 'list boxes use selected guest records');
+  assert.equal(displays[1].textContent, 'No guests selected yet.');
+  assert(!created.some(element => element.tag === 'textarea'), 'selected names are not input boxes');
   console.log('Guest picker checks passed: first-name/table sorting, complete guest list, retained selections, category independence, unchecking, and missing-randomUUID compatibility.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

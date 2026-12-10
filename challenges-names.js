@@ -21,22 +21,20 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   const leaders = document.createElement('p');
   leaders.className = 'challenge-name-leaders'; leaders.setAttribute('role', 'status');
   leaders.textContent = 'Loading the largest number listed…'; form.append(leaders);
-  const inputs = new Map(), counts = new Map(), categoryLeaders = new Map(), pickers = new Map();
+  const selections = new Map(), displays = new Map(), counts = new Map(), categoryLeaders = new Map(), pickers = new Map();
   categories.forEach(([id, title]) => {
     const section = document.createElement('div'); section.className = 'challenge-name-category';
-    const label = document.createElement('label'); label.htmlFor = 'name-list-' + id; label.textContent = title;
-    const input = document.createElement('textarea'); input.id = label.htmlFor; input.rows = 3; input.maxLength = 18000;
-    input.readOnly = true;
-    input.placeholder = 'Choose guests to add their names here';
-    input.value = Array.isArray(getEntry()?.lists?.[id]) ? getEntry().lists[id].join('\n') : '';
+    const label = document.createElement('h4'); label.textContent = title;
+    const display = document.createElement('p'); display.className = 'challenge-selected-names';
+    selections.set(id, Array.isArray(getEntry()?.lists?.[id]) ? namesFrom(getEntry().lists[id].join('\n')) : []);
     const count = document.createElement('p'); count.className = 'dance-fine';
     const lead = document.createElement('p'); lead.className = 'dance-fine';
-    input.setAttribute('aria-describedby', 'name-count-' + id); count.id = 'name-count-' + id;
-    inputs.set(id, input); counts.set(id, count); categoryLeaders.set(id, lead);
+    count.id = 'name-count-' + id;
+    displays.set(id, display); counts.set(id, count); categoryLeaders.set(id, lead);
     const picker = document.createElement('button'); picker.type = 'button'; picker.className = 'dance-button'; picker.textContent = 'Choose guests';
     picker.setAttribute('aria-label', `Choose guests: ${title}`); picker.setAttribute('aria-haspopup', 'dialog');
     pickers.set(id, picker);
-    section.append(label, input, picker, count, lead); form.append(section);
+    section.append(label, display, picker, count, lead); form.append(section);
   });
   const totals = document.createElement('p'); totals.className = 'challenge-name-total'; form.append(totals);
   const save = document.createElement('button'); save.type = 'submit'; save.className = 'dance-button'; save.textContent = 'Save my lists'; form.append(save);
@@ -46,10 +44,14 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   // Guest names identify progress, as elsewhere on the wedding site; they are not authentication.
   note.textContent = 'Each name counts once within a category. Someone can count in more than one category. Totals count guesses; answers are not checked. Your name and totals are shared with other guests. Guest names identify lists and are not a secure sign-in.';
   let dirty = false, busy = false, shared, loading;
-  function currentLists() { return Object.fromEntries([...inputs].map(([id, input]) => [id, namesFrom(input.value)])); }
+  function currentLists() { return Object.fromEntries([...selections].map(([id, names]) => [id, [...names]])); }
   function update() {
     const lists = currentLists(); let total = 0;
-    categories.forEach(([id]) => { total += lists[id].length; counts.get(id).textContent = `${lists[id].length} ${lists[id].length === 1 ? 'name' : 'names'} listed`; });
+    categories.forEach(([id]) => {
+      total += lists[id].length;
+      displays.get(id).textContent = lists[id].length ? lists[id].join(', ') : 'No guests selected yet.';
+      counts.get(id).textContent = `${lists[id].length} ${lists[id].length === 1 ? 'name' : 'names'} listed`;
+    });
     totals.textContent = `Your running total: ${total} names across all six lists`;
     const global = document.querySelector('#challenge-naming-total');
     global.textContent = `How Many Can You Name? Your total: ${total}${shared ? ` · Largest total: ${shared.leader.total}` : ''}`;
@@ -87,7 +89,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
       try {
         const data = await feed(); showShared(data);
         if (!dirty && !getEntry()?.lists && data.own?.lists) {
-          inputs.forEach((input, id) => { input.value = (data.own.lists[id] || []).join('\n'); });
+          selections.forEach((_, id) => { selections.set(id, namesFrom((data.own.lists[id] || []).join('\n'))); });
           const { lists, total } = update(); saveEntry({ lists, complete: total > 0 }, 'Your shared name lists were loaded.');
         }
       } catch (error) { leaders.textContent = error.message; }
@@ -105,7 +107,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     if (Object.values(lists).some(names => names.length > 150 || names.some(name => name.length > 120))) { status.textContent = 'Please keep each category to 150 names and each name to 120 characters.'; return; }
     if (JSON.stringify(lists).length > 45000) { status.textContent = 'Your lists are too large to share. Please shorten them before saving.'; return; }
     saveEntry({ lists, complete: total > 0 }, 'Name lists saved on this device.');
-    busy = true; save.disabled = true; inputs.forEach(input => input.disabled = true);
+    busy = true; save.disabled = true;
     pickers.forEach(picker => picker.disabled = true);
     status.textContent = 'Sharing your totals…';
     try {
@@ -123,7 +125,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
       if (!confirmed) throw new Error('Your shared totals could not be confirmed. Your lists remain saved here; try Save my lists again.');
       dirty = false; status.textContent = 'Lists saved and shared totals updated. Keep adding names throughout the evening!';
     } catch (error) { status.textContent = error.message; }
-    finally { busy = false; save.disabled = false; inputs.forEach(input => input.disabled = false); pickers.forEach(picker => picker.disabled = false); }
+    finally { busy = false; save.disabled = false; pickers.forEach(picker => picker.disabled = false); }
   });
   const dialog = document.createElement('dialog'); dialog.className = 'challenge-seating-dialog';
   dialog.setAttribute('aria-labelledby', 'challenge-seating-title');
@@ -137,15 +139,14 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   let tables = [], activeCategory = null, seatingLoaded = false, dialogRequest = 0;
   function changeSelection(name, checked) {
     if (!activeCategory || busy) return;
-    const input = inputs.get(activeCategory);
-    const names = namesFrom(input.value).filter(value => normalize(value) !== normalize(name));
+    const names = selections.get(activeCategory).filter(value => normalize(value) !== normalize(name));
     if (checked) names.push(name);
-    input.value = names.join('\n'); saveDraft(); renderSelected();
+    selections.set(activeCategory, names); saveDraft(); renderSelected();
   }
   function renderSelected() {
     selectedList.textContent = '';
     if (!activeCategory) return;
-    const names = namesFrom(inputs.get(activeCategory).value);
+    const names = selections.get(activeCategory);
     selectedList.textContent = `${names.length} selected`;
   }
   function renderTables() {
@@ -154,7 +155,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     const guests = tables.flatMap(table => table.guests.map(name => ({ name, table: table.name })));
     const unique = [...new Map(guests.map(guest => [normalize(guest.name), guest])).values()];
     unique.sort((a, b) => sort.value === 'table' ? a.table.localeCompare(b.table, undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b) : byName(a, b));
-    const selected = new Set(activeCategory ? namesFrom(inputs.get(activeCategory).value).map(normalize) : []);
+    const selected = new Set(activeCategory ? selections.get(activeCategory).map(normalize) : []);
     unique.forEach(({ name, table }) => {
         const item = document.createElement('li');
         const text = document.createElement('span'); text.className = 'challenge-guest-name'; text.textContent = name;
