@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Manage song requests and the upcoming dance floor queue.">
+  <title>Hope &amp; Caleb | DJ View</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=dance-floor-1">
+  <link rel="stylesheet" href="dance-floor.css?v=1">
+</head>
+<body class="page-dance">
+  <header class="site-header" id="top">
+    <section class="hero-copy"><h1>Hope &amp; Caleb</h1></section>
+  </header>
+  <!-- SECTION_NAV -->
+  <div class="dance-mobile-header-backdrop" aria-hidden="true"></div>
+  <main class="dance-shell">
+    <h2 class="dance-nav-title" id="dance-page-title">DJ View</h2>
+    <div class="dance-toolbar"><a href="dance-floor.html">Back to the dance floor</a><button class="dance-text-button" id="dj-refresh" type="button">Refresh requests</button></div>
+    <section id="dj-panel" class="dance-section dance-dj" aria-labelledby="dj-title">
+      <p class="eyebrow">Behind the music</p><h2 id="dj-title">DJ view</h2>
+      <p>Review requests, then choose what guests see coming up. Queue controls don't start music playback.</p>
+      <p id="dj-sign-in"><a href="dashboard.html" target="_blank" rel="noopener">Sign into the dashboard</a> with an approved DJ account, then return here.</p>
+      <button class="dance-button" type="button" id="dj-connect">Enable DJ controls</button>
+      <p id="dj-status" role="status" aria-live="polite"></p>
+      <div id="dj-summary"></div><div id="dj-queue"></div><div id="dj-requests"></div>
+      <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
+    </section>
+  </main>
+  <script src="site.js?v=1"></script>
+  <script src="dance-dj.js?v=1"></script>
+</body>
+</html>

@@ -50,7 +50,7 @@ const { build } = require('esbuild');
 
   const nodes = new Map();
   function node(id) {
-    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() {}, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; } });
+    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() {}, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; } });
     return nodes.get(id);
   }
   const form = node('#request');
@@ -58,16 +58,18 @@ const { build } = require('esbuild');
   node('#dance-voter-form').elements = { firstName: node('#first-name'), lastName: node('#last-name') };
   const songId = 'a'.repeat(64);
   let serverSongs = [{ ...results[0], id: songId, categories: ['salsa'], category: 'salsa', votes: 2, voted: false, priority: 2, status: 'requested' }];
+  let serverQueue = [];
   let resolveFetch;
   const apiCalls = [];
+  const windowEvents = {};
   const context = { document: { querySelector: node, querySelectorAll: () => [], createElement: () => ({}) }, localStorage: { getItem: () => 'session.test' }, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, setInterval: () => 0,
-    location: { search: '?firstName=Alice&lastName=Example' },
+    location: { search: '?firstName=Alice&lastName=Example' }, addEventListener: (event, handler) => { windowEvents[event] = handler; }, requestAnimationFrame: (callback) => { setImmediate(callback); return 1; }, matchMedia: () => ({ matches: false }),
     fetch: (url, options) => {
       const route = new URL(url).pathname;
       if (route.startsWith('/dance-')) {
         const payload = JSON.parse(options.body); apiCalls.push({ route, payload });
         if (route === '/dance-vote' || route === '/dance-request') serverSongs = serverSongs.map(song => ({ ...song, voted: true, votes: 3 }));
-        return Promise.resolve(Response.json({ ok: true, songs: serverSongs, queue: route === '/dance-dj-action' ? [songId] : [], voters: route.startsWith('/dance-dj-') ? [{ songId, firstName: 'Alice', lastName: 'Example' }] : undefined }));
+        return Promise.resolve(Response.json({ ok: true, songs: serverSongs, queue: route === '/dance-dj-action' ? [songId] : serverQueue, voters: route.startsWith('/dance-dj-') ? [{ songId, firstName: 'Alice', lastName: 'Example' }] : undefined }));
       }
       return new Promise(resolve => { resolveFetch = resolve; });
     } };
@@ -75,12 +77,13 @@ const { build } = require('esbuild');
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(!node('#request-style').innerHTML.includes('value="bachata"'));
   assert.match(node('#dance-current-voter').textContent, /Voting as Alice Example/);
-  assert.equal(node('#dance-mood-title').textContent, 'Alice, what are you in the mood for?');
-  node('#dance-name-editor').hidden = true;
+  assert.equal(node('#dance-mood-title').textContent, "I'm in the mood for");
+  assert.equal(node('#dance-current-voter').innerHTML, 'Voting as <strong>Alice Example</strong>');
+  node('#dance-name-editor').open = false;
   node('#dance-change-person').listeners.click();
-  assert.equal(node('#dance-name-editor').hidden, false);
-  node('#dance-change-person').listeners.click();
-  assert.equal(node('#dance-name-editor').hidden, true);
+  assert.equal(node('#dance-name-editor').open, true);
+  node('#dance-name-cancel').listeners.click();
+  assert.equal(node('#dance-name-editor').open, false);
   assert.match(node('#song-list').innerHTML, /Parents request/);
   assert.match(node('#song-list').innerHTML, /2 votes/);
   await node('#song-list').listeners.click({ target: { closest: () => ({ dataset: { vote: songId } }) } });
@@ -109,11 +112,27 @@ const { build } = require('esbuild');
   await staleStyle;
   assert.equal(node('#style-results').innerHTML, '');
   assert.equal(node('#category-experience').hidden, true);
-  await node('#dj-connect').listeners.click();
+  assert.equal(node('#dj-connect').listeners.click, undefined, 'guest page has no DJ controls');
+  serverQueue = [songId];
+  await node('#dance-refresh').listeners.click();
+  assert.match(node('#dance-up-next').innerHTML, /Up next/);
+  assert.equal(node('.section-nav').prepended, node('#dance-page-title'));
+  assert.equal(node('#dance-sticky-next').hidden, true, 'next song is not sticky while original card is visible');
+  node('#up-next').rectBottom = -10;
+  windowEvents.scroll();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(node('#dance-sticky-next').hidden, false, 'next song sticks once the original card has scrolled past');
+  assert.equal(node('#dance-sticky-title').textContent, 'Test Song');
+  vm.runInNewContext(fs.readFileSync('dance-dj.js', 'utf8'), context);
+  await new Promise(resolve => setImmediate(resolve));
   assert.match(node('#dj-requests').innerHTML, /Alice Example/);
+  assert.match(node('#dj-requests').innerHTML, /dance-dj-votes/);
+  assert.equal(node('#dj-connect').hidden, true);
   await node('#dj-panel').listeners.click({ target: { closest: () => ({ dataset: { songId, djAction: 'enqueue' } }) } });
   assert.equal(apiCalls.at(-1).payload.action, 'enqueue');
-  assert.match(node('#dance-up-next').innerHTML, /Up next/);
+  assert.match(node('#dj-queue').innerHTML, /Test Song/);
+  assert.ok(!fs.readFileSync('dist-public/dance-floor.html', 'utf8').includes('id="dj-panel"'));
+  assert.match(fs.readFileSync('dist-public/dance-dj.html', 'utf8'), /dance-dj\.js\?v=/);
   assert.equal(fs.readFileSync('dance-floor.js', 'utf8'), fs.readFileSync('dist-public/dance-floor.js', 'utf8'));
   console.log('Passed Spotify lookup and search: metadata, caching, validation/errors, artwork allowlist, autofill, manual edits, stale responses, request/duplicate handling, preview player, and generated asset.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -18,31 +18,36 @@
     <section class="hero-copy"><h1>Hope &amp; Caleb</h1></section>
   </header>
   <!-- SECTION_NAV -->
+  <div class="dance-mobile-header-backdrop" aria-hidden="true"></div>
   <main class="dance-shell">
-    <header class="dance-intro">
-      <h2>Dance Floor</h2>
-    </header>
-    <section class="dance-up-next" aria-labelledby="up-next-title">
+    <h2 id="dance-page-title" class="dance-nav-title">Dance Floor</h2>
+    <section class="dance-up-next" id="up-next" aria-labelledby="up-next-title">
       <p class="eyebrow">From the DJ</p><h3 id="up-next-title">Coming up on the dance floor</h3>
       <div id="dance-up-next"><p>The DJ is planning the next songs. Check back soon.</p></div>
       <p class="dance-fine">The DJ controls the order. Updates automatically.</p>
     </section>
+    <aside id="dance-sticky-next" class="dance-sticky-next" aria-label="Next song from the DJ" hidden>
+      <div><span>Up next</span><strong id="dance-sticky-title"></strong><small id="dance-sticky-artist"></small></div>
+      <a href="#up-next">View queue</a>
+    </aside>
     <section class="dance-mood" aria-labelledby="dance-mood-title">
-      <h2 id="dance-mood-title">What are you in the mood for?</h2>
+      <h2 id="dance-mood-title">I'm in the mood for</h2>
       <div class="dance-voter-bar">
         <p id="dance-current-voter">Choose a name before voting.</p>
         <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
       </div>
-      <div id="dance-name-editor" hidden>
+      <dialog id="dance-name-editor" aria-labelledby="dance-name-title">
+        <h3 id="dance-name-title">Who's voting?</h3>
         <form id="dance-voter-form">
           <label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label>
           <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label>
           <button class="dance-button" type="submit">Use this name</button>
+          <button class="dance-text-button" id="dance-name-cancel" type="button">Cancel</button>
         </form>
-      </div>
-      <label class="dance-style-start" for="request-style">I'm in the mood for<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style to see requests and suggestions. Your vote counts once per song.</small></label>
+      </dialog>
+      <label class="dance-style-start" for="request-style"><span class="dance-sr-only">Dance style</span><select id="request-style" aria-labelledby="dance-mood-title" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style to see requests and suggestions. Your vote counts once per song.</small></label>
     </section>
-    <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><button type="button" class="dance-text-button" id="dj-toggle" aria-expanded="false" aria-controls="dj-panel">DJ view</button></div>
+    <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><a class="dance-text-button" href="dance-dj.html">DJ view</a></div>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
     <div id="category-experience" hidden>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">
@@ -86,15 +91,6 @@
         </details>
       </section>
     </div>
-    <section id="dj-panel" class="dance-section dance-dj" hidden aria-labelledby="dj-title">
-      <p class="eyebrow">Behind the music</p><h2 id="dj-title">DJ view</h2>
-      <p>Review requests, then choose what guests see coming up. Queue controls don't start music playback.</p>
-      <p><a href="dashboard.html" target="_blank" rel="noopener">Sign into the dashboard</a> with an approved DJ account, then return here.</p>
-      <button class="dance-button" type="button" id="dj-connect">Enable DJ controls</button>
-      <p id="dj-status" role="status" aria-live="polite"></p>
-      <div id="dj-summary"></div><div id="dj-queue"></div><div id="dj-requests"></div>
-      <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
-    </section>
     <footer class="dance-footer">A little input. A lot of dancing.<br><a href="index.html">Hope &amp; Caleb</a></footer>
   </main>
   <script src="site.js?v=dance-floor-1"></script>

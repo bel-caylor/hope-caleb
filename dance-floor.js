@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const styles = { uncategorized: "Not categorized", line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
   const categoryOf = (value) => Object.hasOwn(styles, value) ? value : "uncategorized";
   const songStyles = (song) => [...new Set((Array.isArray(song.categories) ? song.categories : [song.category]).map(categoryOf))].filter((style) => style !== "uncategorized");
@@ -11,9 +12,6 @@
   let state = { songs: [], queue: [] };
   const apiBase = "https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev";
   let voteBusy = false;
-  let djEnabled = false;
-  let djBusy = false;
-  let privateVoters = [];
   let identityRevision = 0;
   let refreshRevision = 0;
   const pageNames = new URLSearchParams(globalThis.location?.search || "");
@@ -26,6 +24,26 @@
   }
   const voterForm = document.querySelector("#dance-voter-form");
   const nameEditor = document.querySelector("#dance-name-editor");
+  const pageTitle = document.querySelector("#dance-page-title");
+  const pageNav = document.querySelector(".section-nav");
+  pageNav?.prepend(pageTitle);
+  let stickyNextSong = null;
+  let stickyFrame = 0;
+  function syncStickyNext() {
+    const card = document.querySelector("#up-next");
+    const sticky = document.querySelector("#dance-sticky-next");
+    const mobile = globalThis.matchMedia?.("(max-width: 900px)").matches;
+    const navBottom = pageNav?.getBoundingClientRect().bottom || 0;
+    const top = mobile ? 64 : Math.max(0, navBottom);
+    sticky.style.setProperty("--dance-sticky-top", `${top}px`);
+    sticky.hidden = !stickyNextSong || card.getBoundingClientRect().bottom > top;
+  }
+  function scheduleStickyNext() {
+    if (stickyFrame) return;
+    stickyFrame = requestAnimationFrame(() => { stickyFrame = 0; syncStickyNext(); });
+  }
+  globalThis.addEventListener?.("scroll", scheduleStickyNext, { passive: true });
+  globalThis.addEventListener?.("resize", scheduleStickyNext);
   const changePersonButton = document.querySelector("#dance-change-person");
   function displayName(name) {
     const value = name.trim();
@@ -33,20 +51,26 @@
       ? value.toLocaleLowerCase().replace(/(^|[\s'’-])\p{L}/gu, (letter) => letter.toLocaleUpperCase()) : value;
   }
   function editName(open) {
-    nameEditor.hidden = !open;
+    if (open && !nameEditor.open) nameEditor.showModal();
+    if (!open && nameEditor.open) nameEditor.close();
     changePersonButton.setAttribute("aria-expanded", String(open));
     if (open) voterForm.elements.firstName.focus();
   }
   function showVoter() {
     const known = voter.firstName && voter.lastName;
-    document.querySelector("#dance-mood-title").textContent = known ? `${displayName(voter.firstName)}, what are you in the mood for?` : "What are you in the mood for?";
+    document.querySelector("#dance-mood-title").textContent = "I'm in the mood for";
     document.querySelector("#dance-current-voter").textContent = known ? `Voting as ${displayName(voter.firstName)} ${displayName(voter.lastName)}` : "Choose a name before voting.";
+    if (known) {
+      document.querySelector("#dance-current-voter").innerHTML = `Voting as <strong>${escape(displayName(voter.firstName))} ${escape(displayName(voter.lastName))}</strong>`;
+    }
     changePersonButton.textContent = known ? "Change person" : "Enter your name";
     voterForm.elements.firstName.value = voter.firstName;
     voterForm.elements.lastName.value = voter.lastName;
   }
   showVoter();
-  changePersonButton.addEventListener("click", () => editName(nameEditor.hidden));
+  changePersonButton.addEventListener("click", () => editName(true));
+  document.querySelector("#dance-name-cancel").addEventListener("click", () => editName(false));
+  nameEditor.addEventListener("close", () => changePersonButton.setAttribute("aria-expanded", "false"));
   async function danceApi(path, data, identity = voter) {
     const response = await fetch(apiBase + path, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -63,7 +87,6 @@
   function applySongs(body) {
     state.songs = body.songs;
     state.queue = Array.isArray(body.queue) ? body.queue : [];
-    if (Array.isArray(body.voters)) privateVoters = body.voters;
     render();
   }
   async function refreshSongs(quiet = false) {
@@ -71,12 +94,11 @@
     const revision = ++refreshRevision;
     const identity = identityRevision;
     try {
-      const body = await danceApi(djEnabled ? "/dance-dj-state" : "/dance-state", djEnabled ? { authToken: djToken() } : {});
-      if (revision !== refreshRevision || identity !== identityRevision || voteBusy || djBusy) return;
+      const body = await danceApi("/dance-state", {});
+      if (revision !== refreshRevision || identity !== identityRevision || voteBusy) return;
       applySongs(body);
       if (!quiet) announce("Song votes are up to date.");
     } catch (error) {
-      if (error.status === 403 && djEnabled) { djEnabled = false; privateVoters = []; render(); document.querySelector("#dj-status").textContent = error.message; }
       if (revision === refreshRevision && !quiet) announce(error.message);
     }
   }
@@ -128,7 +150,6 @@
   });
   document.querySelector("#dance-refresh").addEventListener("click", () => refreshSongs());
   const status = document.querySelector("#dance-status");
-  const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const normalize = (value) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
   const artwork = (value) => /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(value || "") ? value : "";
   function spotifyTrack(value) {
@@ -411,53 +432,19 @@
   function render() {
     const songs = sortedSongs();
     const visibleSongs = songs.filter((song) => !categoryFilter.value || categoryFilter.value === "all" || (categoryFilter.value === "uncategorized" ? !songStyles(song).length : songStyles(song).includes(categoryFilter.value)));
-    document.querySelector("#song-list").innerHTML = visibleSongs.length ? visibleSongs.map((song) => `<article class="dance-song${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<button type="button" class="dance-song-vote" data-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)}" aria-pressed="${song.voted}" ${voteBusy ? "disabled" : ""}>${song.voted ? "✓ " : "+ "}${song.votes || 0} ${(song.votes || 0) === 1 ? "vote" : "votes"}</button></article>`).join("") : songs.length ? '<div class="dance-empty">No requests in this dance style yet. Choose another style or request a song.</div>' : '<div class="dance-empty"><strong>Your soundtrack starts here.</strong><br>Add a song you would love to dance to.</div>';
-    document.querySelector("#dj-summary").textContent = `${state.songs.length} shared song requests · ${state.songs.reduce((total, song) => total + (song.votes || 0), 0)} votes`;
+    document.querySelector("#song-list").innerHTML = visibleSongs.length ? visibleSongs.map((song) => `<article class="dance-song dance-song--request${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<button type="button" class="dance-song-vote" data-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)}" aria-pressed="${song.voted}" ${voteBusy ? "disabled" : ""}>${song.voted ? "✓ " : "+ "}${song.votes || 0} ${(song.votes || 0) === 1 ? "vote" : "votes"}</button></article>`).join("") : songs.length ? '<div class="dance-empty">No requests in this dance style yet. Choose another style or request a song.</div>' : '<div class="dance-empty"><strong>Your soundtrack starts here.</strong><br>Add a song you would love to dance to.</div>';
     const queueSongs = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
+    stickyNextSong = queueSongs[0] || null;
+    document.querySelector("#dance-sticky-title").textContent = stickyNextSong?.title || "";
+    document.querySelector("#dance-sticky-artist").textContent = stickyNextSong?.artist || "";
     document.querySelector("#dance-up-next").innerHTML = queueSongs.length ? `<ol>${queueSongs.map((song, index) => `<li><strong>${index === 0 ? "Up next: " : ""}${escape(song.title)}</strong><span>${escape(song.artist)} · ${songStyles(song).map((style) => styles[style]).join(" / ") || "Open dancing"}</span></li>`).join("")}</ol>` : "<p>The DJ is planning the next songs. Check back soon.</p>";
-    document.querySelector("#dj-queue").innerHTML = djEnabled ? `<h3>Upcoming order</h3>${queueSongs.map((song, index) => `<article class="dance-song">${songInfo(song)}<div class="dance-dj-actions">${djButton(song.id, "up", "Earlier", index === 0)}${djButton(song.id, "down", "Later", index === queueSongs.length - 1)}${djButton(song.id, "played", "Mark played")}${djButton(song.id, "remove", "Remove from queue")}</div></article>`).join("") || "<p>Add a request below to set the next song.</p>"}` : "";
-    document.querySelector("#dj-requests").innerHTML = songs.map((song) => {
-      const voters = djEnabled ? privateVoters.filter((vote) => vote.songId === song.id) : [];
-      return `<article class="dance-song${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<div><span>${song.votes || 0} votes</span>${djEnabled ? `<div class="dance-dj-actions">${djButton(song.id, "enqueue", state.queue.includes(song.id) ? "Already queued" : "Add to upcoming", state.queue.includes(song.id))}</div><details><summary>Who voted (${voters.length})</summary><ul>${voters.map((vote) => `<li>${escape(vote.firstName)} ${escape(vote.lastName)}</li>`).join("")}</ul></details>` : ""}</div></article>`;
-    }).join("");
+    syncStickyNext();
     renderSearchResults();
   }
   function restoreFocus(attribute, id) {
     const button = [...document.querySelectorAll(`[${attribute}]`)].find((item) => item.getAttribute(attribute) === id);
     button?.focus({ preventScroll: true });
   }
-  function djToken() { try { return localStorage.getItem("hope-caleb-dashboard-session-token") || ""; } catch { return ""; } }
-  function djButton(id, action, label, disabled = false) {
-    return `<button type="button" data-dj-action="${action}" data-song-id="${id}" ${disabled || djBusy ? "disabled" : ""}>${label}</button>`;
-  }
-  document.querySelector("#dj-connect").addEventListener("click", async () => {
-    const status = document.querySelector("#dj-status");
-    status.textContent = "Checking DJ access…";
-    try {
-      const body = await danceApi("/dance-dj-state", { authToken: djToken() });
-      djEnabled = true;
-      applySongs(body);
-      status.textContent = "DJ controls enabled. Choose and order the upcoming songs below.";
-    } catch (error) {
-      djEnabled = false; privateVoters = []; render(); status.textContent = error.message;
-    }
-  });
-  document.querySelector("#dj-panel").addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-dj-action]");
-    if (!button || djBusy || !djEnabled) return;
-    djBusy = true; ++refreshRevision; render();
-    const status = document.querySelector("#dj-status");
-    status.textContent = "Saving upcoming order…";
-    try {
-      const body = await danceApi("/dance-dj-action", { authToken: djToken(), songId: button.dataset.songId, action: button.dataset.djAction });
-      applySongs(body);
-      status.textContent = "Upcoming songs updated for everyone.";
-    } catch (error) {
-      if (error.status === 403) { djEnabled = false; privateVoters = []; }
-      status.textContent = error.message;
-    }
-    finally { djBusy = false; render(); }
-  });
   document.querySelector("#song-list").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-vote]");
     if (!button) return;
@@ -484,27 +471,7 @@
   });
   document.querySelector("#song-sort").addEventListener("change", render);
   categoryFilter.addEventListener("change", render);
-  document.querySelector("#dj-toggle").addEventListener("click", (event) => {
-    const panel = document.querySelector("#dj-panel");
-    panel.hidden = !panel.hidden;
-    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
-  });
-  document.querySelector("#export-requests").addEventListener("click", () => {
-    const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
-    const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, songStyles(song).map((style) => styles[style]).join("; ") || styles.uncategorized, song.votes || 0, song.status, song.spotify])];
-    const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url; link.download = "hope-caleb-dance-requests.csv"; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
   render();
   refreshSongs();
-  globalThis.addEventListener?.("storage", (event) => {
-    if (event.key === "hope-caleb-dashboard-session-token") {
-      djEnabled = false; privateVoters = []; render();
-      document.querySelector("#dj-status").textContent = "Dashboard sign-in changed. Enable DJ controls again to continue.";
-    }
-  });
   setInterval(() => { if (document.visibilityState !== "hidden" && !voteBusy) refreshSongs(true); }, 15000);
 })();
