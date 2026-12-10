@@ -11,7 +11,7 @@ class Element {
 }
 const source = fs.readFileSync('challenges.js', 'utf8');
 const block = source.slice(source.indexOf('    let chooseNames;'), source.indexOf("    form.addEventListener('submit', event =>", source.indexOf('    let chooseNames;')));
-for (const id of ['hello', 'hola', 'advice', 'visit']) {
+for (const id of ['hello', 'hola', 'advice']) {
   const first = new Element(); first.value = 'Previously Typed'; first.parentElement = new Element();
   const fields = [first]; if (id === 'advice') fields.push({ value: 'Keep my existing answer' });
   const state = { entries: { [id]: { complete: true, ...(id === 'hola' ? { names: ['Earlier Greeting'] } : {}) } } };
@@ -27,14 +27,30 @@ for (const id of ['hello', 'hola', 'advice', 'visit']) {
   assert.equal(first.value, 'Guest One, Guest Two');
   assert.equal(group.children[1].textContent, 'Guest One, Guest Two');
   assert.equal(state.entries[id].guestNames.length, 2);
-  if (id === 'visit') assert.equal(group.children.at(-1).textContent, 'Your running total: 2 guests');
   if (fields.length > 1) assert.equal(state.entries[id].answers[1], 'Keep my existing answer');
   options.onChange([]);
   assert.equal(state.entries[id].complete, false, 'removing names clears completion');
-  if (id === 'visit') assert.equal(group.children.at(-1).textContent, 'Your running total: 0 guests');
   assert.equal(writes, 2);
 }
 console.log('Name field checks passed: shared picker, legacy names, greeting migration, multiple selections, answer preservation, and removal.');
+
+{
+  let entry = { answers: ['Earlier Guest', 'Old conversation answer'], complete: true }, options;
+  const form = new Element(); form.children = ['old input', 'old submit button'];
+  form.replaceChildren = function() { this.children = []; };
+  const context = vm.createContext({ window: {}, document: { createElement: () => new Element() } });
+  vm.runInContext(fs.readFileSync('challenge-guest-picker.js', 'utf8'), context);
+  context.window.createChallengeGuestPicker = () => ({ open(settings) { options = settings; } });
+  context.window.initTableHopper({ form, getEntry: () => entry, saveEntry(value) { entry = value; } });
+  assert.equal(form.children.length, 2, 'Table Hopper contains only a chooser and total');
+  assert.equal(form.children[0].type, 'button');
+  assert.equal(form.children[1].textContent, 'Your running total: 1 guest');
+  form.children[0].events.click(); options.onChange(['Guest One', 'Guest Two']);
+  assert.equal(form.children[1].textContent, 'Your running total: 2 guests');
+  assert.equal(entry.complete, false, 'counter does not mark the activity complete');
+  options.onChange([]); assert.equal(form.children[1].textContent, 'Your running total: 0 guests');
+  console.log('Table Hopper checks passed: no input or submit button, legacy selections, and running total on check/uncheck.');
+}
 
 (async () => {
   const created = []; let options, posted, completed = false;

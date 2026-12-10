@@ -89,3 +89,23 @@
     };
   };
 })();
+
+window.initTableHopper = ({ form, getEntry, saveEntry }) => {
+  const saved = getEntry();
+  const legacy = typeof saved?.answers?.[0] === 'string' ? saved.answers[0].split(',') : [];
+  let names = [...new Set((Array.isArray(saved?.guestNames) ? saved.guestNames : legacy).filter(name => typeof name === 'string' && name.trim()).map(name => name.trim()))];
+  form.replaceChildren();
+  const choose = document.createElement('button'); choose.type = 'button'; choose.className = 'dance-button'; choose.textContent = 'Choose guests';
+  choose.setAttribute('aria-haspopup', 'dialog');
+  const total = document.createElement('p'); total.className = 'challenge-name-total'; total.setAttribute('aria-live', 'polite');
+  function render() { total.textContent = `Your running total: ${names.length} ${names.length === 1 ? 'guest' : 'guests'}`; }
+  form.append(choose, total); render();
+  const picker = window.createChallengeGuestPicker();
+  choose.addEventListener('click', () => picker.open({
+    title: 'Guests you talked to at other tables', getSelected: () => names,
+    onChange: selected => {
+      names = selected; render();
+      saveEntry({ guestNames: names, answers: [names.join(', ')], complete: false });
+    }
+  }));
+};

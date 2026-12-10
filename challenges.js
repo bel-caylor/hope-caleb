@@ -8,7 +8,7 @@
     { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Tap Choose guests beside a category to open the guest checklist. Sort by first name or table, then check the people you discover fit that category. Tap Done to return to your list and share your totals automatically. Keep adding names throughout the evening.', fields: [] },
-    { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit different tables and join the conversation. Use an extra chair at the end if one is available. Tap Choose guests to check off the people you talked to at other tables and watch your running total grow.', fields: ['Guests you talked to at other tables'] },
+    { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit different tables and join the conversation. Use an extra chair at the end if one is available. Tap Choose guests to check off the people you talked to at other tables and watch your running total grow.', fields: [] },
     { id: 'generations', timing: 'after', title: 'Photo Hunt', description: 'Gather guests from different tables or multiple generations for a photo. Ask everyone first, and keep the photo on your phone for now.', fields: [], action: 'Mark photo taken' },
     { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor. Any style and any level of experience welcome!', fields: [], action: 'Mark complete' }
   ];
@@ -56,10 +56,16 @@
     update();
   }
   function update() {
-    const checkoffActivities = activities.filter(a => a.id !== 'name-game');
+    const checkoffActivities = activities.filter(a => !['name-game', 'visit'].includes(a.id));
     document.querySelector('#progress-count').textContent = `${checkoffActivities.filter(a => state.entries[a.id]?.complete === true).length} of ${checkoffActivities.length} completed`;
     document.querySelector('#challenge-person').textContent = state.name ? `Progress for ${state.name}` : 'Save your name before completing an activity.';
     activities.forEach(a => {
+      if (a.id === 'visit') {
+        const entry = state.entries[a.id];
+        const names = Array.isArray(entry?.guestNames) ? entry.guestNames : String(entry?.answers?.[0] || '').split(',').filter(name => name.trim());
+        document.querySelector('#visit-status').textContent = `${names.length} ${names.length === 1 ? 'guest' : 'guests'}`;
+        return;
+      }
       if (a.id === 'name-game') {
         const lists = state.entries[a.id]?.lists || {};
         const count = Object.values(lists).reduce((sum, names) => sum + (Array.isArray(names) ? names.length : 0), 0);
@@ -99,6 +105,10 @@
     }
     const form = details.querySelector('form');
     const fields = [...form.querySelectorAll('input, textarea')];
+    if (a.id === 'visit') {
+      window.initTableHopper({ form, getEntry: () => state.entries[a.id], saveEntry: entry => { state.entries[a.id] = entry; persist('Table Hopper total updated.'); } });
+      return;
+    }
     if (a.id === 'name-game') {
       window.initChallengeNames({ details, form, getName: () => state.name, getEntry: () => state.entries[a.id], saveEntry: (entry, message) => {
         state.entries[a.id] = entry; persist(message);
@@ -122,7 +132,7 @@
       field.addEventListener('input', () => field.setCustomValidity(''));
     });
     let chooseNames;
-    if (['hello', 'hola', 'advice', 'visit'].includes(a.id)) {
+    if (['hello', 'hola', 'advice'].includes(a.id)) {
       const nameField = fields[0];
       let selected = state.entries[a.id]?.guestNames || (a.id === 'hola' ? state.entries[a.id]?.names : null);
       if (!Array.isArray(selected)) selected = nameField.value.split(',').map(name => name.trim()).filter(Boolean);
@@ -131,25 +141,21 @@
       const group = document.createElement('div'); group.className = 'challenge-name-choice';
       const label = document.createElement('p'); label.textContent = a.fields[0];
       const display = document.createElement('p'); display.className = 'challenge-selected-names';
-      const runningTotal = a.id === 'visit' ? document.createElement('p') : null;
-      if (runningTotal) { runningTotal.className = 'dance-fine'; runningTotal.setAttribute('aria-live', 'polite'); }
       chooseNames = document.createElement('button'); chooseNames.type = 'button'; chooseNames.className = 'dance-button'; chooseNames.textContent = 'Choose guests';
       chooseNames.setAttribute('aria-haspopup', 'dialog'); chooseNames.setAttribute('aria-label', `Choose guests for ${a.title}`);
       nameField.type = 'hidden'; nameField.required = false;
       function renderNames() {
         nameField.value = selected.join(', '); display.textContent = selected.length ? selected.join(', ') : 'No guests selected yet.';
-        if (runningTotal) runningTotal.textContent = `Your running total: ${selected.length} ${selected.length === 1 ? 'guest' : 'guests'}`;
       }
       renderNames();
       group.append(label, display, chooseNames, nameField); originalLabel.replaceWith(group);
-      if (runningTotal) { group.append(runningTotal); form.querySelector('.challenge-actions')?.remove(); }
       const guestPicker = window.createChallengeGuestPicker();
       chooseNames.addEventListener('click', () => guestPicker.open({
         title: a.title, getSelected: () => selected,
         onChange: names => {
           selected = names; renderNames();
           const previous = state.entries[a.id] || {};
-          state.entries[a.id] = { ...previous, guestNames: selected, answers: fields.map(field => field.value.trim()), complete: ['hello', 'hola', 'visit'].includes(a.id) ? selected.length > 0 : Boolean(previous.complete && selected.length), ...(a.id === 'hola' ? { names: selected } : {}) };
+          state.entries[a.id] = { ...previous, guestNames: selected, answers: fields.map(field => field.value.trim()), complete: ['hello', 'hola'].includes(a.id) ? selected.length > 0 : Boolean(previous.complete && selected.length), ...(a.id === 'hola' ? { names: selected } : {}) };
           persist(`${a.title}: guest list updated.`);
         }
       }));
