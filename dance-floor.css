@@ -228,8 +228,8 @@
   .dance-mood-choice select { padding: 10px 6px; font-size: .8rem; }
 }
 
-/* Use the bold site type throughout the dance floor and DJ workspace. */
-.page-dance :is(h1, h2, h3, .dance-footer a, .dance-sticky-mood label, .section-nav__schedule-brand) {
+/* Use bold type for dance floor and DJ headings, with cursive couple branding. */
+.page-dance :is(h1, h2, h3, .dance-sticky-mood label) {
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
 }
@@ -238,5 +238,9 @@
 @media (max-width: 480px) {
   .page-dance .dance-mood-choice #dance-mood-title { font-size: 1.35rem; }
   .page-dance .dance-band-heading > h2 { font-size: 1.35rem; }
-  .page-dance .section-nav__schedule-brand { font-size: 1rem; }
+}
+
+.page-dance :is(.dance-footer a, .section-nav__schedule-brand) {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-weight: 400;
 }
