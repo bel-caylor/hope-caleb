@@ -1,7 +1,10 @@
 window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) => {
   const categories = [
-    ['pastors', 'Ordained pastors'], ['cuba', 'People born in Cuba'], ['iowa', 'People born in Iowa'],
-    ['high-school', 'People who went to the same high school as Hope'], ['utsa', 'UTSA graduates'], ['engineers', 'Engineers']
+    ['utsa', 'UTSA graduates'], ['caleb-cousins', 'Caleb’s first cousins'],
+    ['engineers', 'Engineers'],
+    ['cuba', 'People born in Cuba'], ['iowa', 'People born in Iowa'],
+    ['high-school', 'People who went to the same high school as Hope'],
+    ['teachers', 'School teachers'], ['pastors', 'Ordained pastors']
   ];
   const endpoint = HOME_RSVP.scriptUrl;
   // These identify requests, not credentials. randomUUID is absent on some phone previews.
@@ -45,23 +48,30 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   note.textContent = 'Each name counts once within a category. Someone can count in more than one category. Totals count guesses; answers are not checked. Your name and totals are shared with other guests. Guest names identify lists and are not a secure sign-in.';
   let dirty = false, busy = false, shared, loading;
   function currentLists() { return Object.fromEntries([...selections].map(([id, names]) => [id, [...names]])); }
+  function largestLabel(leader, ownCount) {
+    if (!leader) return ownCount ? `${ownCount} on this device · shared total unavailable` : 'Checking shared totals…';
+    if (ownCount > leader.total) return `${ownCount} — You (not shared yet)`;
+    return leader.total ? `${leader.total} — ${leader.names.join(', ')}` : '0 names';
+  }
   function update() {
     const lists = currentLists(); let total = 0;
     categories.forEach(([id]) => {
       total += lists[id].length;
       displays.get(id).textContent = lists[id].length ? lists[id].join(', ') : 'No guests selected yet.';
       counts.get(id).textContent = `${lists[id].length} ${lists[id].length === 1 ? 'name' : 'names'} listed`;
+      categoryLeaders.get(id).textContent = 'Largest list: ' + largestLabel(shared?.categories[id], lists[id].length);
     });
-    totals.textContent = `Your running total: ${total} names across all six lists`;
+    totals.textContent = `Your running total: ${total} names across all ${categories.length} lists`;
     const global = document.querySelector('#challenge-naming-total');
-    global.textContent = `How Many Can You Name? Your total: ${total}${shared ? ` · Largest total: ${shared.leader.total}` : ''}`;
+    global.textContent = `How Many Can You Name? Your total: ${total} · Largest total: ${Math.max(total, shared?.leader.total || 0)}${total > (shared?.leader.total || 0) ? ' (your list, not shared yet)' : ''}`;
+    leaders.textContent = 'Largest combined total: ' + largestLabel(shared?.leader, total);
     return { lists, total };
   }
   function saveDraft() {
     dirty = true;
     const { lists, total } = update();
-    saveEntry({ lists, complete: total > 0 }, 'Name lists saved on this device. Tap Save my lists to share your totals.');
-    status.textContent = 'Changes saved on this device; shared totals have not been updated yet.';
+    saveEntry({ lists, complete: total > 0 }, 'Name lists saved on this device.');
+    status.textContent = 'Names saved on this device. Tap Done to share your totals.';
   }
   function feed(withTables = false) {
     return new Promise((resolve, reject) => {
@@ -78,9 +88,6 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   }
   function showShared(data) {
     shared = data;
-    const label = leader => leader.total ? `${leader.total} — ${leader.names.join(', ')}` : 'No shared guesses yet';
-    leaders.textContent = 'Largest combined total: ' + label(data.leader);
-    categories.forEach(([id]) => { categoryLeaders.get(id).textContent = 'Largest list: ' + label(data.categories[id]); });
     update();
   }
   async function refresh() {
@@ -100,7 +107,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   toolbar.children[1].addEventListener('click', refresh);
   details.addEventListener('toggle', () => { if (details.open) void refresh(); });
   setInterval(() => { if (!document.hidden && !busy) void refresh(); }, 30000);
-  form.addEventListener('submit', async event => {
+  async function shareLists(event) {
     event.preventDefault(); if (busy) return;
     if (!getName()) { status.textContent = 'Please save your guest name above first.'; document.querySelector('#challenge-name').focus(); return; }
     const { lists, total } = update();
@@ -112,7 +119,8 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     status.textContent = 'Sharing your totals…';
     try {
       // Confirm service availability before attempting a write to an older deployment.
-      await feed();
+      const available = await feed();
+      if (categories.some(([id]) => lists[id].length && !available.categories[id])) throw new Error('Your lists are saved on this device. Sharing the new categories will be available after the updated backend is deployed.');
       const revision = requestId(); const body = new FormData();
       Object.entries({ formType: 'challenge-names', guestName: getName(), lists: JSON.stringify(lists), revision }).forEach(([key, value]) => body.set(key, value));
       await fetch(endpoint, { method: 'POST', mode: 'no-cors', body, signal: AbortSignal.timeout(60000) });
@@ -123,10 +131,11 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
       if (!confirmed) throw new Error('Your shared totals could not be confirmed. Your lists remain saved here; try Save my lists again.');
-      dirty = false; status.textContent = 'Lists saved and shared totals updated. Keep adding names throughout the evening!';
+      dirty = false; update(); status.textContent = 'Lists saved and shared totals updated. Keep adding names throughout the evening!';
     } catch (error) { status.textContent = error.message; }
     finally { busy = false; save.disabled = false; pickers.forEach(picker => picker.disabled = false); }
-  });
+  }
+  form.addEventListener('submit', shareLists);
   const dialog = document.createElement('dialog'); dialog.className = 'challenge-seating-dialog';
   dialog.setAttribute('aria-labelledby', 'challenge-seating-title');
   dialog.innerHTML = '<div class="challenge-heading"><h2 id="challenge-seating-title">Who’s at each table?</h2><button type="button" class="dance-text-button">Done</button></div><div class="challenge-dialog-body"><p class="dance-fine" id="challenge-picker-help"></p><label class="challenge-picker-sort" for="challenge-seating-sort">Sort guests by<select id="challenge-seating-sort"><option value="name">First name</option><option value="table">Table</option></select></label><p class="dance-fine" role="status"></p><p class="challenge-picker-selected" aria-live="polite"></p><ul class="challenge-guest-list"></ul></div>';
@@ -188,7 +197,10 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     });
     tableStatus.textContent = unique.length ? `${unique.length} guests` : 'Seating assignments have not been published yet.';
   }
-  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.querySelector('button').addEventListener('click', async () => {
+    dialog.close();
+    if (dirty) await shareLists({ preventDefault() {} });
+  });
   dialog.addEventListener('close', () => { dialogRequest++; unlockPage(); });
   sort.addEventListener('change', renderTables);
   async function openPicker(category = null) {
