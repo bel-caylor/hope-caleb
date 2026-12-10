@@ -200,3 +200,5 @@
 @media (max-width: 900px) {
   .page-dance-guest .dance-shell { padding-top: 64px; }
 }
+
+.dance-preview-button { margin-top: 10px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--wine); font: inherit; cursor: pointer; }

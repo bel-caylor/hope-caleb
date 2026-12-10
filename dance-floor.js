@@ -394,6 +394,21 @@
       }
     }
   });
+  function openSongPreview(song, trigger) {
+    const track = spotifyTrack(song.spotify);
+    if (!track) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://open.spotify.com/embed/track/${track.split("/").pop()}`;
+      iframe.title = `Spotify player: ${song.title} by ${song.artist}`;
+      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      document.querySelector("#spotify-player-frame").replaceChildren(iframe);
+      previewTrigger = trigger;
+      document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
+      playerDialog.showModal();
+      document.querySelector("#spotify-player-close").focus({ preventScroll: true });
+      if (trigger) styleStatus.textContent = `Player opened for ${song.title}. Press play in the Spotify player to listen.`;
+      searchStatus.textContent = `Player opened for ${song.title}. Playback availability depends on Spotify and your browser.`;
+  }
   async function chooseResult(event) {
     const requestButton = event.target.closest("[data-request-track]");
     const previewButton = event.target.closest("[data-preview-track]");
@@ -408,17 +423,7 @@
         restoreFocus("data-preview-track", song.id);
       } else searchStatus.textContent = "Your request wasn't saved. Check the message above, then try again.";
     } else {
-      const iframe = document.createElement("iframe");
-      iframe.src = `https://open.spotify.com/embed/track/${song.id}`;
-      iframe.title = `Spotify player: ${song.title} by ${song.artist}`;
-      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-      document.querySelector("#spotify-player-frame").replaceChildren(iframe);
-      previewTrigger = previewButton;
-      document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
-      playerDialog.showModal();
-      document.querySelector("#spotify-player-close").focus({ preventScroll: true });
-      if (previewButton) styleStatus.textContent = `Player opened for ${song.title}. Press play in the Spotify player to listen.`;
-      searchStatus.textContent = `Player opened for ${song.title}. Playback availability depends on Spotify and your browser.`;
+      openSongPreview(song, previewButton);
     }
   }
   resultsList.addEventListener("click", chooseResult);
@@ -430,7 +435,8 @@
       : (a, b) => (b.votes || 0) - (a.votes || 0) || a.created - b.created);
   }
   function songInfo(song) {
-    return `${song.image ? `<a class="dance-song-art" href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(song.title)} in Spotify"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></a>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} · ${escape(song.status)}</p>${songStyles(song).length > 1 ? `<p class="dance-fine">Queued for ${songStyles(song).map((style) => styles[style]).join(", ")}</p>` : ""}${song.spotify ? `<a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>` : ""}<p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" · ") || "Not categorized"}</p></div>`;
+    const track = spotifyTrack(song.spotify);
+    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" / ") || "Not categorized"}</p>${track ? `<button type="button" class="dance-preview-button" data-preview-song="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
   function priorityBadge(song) {
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
@@ -453,6 +459,12 @@
     button?.focus({ preventScroll: true });
   }
   document.querySelector("#song-list").addEventListener("click", async (event) => {
+    const preview = event.target.closest("[data-preview-song]");
+    if (preview?.dataset.previewSong) {
+      const song = state.songs.find((item) => item.id === preview.dataset.previewSong);
+      if (song) openSongPreview(song, preview);
+      return;
+    }
     const button = event.target.closest("[data-vote]");
     if (!button) return;
     const song = state.songs.find((item) => item.id === button.dataset.vote);

@@ -86,6 +86,14 @@ const { build } = require('esbuild');
   assert.equal(node('#dance-name-editor').open, false);
   assert.match(node('#song-list').innerHTML, /Parents request/);
   assert.match(node('#song-list').innerHTML, /2 votes/);
+  assert.ok(!node('#song-list').innerHTML.includes('Open in Spotify'));
+  assert.ok(!node('#song-list').innerHTML.includes('requested'));
+  const requestedPreview = { dataset: { previewSong: songId }, focus() {} };
+  await node('#song-list').listeners.click({ target: { closest: (selector) => selector === '[data-preview-song]' ? requestedPreview : null } });
+  assert.equal(node('#spotify-player').open, true, 'requested songs can preview before choosing a style');
+  assert.equal(node('#spotify-player-frame').children[0].src, `https://open.spotify.com/embed/track/${id}`, 'preview uses the Spotify track ID rather than the request ID');
+  node('#spotify-player-close').listeners.click();
+
   await node('#song-list').listeners.click({ target: { closest: () => ({ dataset: { vote: songId } }) } });
   assert.equal(apiCalls.at(-1).payload.firstName, 'Alice');
   assert.equal(apiCalls.at(-1).payload.lastName, 'Example');
