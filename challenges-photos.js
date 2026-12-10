@@ -1,6 +1,8 @@
 /* Reuse the existing public notes/Drive service; never infer success from an opaque POST. */
 window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
   const endpoint = HOME_RSVP.scriptUrl;
+  let requestSequence = 0;
+  const requestId = () => globalThis.crypto?.randomUUID?.() || `request-${Date.now().toString(36)}-${++requestSequence}-${Math.random().toString(36).slice(2)}`;
   const prefix = 'Wedding Challenges / New-Friend Photo / ';
   const button = form.querySelector('[type="submit"]');
   const controls = document.createElement('div');
@@ -121,7 +123,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
   let pending;
   function readFeed() {
     return new Promise((resolve, reject) => {
-      const callback = 'challengePhotos_' + crypto.randomUUID().replaceAll('-', '');
+      const callback = 'challengePhotos_' + requestId().replaceAll('-', '');
       const script = document.createElement('script');
       const cleanup = () => { clearTimeout(timer); script.remove(); delete window[callback]; };
       const timer = setTimeout(() => { cleanup(); reject(new Error('The photo gallery could not be reached. Please refresh photos.')); }, 25000);
@@ -214,7 +216,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       const encoded = await new Promise((resolve, reject) => {
         const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('This photo could not be read. Please choose it again.')); reader.readAsDataURL(file);
       });
-      const token = crypto.randomUUID();
+      const token = requestId();
       const comment = prefix + JSON.stringify({ id: token, friend: friendInput.value.trim() });
       const fileName = 'new-friend-' + token + '.' + ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'}[file.type]);
       const body = new FormData();

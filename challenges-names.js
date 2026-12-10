@@ -4,6 +4,9 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     ['high-school', 'People who went to the same high school as Hope'], ['utsa', 'UTSA graduates'], ['engineers', 'Engineers']
   ];
   const endpoint = HOME_RSVP.scriptUrl;
+  // These identify requests, not credentials. randomUUID is absent on some phone previews.
+  let requestSequence = 0;
+  const requestId = () => globalThis.crypto?.randomUUID?.() || `request-${Date.now().toString(36)}-${++requestSequence}-${Math.random().toString(36).slice(2)}`;
   const normalize = name => name.normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
   function namesFrom(text) {
     const names = new Map();
@@ -60,7 +63,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   }
   function feed(withTables = false) {
     return new Promise((resolve, reject) => {
-      const callback = 'challengeNames_' + crypto.randomUUID().replaceAll('-', '');
+      const callback = 'challengeNames_' + requestId().replaceAll('-', '');
       const script = document.createElement('script');
       const cleanup = () => { clearTimeout(timer); script.remove(); delete window[callback]; };
       const timer = setTimeout(() => { cleanup(); reject(new Error('Shared totals and seating are not available yet. Your lists are still saved on this device.')); }, 20000);
@@ -108,7 +111,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     try {
       // Confirm service availability before attempting a write to an older deployment.
       await feed();
-      const revision = crypto.randomUUID(); const body = new FormData();
+      const revision = requestId(); const body = new FormData();
       Object.entries({ formType: 'challenge-names', guestName: getName(), lists: JSON.stringify(lists), revision }).forEach(([key, value]) => body.set(key, value));
       await fetch(endpoint, { method: 'POST', mode: 'no-cors', body, signal: AbortSignal.timeout(60000) });
       let confirmed = false;
@@ -124,10 +127,11 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   });
   const dialog = document.createElement('dialog'); dialog.className = 'challenge-seating-dialog';
   dialog.setAttribute('aria-labelledby', 'challenge-seating-title');
-  dialog.innerHTML = '<div class="challenge-heading"><h2 id="challenge-seating-title">Who’s at each table?</h2><button type="button" class="dance-text-button">Done</button></div><p class="dance-fine" id="challenge-picker-help"></p><div class="challenge-picker-filters"><label for="challenge-seating-search">Search by first name<input id="challenge-seating-search" type="search" autocomplete="off" placeholder="First name"></label><label for="challenge-seating-table">Filter by table<select id="challenge-seating-table"><option value="">All tables</option></select></label></div><p class="dance-fine" role="status"></p><div class="challenge-picker-selected"></div><div class="challenge-seating-tables"></div>';
+  dialog.innerHTML = '<div class="challenge-heading"><h2 id="challenge-seating-title">Who’s at each table?</h2><button type="button" class="dance-text-button">Done</button></div><p class="dance-fine" id="challenge-picker-help"></p><label class="challenge-picker-sort" for="challenge-seating-sort">Sort guests by<select id="challenge-seating-sort"><option value="name">First name</option><option value="table">Table</option></select></label><p class="dance-fine" role="status"></p><p class="challenge-picker-selected" aria-live="polite"></p><ul class="challenge-guest-list"></ul>';
   document.body.append(dialog);
-  const search = dialog.querySelector('input'), tableStatus = dialog.querySelector('[role="status"]'), tableList = dialog.querySelector('.challenge-seating-tables');
-  const tableFilter = dialog.querySelector('select');
+  const tableStatus = dialog.querySelector('[role="status"]'), tableList = dialog.querySelector('.challenge-guest-list');
+  const sort = dialog.querySelector('select');
+  sort.value = 'name';
   const selectedList = dialog.querySelector('.challenge-picker-selected');
   const pickerHelp = dialog.querySelector('#challenge-picker-help');
   let tables = [], activeCategory = null, seatingLoaded = false, dialogRequest = 0;
@@ -139,50 +143,42 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     input.value = names.join('\n'); saveDraft(); renderSelected();
   }
   function renderSelected() {
-    selectedList.replaceChildren();
+    selectedList.textContent = '';
     if (!activeCategory) return;
     const names = namesFrom(inputs.get(activeCategory).value);
-    const heading = document.createElement('p'); heading.textContent = `${names.length} selected for this category`; selectedList.append(heading);
-    names.forEach(name => {
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'challenge-selected-name';
-      remove.textContent = name + ' ×'; remove.setAttribute('aria-label', `Remove ${name} from this category`);
-      remove.addEventListener('click', () => { changeSelection(name, false); renderTables(); }); selectedList.append(remove);
-    });
+    selectedList.textContent = `${names.length} selected`;
   }
   function renderTables() {
-    tableList.replaceChildren(); const query = normalize(search.value);
-    const visible = tables.filter(table => !tableFilter.value || table.name === tableFilter.value).map(table => ({ ...table, guests: table.guests.filter(name => normalize(name).startsWith(query)) })).filter(table => !query || table.guests.length);
+    tableList.replaceChildren();
+    const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+    const guests = tables.flatMap(table => table.guests.map(name => ({ name, table: table.name })));
+    const unique = [...new Map(guests.map(guest => [normalize(guest.name), guest])).values()];
+    unique.sort((a, b) => sort.value === 'table' ? a.table.localeCompare(b.table, undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b) : byName(a, b));
     const selected = new Set(activeCategory ? namesFrom(inputs.get(activeCategory).value).map(normalize) : []);
-    visible.forEach(table => {
-      const section = document.createElement('section'); const heading = document.createElement('h3'); heading.textContent = table.name;
-      const list = document.createElement('ul');
-      table.guests.forEach(name => {
+    unique.forEach(({ name, table }) => {
         const item = document.createElement('li');
+        const text = document.createElement('span'); text.className = 'challenge-guest-name'; text.textContent = name;
+        const tableLabel = document.createElement('small'); tableLabel.textContent = table;
         if (activeCategory) {
           const label = document.createElement('label'); label.className = 'challenge-guest-choice';
           const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = selected.has(normalize(name));
           checkbox.addEventListener('change', () => changeSelection(name, checkbox.checked));
-          const text = document.createElement('span'); text.textContent = name;
-          label.append(checkbox, text); item.append(label);
-        } else item.textContent = name;
-        list.append(item);
-      });
-      if (!table.guests.length) { const item = document.createElement('li'); item.textContent = 'No guests assigned yet.'; list.append(item); }
-      section.append(heading, list); tableList.append(section);
+          label.append(checkbox, text, tableLabel); item.append(label);
+        } else { const row = document.createElement('div'); row.className = 'challenge-guest-choice'; row.append(text, tableLabel); item.append(row); }
+        tableList.append(item);
     });
-    tableStatus.textContent = visible.length ? `${visible.length} ${visible.length === 1 ? 'table' : 'tables'}` : query || tableFilter.value ? 'No matching guests at the selected tables.' : 'Seating assignments have not been published yet.';
+    tableStatus.textContent = unique.length ? `${unique.length} guests` : 'Seating assignments have not been published yet.';
   }
   dialog.querySelector('button').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { dialogRequest++; });
-  search.addEventListener('input', renderTables);
-  tableFilter.addEventListener('change', renderTables);
+  sort.addEventListener('change', renderTables);
   async function openPicker(category = null) {
     if (busy) return;
     activeCategory = category;
     dialog.querySelector('h2').textContent = category ? categories.find(([id]) => id === category)[1] : 'Who’s at each table?';
-    pickerHelp.textContent = category ? 'Check each person you discover fits this category. Names appear in your list immediately. Uncheck a name to remove it, then tap Done. Use Save my lists to share your totals.' : 'Find guests by first name or by the table assigned in the guest list. Open Choose guests in a category to add people to that list.';
-    search.value = ''; tableFilter.value = ''; renderSelected(); tableList.replaceChildren();
-    dialog.showModal(); search.focus();
+    pickerHelp.textContent = category ? 'Check the guests who fit, then tap Done.' : 'Sort by first name or table. Choose guests within a category to add names to your list.';
+    renderSelected(); tableList.replaceChildren();
+    dialog.showModal();
     if (seatingLoaded) renderTables();
     tableStatus.textContent = 'Loading seating…';
     const request = ++dialogRequest;
@@ -190,9 +186,6 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
       const data = await feed(true);
       if (request !== dialogRequest) return;
       tables = Array.isArray(data.tables) ? data.tables : []; seatingLoaded = true;
-      tableFilter.replaceChildren();
-      const all = document.createElement('option'); all.value = ''; all.textContent = 'All tables'; tableFilter.append(all);
-      tables.forEach(table => { const option = document.createElement('option'); option.value = table.name; option.textContent = table.name; tableFilter.append(option); });
       renderTables();
     } catch (error) { if (request === dialogRequest) tableStatus.textContent = error.message; }
   }
