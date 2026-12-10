@@ -47,13 +47,22 @@
         <section id="song-picker" class="dance-request" aria-labelledby="picker-title">
           <p class="eyebrow">Find it on Spotify</p><h3 id="picker-title">Your next dance starts here.</h3>
           <label for="request-style">Request a dance style<select id="request-style" aria-describedby="request-style-help"></select><small id="request-style-help">Choose a style for your next request. You can change it later.</small></label>
+          <h4 id="style-picks-title">Choose a dance style for ten song picks</h4>
+          <p id="style-picks-status" class="dance-fine" role="status" aria-live="polite">Curated starting points for the dance floor, not Spotify chart rankings. The DJ chooses the right version and tempo.</p>
+          <a id="style-playlist-link" class="dance-fine" target="_blank" rel="noopener noreferrer" hidden>From our dance playlist · Open in Spotify ↗</a>
+          <button type="button" id="style-picks-retry" class="dance-text-button" hidden>Try song picks again</button>
+          <div id="style-results" aria-labelledby="style-picks-title"></div>
+          <div id="spotify-player" hidden><button type="button" class="dance-text-button" id="spotify-player-close">Close player</button><div id="spotify-player-frame"></div></div>
+          <div class="dance-own-song">
+          <h4>Have your own song in mind?</h4>
+          <p class="dance-fine">Search below to add another song to your selected dance style.</p>
           <form id="spotify-search-form" role="search" aria-label="Search Spotify songs">
             <label for="spotify-search">Song title or artist<input id="spotify-search" type="search" minlength="2" maxlength="100" required placeholder="Search songs or artists…" aria-describedby="spotify-search-status" autocomplete="off"></label>
             <button class="dance-button" type="submit">Search Spotify <span aria-hidden="true">↗</span></button>
           </form>
           <p id="spotify-search-status" class="dance-fine" role="status" aria-live="polite">Find a song, then tap Request. No Spotify sign-in needed.</p>
           <div id="spotify-results" aria-label="Spotify search results"></div>
-          <div id="spotify-player" hidden><button type="button" class="dance-text-button" id="spotify-player-close">Close player</button><div id="spotify-player-frame"></div></div>
+          </div>
           <p class="dance-fine">Music and artwork from Spotify. Requests and votes are saved in this browser for now.</p>
         </section>
         <details class="dance-manual"><summary>Have a link, or prefer manual entry?</summary>

@@ -12,6 +12,7 @@
   const statuses = ["requested", "up next", "played", "passed"];
   const styles = { uncategorized: "Not categorized", line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
   const categoryOf = (value) => Object.hasOwn(styles, value) ? value : "uncategorized";
+  const songStyles = (song) => [...new Set((Array.isArray(song.categories) ? song.categories : [song.category]).map(categoryOf))].filter((style) => style !== "uncategorized");
   const categoryOptions = (selected) => Object.entries(styles).map(([value, label]) => `<option value="${value}" ${selected === value ? "selected" : ""}>${label}</option>`).join("");
   const categoryFilter = document.querySelector("#song-category-filter");
   const requestStyle = document.querySelector("#request-style");
@@ -105,7 +106,7 @@
     if (saved && Array.isArray(saved.dances) && Array.isArray(saved.songs)) {
       state.dances = saved.dances.filter((id) => dances.some((dance) => dance.id === id));
       state.songs = saved.songs.filter((song) => typeof song.id === "string" && typeof song.title === "string" && typeof song.artist === "string")
-        .slice(0, 100).map((song) => ({ id: song.id, title: song.title.slice(0, 100), artist: song.artist.slice(0, 100), spotify: spotifyTrack(song.spotify), image: artwork(song.image), category: categoryOf(song.category), voted: Boolean(song.voted), status: statuses.includes(song.status) ? song.status : "requested", created: Number(song.created) || 0 }));
+        .slice(0, 100).map((song) => ({ id: song.id, title: song.title.slice(0, 100), artist: song.artist.slice(0, 100), spotify: spotifyTrack(song.spotify), image: artwork(song.image), category: categoryOf(song.category), categories: songStyles(song), voted: Boolean(song.voted), status: statuses.includes(song.status) ? song.status : "requested", created: Number(song.created) || 0 }));
     }
   } catch { storageAvailable = false; }
   function announce(message) {
@@ -126,10 +127,11 @@
       if (!existing.spotify) existing.spotify = song.spotify;
       if (!existing.image) existing.image = artwork(song.image);
       if (categoryOf(existing.category) === "uncategorized") existing.category = categoryOf(requestStyle.value);
+      existing.categories = [...new Set([...songStyles(existing), categoryOf(requestStyle.value)])].filter((style) => style !== "uncategorized");
       save("That song is already requested. Your vote is included once.");
     } else {
       if (state.songs.length >= 100) { announce("This preview has reached its 100-song limit."); return false; }
-      state.songs.push({ id: crypto.randomUUID(), title: song.title, artist: song.artist, spotify: song.spotify, image: artwork(song.image), category: categoryOf(requestStyle.value), voted: true, status: "requested", created: Date.now() });
+      state.songs.push({ id: crypto.randomUUID(), title: song.title, artist: song.artist, spotify: song.spotify, image: artwork(song.image), category: categoryOf(requestStyle.value), categories: requestStyle.value === "uncategorized" ? [] : [categoryOf(requestStyle.value)], voted: true, status: "requested", created: Date.now() });
       save("Your request is saved in this browser's preview.");
     }
     return true;
@@ -142,11 +144,88 @@
   let searchResults = [];
   let searchController;
   let searchRevision = 0;
-  function renderSearchResults() {
-    resultsList.innerHTML = searchResults.map((song) => {
+  const styleResultsList = document.querySelector("#style-results");
+  const styleStatus = document.querySelector("#style-picks-status");
+  const styleRetry = document.querySelector("#style-picks-retry");
+  const stylePlaylistLink = document.querySelector("#style-playlist-link");
+  let styleResults = [];
+  let styleController;
+  let styleRevision = 0;
+  const styleClientCache = new Map();
+  function songCards(songs) {
+    return songs.map((song) => {
       const existing = findRequestedSong(song);
-      return `<article class="spotify-result">${song.image ? `<img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" loading="lazy" width="56" height="56">` : '<span class="spotify-art-placeholder" aria-hidden="true">♪</span>'}<div><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a><div class="spotify-result-actions"><button type="button" class="spotify-request" data-request-track="${song.id}" ${existing?.voted ? "disabled" : ""} aria-label="${existing ? "Vote for" : "Request"} ${escape(song.title)} by ${escape(song.artist)}">${existing?.voted ? "✓ Requested · voted" : existing ? "Vote for this song" : "Request this song"}</button><button type="button" data-preview-track="${song.id}" aria-label="Preview ${escape(song.title)} by ${escape(song.artist)}">Preview</button></div></div></article>`;
+      const style = categoryOf(requestStyle.value);
+      const inStyle = existing && (style === "uncategorized" || songStyles(existing).includes(style));
+      const voted = inStyle && existing.voted;
+      const action = voted ? "✓ Queued · voted" : inStyle ? "Vote for this song" : style === "uncategorized" ? "Request this song" : `Add to ${styles[style]}`;
+      return `<article class="spotify-result">${song.image ? `<img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" loading="lazy" width="56" height="56">` : '<span class="spotify-art-placeholder" aria-hidden="true">♪</span>'}<div><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a><div class="spotify-result-actions"><button type="button" class="spotify-request" data-request-track="${song.id}" ${voted ? "disabled" : ""} aria-label="${escape(action)}: ${escape(song.title)} by ${escape(song.artist)}">${escape(action)}</button><button type="button" data-preview-track="${song.id}" aria-label="Preview ${escape(song.title)} by ${escape(song.artist)}">Preview</button></div></div></article>`;
     }).join("");
+  }
+  function renderSearchResults() {
+    resultsList.innerHTML = songCards(searchResults);
+    styleResultsList.innerHTML = songCards(styleResults);
+  }
+  function cleanTracks(tracks, limit) {
+    return tracks.filter((song) => song && /^[A-Za-z0-9]{22}$/.test(song.id) && typeof song.title === "string" && typeof song.artist === "string")
+      .slice(0, limit).map((song) => ({ id: song.id, title: song.title, artist: song.artist, spotify: `https://open.spotify.com/track/${song.id}`, image: artwork(song.image) }));
+  }
+  async function loadStylePicks() {
+    styleController?.abort();
+    const revision = ++styleRevision;
+    const style = categoryOf(requestStyle.value);
+    styleRetry.hidden = true;
+    stylePlaylistLink.hidden = true;
+    styleResultsList.removeAttribute("aria-busy");
+    styleResults = [];
+    closePlayer();
+    categoryFilter.value = style === "uncategorized" ? "all" : style;
+    render();
+    if (style === "uncategorized") {
+      document.querySelector("#style-picks-title").textContent = "Choose a dance style for ten song picks";
+      styleStatus.textContent = "Choose a style above, or search for your own song below.";
+      return;
+    }
+    document.querySelector("#style-picks-title").textContent = `Ten picks for ${styles[style]}`;
+    if (styleClientCache.has(style)) {
+      const cached = styleClientCache.get(style);
+      styleResults = cached.tracks;
+      showSourcePlaylist(cached.playlist);
+      renderSearchResults();
+      styleStatus.textContent = `${styleResults.length} curated picks. Add one to this style's queue, or vote for a queued song.`;
+      return;
+    }
+    const controller = new AbortController();
+    styleController = controller;
+    const timeout = setTimeout(() => controller.abort(), 60000);
+    styleResultsList.setAttribute("aria-busy", "true");
+    styleStatus.textContent = `Finding ten ${styles[style]} picks on Spotify…`;
+    try {
+      const response = await fetch(`https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev/spotify-dance-picks?style=${encodeURIComponent(style)}`, { signal: controller.signal });
+      const body = await response.json();
+      if (revision !== styleRevision) return;
+      if (!response.ok || !body.ok || !Array.isArray(body.tracks)) throw new Error(body.error || "Song picks are unavailable. Search for your own song below.");
+      styleResults = cleanTracks(body.tracks, 10);
+      showSourcePlaylist(body.playlist);
+      if (styleResults.length === 10) styleClientCache.set(style, { tracks: styleResults, playlist: body.playlist });
+      renderSearchResults();
+      styleStatus.textContent = `${styleResults.length} curated picks available. ${styleResults.length < 10 ? "Some picks couldn't be found on Spotify. " : ""}Add one to this style's queue, or vote for a queued song.`;
+      styleRetry.hidden = styleResults.length === 10;
+    } catch (error) {
+      if (revision !== styleRevision) return;
+      styleStatus.textContent = error.name === "AbortError" ? "Song picks took too long. Try again or search for your own song below." : error.message;
+      styleRetry.hidden = false;
+    } finally {
+      clearTimeout(timeout);
+      if (revision === styleRevision) styleResultsList.removeAttribute("aria-busy");
+    }
+  }
+  requestStyle.addEventListener("change", loadStylePicks);
+  styleRetry.addEventListener("click", loadStylePicks);
+  function showSourcePlaylist(url) {
+    const valid = /^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]{22}$/.test(url || "");
+    stylePlaylistLink.hidden = !valid;
+    if (valid) stylePlaylistLink.href = url;
   }
   function closePlayer() {
     document.querySelector("#spotify-player-frame").replaceChildren();
@@ -204,15 +283,17 @@
       }
     }
   });
-  resultsList.addEventListener("click", (event) => {
+  function chooseResult(event) {
     const requestButton = event.target.closest("[data-request-track]");
     const previewButton = event.target.closest("[data-preview-track]");
     const id = requestButton?.dataset.requestTrack || previewButton?.dataset.previewTrack;
-    const song = searchResults.find((item) => item.id === id);
+    const song = [...styleResults, ...searchResults].find((item) => item.id === id);
     if (!song) return;
     if (requestButton) {
       if (addSongRequest(song)) {
-        searchStatus.textContent = `${song.title} is requested. Your vote is included once in this browser.`;
+        const confirmation = `${song.title} is queued${requestStyle.value !== "uncategorized" ? ` for ${styles[categoryOf(requestStyle.value)]}` : ""}. Your vote is included once in this browser.`;
+        searchStatus.textContent = confirmation;
+        styleStatus.textContent = confirmation;
         restoreFocus("data-preview-track", song.id);
       } else searchStatus.textContent = "This preview has reached its 100-song limit.";
     } else {
@@ -224,7 +305,9 @@
       document.querySelector("#spotify-player").hidden = false;
       searchStatus.textContent = `Player opened for ${song.title}. Playback availability depends on Spotify and your browser.`;
     }
-  });
+  }
+  resultsList.addEventListener("click", chooseResult);
+  styleResultsList.addEventListener("click", chooseResult);
   document.querySelector("#spotify-player-close").addEventListener("click", () => { closePlayer(); searchInput.focus(); });
   function sortedSongs() {
     return [...state.songs].sort(document.querySelector("#song-sort").value === "recent"
@@ -232,7 +315,7 @@
       : (a, b) => Number(b.voted) - Number(a.voted) || a.created - b.created);
   }
   function songInfo(song) {
-    return `${song.image ? `<a class="dance-song-art" href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(song.title)} in Spotify"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></a>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)} · ${escape(song.status)}</p>${song.spotify ? `<a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>` : ""}<label class="dance-song-style"><span class="dance-sr-only">Dance style for ${escape(song.title)}</span><select data-song-category="${escape(song.id)}">${categoryOptions(categoryOf(song.category))}</select></label></div>`;
+    return `${song.image ? `<a class="dance-song-art" href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(song.title)} in Spotify"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></a>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)} · ${escape(song.status)}</p>${songStyles(song).length > 1 ? `<p class="dance-fine">Queued for ${songStyles(song).map((style) => styles[style]).join(", ")}</p>` : ""}${song.spotify ? `<a href="${escape(song.spotify)}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a>` : ""}<label class="dance-song-style"><span class="dance-sr-only">Dance style for ${escape(song.title)}</span><select data-song-category="${escape(song.id)}">${categoryOptions(categoryOf(song.category))}</select></label></div>`;
   }
   function render() {
     document.querySelector("#dance-options").innerHTML = dances.map((dance, index) => {
@@ -240,7 +323,7 @@
       return `<button type="button" class="dance-card" data-dance="${dance.id}" aria-pressed="${selected}"><span class="dance-number">${String(index + 1).padStart(2, "0")} / ${index < 4 ? "LINE DANCE" : "PARTNER DANCE"}</span><strong>${dance.name}</strong><small>${dance.note}</small><span class="dance-vote">${selected ? "✓ I'm in · 1 local vote" : "+ I'd join this dance"}</span></button>`;
     }).join("");
     const songs = sortedSongs();
-    const visibleSongs = songs.filter((song) => !categoryFilter.value || categoryFilter.value === "all" || categoryOf(song.category) === categoryFilter.value);
+    const visibleSongs = songs.filter((song) => !categoryFilter.value || categoryFilter.value === "all" || (categoryFilter.value === "uncategorized" ? !songStyles(song).length : songStyles(song).includes(categoryFilter.value)));
     document.querySelector("#song-list").innerHTML = visibleSongs.length ? visibleSongs.map((song) => `<article class="dance-song">${songInfo(song)}<button type="button" class="dance-song-vote" data-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)}" aria-pressed="${song.voted}">${song.voted ? "✓ 1 vote" : "+ Vote"}</button></article>`).join("") : songs.length ? '<div class="dance-empty">No requests in this dance style yet. Choose another style or request a song.</div>' : '<div class="dance-empty"><strong>Your soundtrack starts here.</strong><br>Add a song you would love to dance to.</div>';
     document.querySelector("#dj-summary").textContent = `Local preview: ${state.dances.length} dance preferences · ${state.songs.length} song requests · ${state.songs.filter((song) => song.voted).length} song votes`;
     document.querySelector("#dj-requests").innerHTML = songs.map((song) => `<div class="dance-song">${songInfo(song)}<label>Status for ${escape(song.title)}<select data-song-status="${escape(song.id)}">${statuses.map((value) => `<option value="${value}" ${song.status === value ? "selected" : ""}>${value}</option>`).join("")}</select></label></div>`).join("");
@@ -290,7 +373,9 @@
     if (!id) return;
     const song = state.songs.find((item) => item.id === id);
     if (!song) return;
+    const previousCategory = song.category;
     song.category = categoryOf(event.target.value);
+    song.categories = [...new Set([...songStyles(song).filter((style) => style !== previousCategory), song.category])].filter((style) => style !== "uncategorized");
     save(`Dance style updated to ${styles[song.category]} in this browser.`);
     restoreFocus("data-song-category", id);
   }
@@ -312,7 +397,7 @@
   });
   document.querySelector("#export-requests").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
-    const rows = [["Song", "Artist", "Dance style", "Local votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, styles[categoryOf(song.category)], Number(song.voted), song.status, song.spotify])];
+    const rows = [["Song", "Artist", "Dance style", "Local votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, songStyles(song).map((style) => styles[style]).join("; ") || styles.uncategorized, Number(song.voted), song.status, song.spotify])];
     const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "hope-caleb-dance-preview.csv"; link.click();

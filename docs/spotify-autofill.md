@@ -22,3 +22,7 @@ Without credentials the endpoint returns `SPOTIFY_NOT_CONFIGURED` and the form e
 ## Dance styles
 
 Guests can select Line Dance, Slow Dance, Salsa, Waltz, Swing, Two-step, Bachata, Party Favorites or Other when requesting a song. Existing requests default to Not categorized. The list can be filtered by style, categories can be corrected on each saved request, and CSV exports include the style. Categories are guest-selected rather than inferred from Spotify.
+
+## Dance-style suggestions
+
+Choosing a style loads ten curated Spotify picks, with voting for existing requests and a custom song search below. A song can appear in more than one style queue without duplicating its request or browser vote. Waltz and Swing are snapshots of the first ten exact track IDs in the supplied playlists; the source links appear above the suggestions. They do not auto-sync future playlist edits. Other styles use editable starter title/artist pairs in `wedding-planner-proxy/src/dance-picks.ts`. Verified complete lists are cached in the Worker KV for 24 hours. Increment the cache version in the endpoint when replacing a list.

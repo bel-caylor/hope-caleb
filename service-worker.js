@@ -1,4 +1,4 @@
-const CACHE_NAME = "hope-caleb-dashboard-v6";
+const CACHE_NAME = "hope-caleb-dashboard-v7";
 const APP_SHELL = [
   "/dashboard.html",
   "/Dashboard.html",
@@ -33,6 +33,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (event.request.mode === "navigate") {
+    // Offline dashboard fallback must never replace a public wedding page.
+    const isDashboard = /\/dashboard\.html$/i.test(requestUrl.pathname);
+    if (!isDashboard) return;
     event.respondWith(
       fetch(event.request)
         .then((response) => {

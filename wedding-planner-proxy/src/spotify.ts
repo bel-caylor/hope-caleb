@@ -1,3 +1,4 @@
+import { DANCE_PICKS, PLAYLIST_PICKS } from "./dance-picks";
 type SpotifyEnv = { SPOTIFY_CLIENT_ID?: string; SPOTIFY_CLIENT_SECRET?: string };
 export class SpotifyLookupError extends Error {
   constructor(message: string, public status: number, public code: string) { super(message); }
@@ -6,6 +7,36 @@ let token: { value: string; expires: number; clientId: string } | undefined;
 const tracks = new Map<string, { expires: number; data: { title: string; artist: string; spotify: string; image: string } }>();
 type SearchTrack = { id: string; title: string; artist: string; spotify: string; image: string };
 const searches = new Map<string, { expires: number; data: SearchTrack[] }>();
+const styleCache = new Map<string, { expires: number; tracks: SearchTrack[] }>();
+
+export async function getDancePicks(style: string, env: SpotifyEnv, request: typeof fetch = fetch) {
+  if (!Object.hasOwn(DANCE_PICKS, style)) throw new SpotifyLookupError("Choose a dance style to see song picks.", 400, "INVALID_STYLE");
+  const cached = styleCache.get(style);
+  if (cached && cached.expires > Date.now()) return cached.tracks;
+  // Resolve exact title/artist pairs; never treat a broad genre search as a dance recommendation.
+  const result: (SearchTrack | undefined)[] = new Array(10);
+  let next = 0;
+  async function resolvePicks() {
+    while (next < DANCE_PICKS[style].length) {
+      const index = next++;
+      const id = PLAYLIST_PICKS[style]?.ids[index];
+      if (id) {
+        const track = await lookupSpotifyTrack(id, env, request);
+        result[index] = { id, ...track };
+        continue;
+      }
+      const [title, artist] = DANCE_PICKS[style][index];
+      const query = `track:${title} artist:${artist}`.slice(0, 100);
+      const matches = await searchSpotifyTracks(query, env, request);
+      result[index] = matches[0];
+    }
+  }
+  await Promise.all([resolvePicks(), resolvePicks()]);
+  const seen = new Set<string>();
+  const picks = result.filter((song): song is SearchTrack => Boolean(song && !seen.has(song.id) && seen.add(song.id)));
+  if (picks.length === 10) styleCache.set(style, { tracks: picks, expires: Date.now() + 24 * 60 * 60 * 1000 });
+  return picks;
+}
 
 export async function searchSpotifyTracks(query: string, env: SpotifyEnv, request: typeof fetch = fetch) {
   const term = query.trim().replace(/\s+/g, " ");

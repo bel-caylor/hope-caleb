@@ -1,4 +1,5 @@
-import { lookupSpotifyTrack, searchSpotifyTracks, SpotifyLookupError } from "./spotify";
+import { getDancePicks, lookupSpotifyTrack, searchSpotifyTracks, SpotifyLookupError } from "./spotify";
+import { DANCE_PICKS, PLAYLIST_PICKS } from "./dance-picks";
 
 type SessionRecord = { email: string; sub: string; expires: number };
 
@@ -36,6 +37,20 @@ export default {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
     if (request.method === "GET") {
+      if (url.pathname === "/spotify-dance-picks") {
+        const style = url.searchParams.get("style") || "";
+        if (!Object.hasOwn(DANCE_PICKS, style)) return jsonResponse({ ok: false, error: "Choose a dance style to see song picks." }, allowedOrigin, 400);
+        try {
+          const cacheKey = `spotify-dance-picks:v2:${style}`;
+          const cached = await env.PUBLIC_RSVP_LOOKUPS.get(cacheKey, "json");
+          if (cached) return jsonResponse({ ok: true, tracks: cached, playlist: PLAYLIST_PICKS[style]?.url || "" }, allowedOrigin);
+          const tracks = await getDancePicks(style, env);
+          if (tracks.length === 10) ctx.waitUntil(env.PUBLIC_RSVP_LOOKUPS.put(cacheKey, JSON.stringify(tracks), { expirationTtl: 86400 }));
+          return jsonResponse({ ok: true, tracks, playlist: PLAYLIST_PICKS[style]?.url || "" }, allowedOrigin);
+        } catch (error) {
+          return jsonResponse({ ok: false, error: error instanceof SpotifyLookupError ? error.message : "Song picks are temporarily unavailable. Search for your own song below." }, allowedOrigin, error instanceof SpotifyLookupError ? error.status : 502);
+        }
+      }
       if (url.pathname === "/spotify-search") {
         try {
           return jsonResponse({ ok: true, tracks: await searchSpotifyTracks(url.searchParams.get("q") || "", env) }, allowedOrigin);
