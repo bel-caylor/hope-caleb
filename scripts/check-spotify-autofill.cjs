@@ -103,7 +103,7 @@ const { build } = require('esbuild');
   resolveFetch(Response.json({ ok: true, tracks: [results[0], ...picks.slice(0, 9)] }));
   await loadingStyle;
   assert.equal(node('#category-experience').hidden, false);
-  assert.equal(node('#style-suggestions').open, false, 'existing requests appear before collapsed Spotify picks');
+  assert.match(fs.readFileSync('dance-floor.html', 'utf8'), /<div id="style-suggestions"/, 'Spotify suggestions are visible without expanding a dropdown');
   assert.match(node('#style-results').innerHTML, /Queued/);
   const previewTrigger = { dataset: { previewTrack: id }, focus() { this.focused = true; } };
   await node('#style-results').listeners.click({ target: { closest: (selector) => selector === '[data-preview-track]' ? previewTrigger : null } });

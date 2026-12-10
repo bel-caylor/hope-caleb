@@ -51,7 +51,6 @@
 .dance-up-next li { padding: 6px 0; }
 .dance-up-next li span { display: block; font-size: .85rem; color: var(--muted); }
 .dance-suggestions { margin-top: 24px; }
-.dance-suggestions > summary { padding: 16px; cursor: pointer; background: var(--white); color: var(--wine); border: 1px solid var(--line); border-radius: 6px; font-weight: 600; }
 #songs > h2, #song-picker > h2 { margin-bottom: 20px; }
 .dance-dj-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .dance-dj-actions button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; color: var(--wine); background: var(--white); cursor: pointer; font: inherit; font-size: .8rem; }
