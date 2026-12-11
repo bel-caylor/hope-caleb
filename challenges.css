@@ -228,3 +228,11 @@ body.page-challenges { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .page-challenges :is(.dance-mobile-header-backdrop, .dance-nav-title, .section-nav__schedule-brand, .section-nav__menu-toggle, .challenge-quick-links) { transition: none; }
 }
+
+.memory-favorites-dialog { width: min(760px, calc(100% - 24px)); }
+.memory-favorites-dialog select { min-height: 44px; font: inherit; }
+.memory-favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.memory-favorites-grid > button { min-width: 0; padding: 0; text-align: left; }
+.memory-favorites-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.memory-favorites-grid span { display: block; padding: 8px 0; font-size: .85rem; }
+.memory-favorites-dialog :is(button, select):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }

@@ -639,6 +639,19 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const panel = document.querySelector('#memory-panel');
   const favorites = document.querySelector('#memory-favorites');
   if (!panel || !favorites) return;
+  const favoritesDialog = document.createElement('dialog');
+  favoritesDialog.id = 'guest-favorites-dialog';
+  favoritesDialog.className = 'challenge-upload-dialog memory-favorites-dialog';
+  favoritesDialog.setAttribute('aria-labelledby', 'guest-favorites-title');
+  favoritesDialog.innerHTML = '<div class="challenge-heading"><h3 id="guest-favorites-title">Guest favorites</h3><button type="button" class="dance-text-button">Close</button></div><label for="memory-sort">Browse by</label> <select id="memory-sort"><option value="favorites">Favorites</option><option value="challenge">Challenge</option></select><p class="dance-fine">Newest uploads first in each group. Tap a photo or video to open it.</p><div data-favorites-content></div>';
+  document.body.append(favoritesDialog);
+  const favoritesSort = favoritesDialog.querySelector('select');
+  const favoritesContent = favoritesDialog.querySelector('[data-favorites-content]');
+  favoritesDialog.querySelector('button').addEventListener('click', () => favoritesDialog.close());
+  favoritesDialog.addEventListener('click', event => { if (event.target === favoritesDialog) favoritesDialog.close(); });
+  favorites.querySelector('button').addEventListener('click', () => { paint(); favoritesDialog.showModal(); });
+  favoritesSort.addEventListener('change', paint);
+  const challengeLabels = { introduction: 'Group photo', hola: 'Language greeting', 'new-photo': 'New friends', 'best-photobomb': 'Best photobomb', 'live-music': 'Live music', clothespin: 'Pass the clothespin' };
   const uploadsDialog = document.createElement('dialog');
   uploadsDialog.className = 'challenge-upload-dialog memory-uploads-dialog';
   uploadsDialog.setAttribute('aria-labelledby', 'my-uploads-title');
@@ -703,19 +716,20 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function entries() {
     const result = new Map();
-    for (const feed of feeds.values()) for (const note of feed.notes) {
+    for (const feed of feeds.values()) for (const [order, note] of feed.notes.entries()) {
       const prefix = 'Wedding Challenges / New-Friend Photo / ';
       if (!String(note.comment || '').startsWith(prefix)) continue;
       try {
         const meta = JSON.parse(note.comment.slice(prefix.length));
         if (!meta.id || !/^(image|video)\//.test(note.mediaType || '')) continue;
+        if ((meta.challenge || 'new-photo') !== feed.challengeId) continue;
         const url = new URL(note.mediaUrl);
         const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
         if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com' || !/^[\w-]+$/.test(id || '')) continue;
-        result.set(meta.id, { note, meta, id, feed });
+        result.set(meta.id, { note, meta, id, feed, order });
       } catch { /* Ignore malformed entries. */ }
     }
-    return [...result.values()];
+    return [...result.values()].sort((a, b) => a.order - b.order);
   }
   function paint() {
     const all = entries();
@@ -741,16 +755,32 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         panel.append(list);
         if (!all.length && feeds.size) status.textContent = 'No uploads yet. Share a moment to get things started!';
     }
-    const ranked = all.map(e => ({...e, count: Number(e.feed.votes?.counts?.[e.meta.id]) || 0})).filter(e => e.count > 0).sort((a,b) => b.count-a.count).slice(0, 8);
-    favorites.hidden = !ranked.length;
-    const slider = favorites.querySelector('.memory-slider'); slider.replaceChildren();
-    for (const entry of ranked) {
-      const card = document.createElement('a'); card.href = `#${entry.meta.challenge || 'new-photo'}-gallery-title`;
-      const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
-      const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Video' : ''}`;
-      card.append(image, caption);
-      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { window.selectChallengeTab?.(heading.closest('section[id]')?.id || 'cocktail'); heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
-      slider.append(card);
+    favoritesContent.replaceChildren();
+    const groups = new Map();
+    for (const entry of all) {
+      const count = Number(entry.feed.votes?.counts?.[entry.meta.id]) || 0;
+      if (favoritesSort.value === 'favorites' && !count) continue;
+      const group = favoritesSort.value === 'favorites' ? 'Guest favorites' : challengeLabels[entry.meta.challenge || 'new-photo'] || entry.meta.challenge;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push({...entry, count});
+    }
+    if (!groups.size) {
+      const status = document.createElement('p'); status.setAttribute('role', 'status');
+      status.textContent = favoritesSort.value === 'favorites' ? 'No favorites yet. Vote for photos and videos in the challenge galleries.' : 'No shared photos or videos yet.';
+      favoritesContent.append(status);
+    }
+    for (const [label, items] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
+      const heading = document.createElement('h4'); heading.textContent = label;
+      const grid = document.createElement('div'); grid.className = 'memory-favorites-grid';
+      for (const entry of items) {
+        const card = document.createElement('button'); card.type = 'button'; card.className = 'dance-text-button';
+        const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
+        const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Play video' : ' · Open photo'}`;
+        card.append(image, caption);
+        card.addEventListener('click', () => entry.feed.openContent(entry.meta.id));
+        grid.append(card);
+      }
+      favoritesContent.append(heading, grid);
     }
   }
   const refreshAll = document.querySelector('#challenge-refresh-content');
