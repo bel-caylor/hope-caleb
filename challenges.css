@@ -26,7 +26,7 @@
 [data-challenge-list] { display: grid; gap: 16px; margin-top: 20px; }
 .challenge-activity { min-width: 0; padding: 20px; border: 1px solid rgba(89, 0, 0, .2); border-radius: 12px; background: var(--white); box-shadow: 0 3px 12px rgba(63, 48, 52, .06); }
 .challenge-activity > summary { cursor: pointer; margin: -20px; padding: 18px 20px; border-radius: 12px; background: #fff; font-size: 1.1rem; font-weight: 600; color: var(--palette-brown); }
-.challenge-activity[open] { background: #fffaf3; }
+.challenge-activity[open] { background: #fff; }
 .challenge-activity[open] > summary { background: #fff; margin-bottom: 16px; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
 .challenge-activity.is-complete > summary { background: #eee; }
 .challenge-activity summary span { display: inline-block; margin-left: 8px; color: var(--wine); font-size: .8rem; }
