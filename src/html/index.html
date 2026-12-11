@@ -4360,6 +4360,8 @@
       }
 
       #tablesList .table-seat {
+        container: table-seat / inline-size;
+        min-width: 0;
         padding: 0.35rem 0.4rem;
         gap: 0.25rem;
         border-radius: 0.6rem;
@@ -4388,7 +4390,8 @@
         grid-row: 2;
       }
 
-      #tablesList .table-assignment-row strong {
+      #tablesList .table-assignment-row strong,
+      #tablesList .table-guest-name {
         grid-column: 2;
         grid-row: 1 / 3;
       }
@@ -4398,7 +4401,9 @@
         grid-row: 1;
       }
 
-      #tablesList .table-assignment-row strong {
+      #tablesList .table-assignment-row strong,
+      #tablesList .table-guest-name {
+        min-width: 0;
         font-size: 0.95rem;
         line-height: 1.25;
         overflow-wrap: anywhere;
@@ -4413,6 +4418,50 @@
         min-width: 1.5rem;
         min-height: 1.75rem;
         padding: 0.15rem;
+      }
+
+      @container table-seat (max-width: 110px) {
+        #tablesList .table-assignment-row {
+          grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+          gap: 0.1rem;
+        }
+
+        #tablesList .table-guest-name {
+          font-size: 0.8rem;
+          line-height: 1.2;
+        }
+
+        #tablesList .table-drag-handle {
+          min-width: 1.1rem;
+          padding: 0;
+        }
+
+        #tablesList .table-assignment-row__plus-one {
+          font-size: 0.65rem;
+        }
+      }
+
+      @container table-seat (max-width: 72px) {
+        #tablesList .table-assignment-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-rows: auto auto;
+          align-items: center;
+        }
+
+        #tablesList .table-drag-handle {
+          justify-self: start;
+          min-height: 1.25rem;
+        }
+
+        #tablesList .table-guest-name {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          font-size: 0.75rem;
+        }
+
+        #tablesList .table-assignment-row__plus-one {
+          grid-column: 2;
+        }
       }
 
       .table-seat.is-drag-source {
