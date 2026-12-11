@@ -9,7 +9,7 @@
     document.body.append(dialog);
     const status = dialog.querySelector('[role="status"]'), list = dialog.querySelector('.challenge-guest-list');
     const sort = dialog.querySelector('select'), selectedCount = dialog.querySelector('.challenge-picker-selected');
-    sort.value = 'name';
+    sort.value = 'table';
     let options, tables = [], request = 0, lock;
     function unlock() {
       if (!lock) return;
@@ -30,6 +30,18 @@
       const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
       rows.sort((a, b) => sort.value === 'table' ? a.table.localeCompare(b.table, undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b) : byName(a, b));
       const selected = new Set(options.getSelected().map(normalize));
+      const groups = new Map();
+      if (sort.value === 'table') {
+        for (const { table } of rows) {
+          if (groups.has(table)) continue;
+          const item = document.createElement('li'); item.className = 'challenge-table-group';
+          const accordion = document.createElement('details');
+          const summary = document.createElement('summary'); summary.textContent = table || 'No table assigned';
+          const guests = document.createElement('ul'); guests.className = 'challenge-table-guests';
+          accordion.append(summary, guests); item.append(accordion); list.append(item);
+          groups.set(table, guests);
+        }
+      }
       rows.forEach(({ name, table }) => {
         const item = document.createElement('li');
         const label = document.createElement(options.onChange ? 'label' : 'div'); label.className = 'challenge-guest-choice';
@@ -44,7 +56,8 @@
         }
         const text = document.createElement('span'); text.className = 'challenge-guest-name'; text.textContent = name;
         const tableLabel = document.createElement('small'); tableLabel.textContent = table;
-        label.append(text, tableLabel); item.append(label); list.append(item);
+        label.append(text); if (sort.value !== 'table') label.append(tableLabel);
+        item.append(label); (groups.get(table) || list).append(item);
       });
       status.textContent = rows.length ? `${rows.length} guests` : 'Seating assignments have not been published yet.';
     }
@@ -75,7 +88,7 @@
         if (dialog.open) return;
         options = { getSelected: () => [], ...settings };
         dialog.querySelector('h2').textContent = options.title || 'Choose guests';
-        dialog.querySelector('.challenge-picker-help').textContent = options.help || 'Check the guests, then tap Done.';
+        dialog.querySelector('.challenge-picker-help').textContent = options.help || 'Open a table, check the guests, then tap Done.';
         lock = { y: window.scrollY || 0, body: document.body.style.cssText, root: document.documentElement.style.cssText };
         document.documentElement.style.overflow = 'hidden';
         Object.assign(document.body.style, { position: 'fixed', top: `-${lock.y}px`, left: '0', right: '0', width: '100%', overflow: 'hidden' });

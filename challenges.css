@@ -107,3 +107,7 @@
 .photo-share-prompts button { justify-self: start; min-height: 44px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; }
 .photo-step .challenge-photo-preview { max-height: 200px; }
 .photo-navigation { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+
+.challenge-table-group > details > summary { padding: 14px 4px; cursor: pointer; font-weight: 600; color: var(--wine); }
+.challenge-table-guests { list-style: none; margin: 0; padding: 0 8px 8px 16px; }
+.challenge-table-guests > li:last-child { border-bottom: 0; }

@@ -66,7 +66,14 @@ async function main() {
   assert.equal(document.body.style.position, 'fixed', 'background page is locked while dialog is open');
   assert.equal(document.body.style.top, '-650px');
   assert.equal(dialog.querySelector('.challenge-dialog-body').scrollTop, 0);
+  assert.equal(dialog.querySelector('select').value, 'table', 'table is the default');
+  assert.deepEqual(displayedNames(), ['Alice Adams', 'María Perez', 'Bob Brown']);
+  const groups = descendants(tableList).filter(element => element.tag === 'details');
+  assert.equal(groups.length, 2, 'one accordion per table');
+  assert(groups.every(group => !group.open), 'tables start collapsed');
+  dialog.querySelector('select').value = 'name'; dialog.querySelector('select').events.change();
   assert.deepEqual(displayedNames(), ['Alice Adams', 'Bob Brown', 'María Perez'], 'first-name sort uses one list');
+  assert.equal(descendants(tableList).filter(element => element.tag === 'details').length, 0);
   const alice = checkboxFor('Alice Adams'); alice.checked = true; alice.events.change();
   assert.equal(displays[7].textContent, 'Alice Adams'); assert.equal(entry.lists.pastors.length, 1);
   const pastorCard = created.filter(element => element.className === 'challenge-name-category')[7];
