@@ -418,7 +418,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       }
       const owner = ownership[metadata.id];
       if (deletionSupported && /^[a-f0-9]{64}$/.test(owner?.token || '') && sameName(owner.name, getName())) {
-        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete content';
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button challenge-photo-delete'; remove.innerHTML = '<span aria-hidden="true">🗑</span> Delete';
         remove.setAttribute('aria-label', `Delete your content with ${metadata.friend}`);
         remove.disabled = Boolean(deletingPhoto);
         remove.addEventListener('click', () => deletePhoto(metadata.id, remove)); actions.append(remove);
@@ -687,7 +687,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const caption = document.createElement('figcaption'); caption.textContent = challenge;
       const count = document.createElement('p'); const total = Number(entry.feed.votes?.counts?.[entry.meta.id]) || 0;
       count.textContent = entry.feed.votes ? `${total} ${total === 1 ? 'vote' : 'votes'}` : 'Votes unavailable';
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete content'; remove.disabled = !entry.feed.deletionSupported;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button challenge-photo-delete'; remove.innerHTML = '<span aria-hidden="true">🗑</span> Delete'; remove.disabled = !entry.feed.deletionSupported;
       remove.setAttribute('aria-label', `Delete your upload for ${challenge}`);
       remove.addEventListener('click', async () => {
         uploadsStatus.textContent = 'Confirm deletion to remove this upload.';

@@ -202,6 +202,7 @@ body.page-challenges { overflow-x: clip; }
 .challenge-photo-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 12px 12px; }
 .challenge-photo-card-actions:empty { display: none; }
 .challenge-photo-card-actions > p { margin: 0; }
+.challenge-photo-card-actions .challenge-photo-delete { margin-left: auto; white-space: nowrap; }
 .challenge-photo-gallery .challenge-photo-vote { flex: 0 0 auto; width: auto; margin: 0; padding: 10px 14px; }
 .challenge-photo-vote[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
 .challenge-gallery-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
