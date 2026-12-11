@@ -278,3 +278,29 @@
   }, { passive: true });
   toolbar.addEventListener('focusin', () => toolbar.classList.remove('is-scroll-hidden'));
 })();
+
+// On phones, hide both header rows on downward scroll and restore them on upward scroll.
+(() => {
+  const mobile = matchMedia('(max-width: 900px)');
+  const body = document.body;
+  const nav = document.querySelector('.section-nav');
+  const memories = document.querySelector('.challenge-quick-links');
+  let anchor = Math.max(0, window.scrollY);
+  function reveal() { body.classList.remove('challenge-header-hidden'); }
+  function scroll() {
+    const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+    if (!mobile.matches || y < 80 || nav?.classList.contains('is-menu-open') ||
+        nav?.querySelector(':focus-visible') || memories?.querySelector(':focus-visible')) {
+      reveal(); anchor = y; return;
+    }
+    const delta = y - anchor;
+    if (Math.abs(delta) < 10) return;
+    body.classList.toggle('challenge-header-hidden', delta > 0);
+    anchor = y;
+  }
+  window.addEventListener('scroll', scroll, { passive: true });
+  mobile.addEventListener('change', () => { reveal(); anchor = Math.max(0, window.scrollY); });
+  nav?.addEventListener('focusin', reveal);
+  memories?.addEventListener('focusin', reveal);
+  if (nav) new MutationObserver(() => { if (nav.classList.contains('is-menu-open')) reveal(); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+})();
