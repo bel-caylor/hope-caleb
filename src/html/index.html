@@ -4287,6 +4287,11 @@
 
       .table-layout-toggle { display: none; }
 
+      #tablesList .table-card {
+        container: seating-table / inline-size;
+        min-width: 0;
+      }
+
       @media (min-width: 1200px) {
         .table-layout-toggle { display: inline-flex; }
         .table-assignment-list--horizontal {
@@ -4461,6 +4466,28 @@
 
         #tablesList .table-assignment-row__plus-one {
           grid-column: 2;
+        }
+      }
+
+      /* A wide viewport can still contain narrow tables in a multi-column room. */
+      @container seating-table (max-width: 640px) {
+        #tablesList .table-assignment-list--horizontal {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #tablesList .table-layout-toggle {
+          display: none;
+        }
+      }
+
+      @container seating-table (max-width: 440px) {
+        #tablesList .table-assignment-list--round {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #tablesList .table-assignment-list--round .table-seat {
+          grid-column: auto;
+          grid-row: auto;
         }
       }
 
