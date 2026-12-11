@@ -229,7 +229,7 @@ body.page-challenges { overflow-x: clip; }
   .page-challenges :is(.dance-mobile-header-backdrop, .dance-nav-title, .section-nav__schedule-brand, .section-nav__menu-toggle, .challenge-quick-links) { transition: none; }
 }
 
-.memory-favorites-dialog { width: min(760px, calc(100% - 24px)); }
+.memory-favorites-dialog { width: min(760px, calc(100% - 24px)); background: #fff; }
 .memory-favorites-dialog select { min-height: 44px; font: inherit; }
 .memory-favorites-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .memory-favorites-grid > button { min-width: 0; padding: 0; text-align: left; }

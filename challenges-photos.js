@@ -643,7 +643,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   favoritesDialog.id = 'guest-favorites-dialog';
   favoritesDialog.className = 'challenge-upload-dialog memory-favorites-dialog';
   favoritesDialog.setAttribute('aria-labelledby', 'guest-favorites-title');
-  favoritesDialog.innerHTML = '<div class="challenge-heading"><h3 id="guest-favorites-title">Guest favorites</h3><button type="button" class="dance-text-button">Close</button></div><label for="memory-sort">Browse by</label> <select id="memory-sort"><option value="favorites">Favorites</option><option value="challenge">Challenge</option></select><p class="dance-fine">Newest uploads first in each group. Tap a photo or video to open it.</p><div data-favorites-content></div>';
+  favoritesDialog.innerHTML = '<div class="challenge-heading"><h3 id="guest-favorites-title">Gallery</h3><button type="button" class="dance-text-button">Close</button></div><label for="memory-sort">Browse by</label> <select id="memory-sort"><option value="favorites">Favorites</option><option value="challenge">Challenge</option></select><p class="dance-fine">Newest uploads first in each group. Tap a photo or video to open it.</p><div data-favorites-content></div>';
   document.body.append(favoritesDialog);
   const favoritesSort = favoritesDialog.querySelector('select');
   const favoritesContent = favoritesDialog.querySelector('[data-favorites-content]');
