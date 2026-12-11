@@ -20,6 +20,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let onlyMine = false;
   let photobombs = [];
   let nominationsSupported = false;
+  let photoTags = null;
+  let viewedPhoto = null;
+  let savingTags = false;
   const viewer = document.createElement('dialog');
   viewer.className = 'challenge-photo-dialog';
   viewer.innerHTML = '<button type="button" class="dance-button">Close content</button><img alt=""><p></p>';
@@ -27,6 +30,42 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   viewer.querySelector('button').addEventListener('click', () => viewer.close());
   viewer.addEventListener('close', () => viewer.querySelector('iframe')?.remove());
   viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  const tagButton = document.createElement('button'); tagButton.type = 'button'; tagButton.className = 'dance-button'; tagButton.textContent = 'Tag people'; tagButton.hidden = true;
+  const tagNames = document.createElement('p');
+  const tagStatus = document.createElement('p'); tagStatus.className = 'dance-fine'; tagStatus.setAttribute('role', 'status');
+  viewer.append(tagNames, tagButton, tagStatus);
+  function showPhotoTags(metadata) {
+    viewedPhoto = metadata;
+    tagButton.hidden = !photoTags;
+    tagButton.disabled = savingTags;
+    tagNames.textContent = [metadata.friend, ...(photoTags?.[metadata.id] || [])].filter(Boolean).join(', ');
+    tagStatus.textContent = '';
+  }
+  tagButton.addEventListener('click', () => {
+    if (savingTags || !viewedPhoto || !requireIdentity()) return;
+    const target = viewedPhoto;
+    let selected = [];
+    guestPicker.open({ title: 'Tag people in this content', help: 'Choose people you recognize, then tap Done to save. Existing tags stay in place.', getSelected: () => selected,
+      onChange: names => { selected = names; }, onDone: async () => {
+        if (!selected.length) return;
+        savingTags = true; tagButton.disabled = true; tagStatus.textContent = 'Saving tags…';
+        try {
+          const body = new FormData();
+          Object.entries({ formType: 'challenge-photo-tags', photoId: target.id, guestName: getName(), names: JSON.stringify(selected) }).forEach(([key, value]) => body.set(key, value));
+          await fetch(endpoint, { method: 'POST', mode: 'no-cors', body, signal: AbortSignal.timeout(60000) });
+          let confirmed = false;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            render(await readFeed());
+            if (selected.every(name => (photoTags?.[target.id] || []).includes(name))) { confirmed = true; break; }
+            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 1200));
+          }
+          if (!confirmed) throw new Error('Tags could not be confirmed. Refresh the gallery before trying again.');
+          showPhotoTags(target); tagStatus.textContent = 'Tags saved for everyone to see.';
+        } catch (error) { tagStatus.textContent = error.message || 'Unable to save tags. Please refresh and try again.'; }
+        finally { savingTags = false; tagButton.disabled = false; }
+      }
+    });
+  });
   function saveOwnership() { localStorage.setItem(ownershipKey, JSON.stringify(ownership)); }
   const uploadDialog = document.createElement('dialog');
   uploadDialog.className = 'challenge-upload-dialog';
@@ -298,7 +337,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
           return;
         }
         if (!Array.isArray(data?.notes)) reject(new Error('The content gallery is temporarily unavailable.'));
-        else { deletionSupported = data.deletionSupported === true; videoSupported = data.videoSupported === true; nominationsSupported = Array.isArray(data.photobombs); photobombs = data.photobombs || []; votes = data.votes || null; resolve(data.notes); }
+        else { photoTags = data.photoTags || null; deletionSupported = data.deletionSupported === true; videoSupported = data.videoSupported === true; nominationsSupported = Array.isArray(data.photobombs); photobombs = data.photobombs || []; votes = data.votes || null; resolve(data.notes); }
       };
       script.onerror = () => { cleanup(); reject(new Error('The content gallery could not be reached.')); };
       const url = new URL(endpoint);
@@ -334,6 +373,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       link.type = 'button'; link.className = 'challenge-photo-open'; link.setAttribute('data-upload-id', metadata.id);
       link.setAttribute('aria-label', 'View photo with ' + metadata.friend);
       link.addEventListener('click', () => {
+        showPhotoTags(metadata);
         if (isVideo) {
           const frame = document.createElement('iframe');
           frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview?autoplay=1';
@@ -359,7 +399,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         const play = document.createElement('span'); play.className = 'challenge-video-play'; play.textContent = '▶ Play video'; link.append(play);
       }
       const caption = document.createElement('figcaption');
-      const credit = metadata.friend.trim() ? `${note.name || 'A guest'} · with ${metadata.friend}` : `Taken by ${note.name || 'A guest'}`;
+      const people = [metadata.friend.trim(), ...(photoTags?.[metadata.id] || [])].filter(Boolean).join(', ');
+      const credit = people ? `${note.name || 'A guest'} · with ${people}` : `Taken by ${note.name || 'A guest'}`;
       caption.textContent = `${credit}${metadata.caption ? ' · ' + metadata.caption : ''}`;
       figure.append(link, caption); grid.append(figure); count++;
       if (votes) {
@@ -493,6 +534,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
           const previewButton = document.createElement('button'); previewButton.type = 'button'; previewButton.className = 'dance-text-button';
           const isVideo = String(note.mediaType).startsWith('video/'); previewButton.textContent = isVideo ? '▶ Preview video' : 'Preview photo';
           previewButton.addEventListener('click', () => {
+            showPhotoTags(meta);
             viewer.querySelector('iframe')?.remove(); viewer.querySelector('img').hidden = isVideo;
             if (isVideo) {
               const frame = document.createElement('iframe'); frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview'; frame.title = 'Shared video'; frame.allowFullscreen = true; viewer.querySelector('button').after(frame);

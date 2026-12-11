@@ -1,4 +1,5 @@
 import { COMMENT_SHEET } from "../constants";
+import { listPublicChallengeTables } from "./feed";
 import { ensureSheet, getSheetByName, readRows, withSpreadsheetWriteLock } from "../util/sheets";
 
 const OWNERS = "Challenge Photo Owners";
@@ -7,6 +8,46 @@ const PREFIX = "Wedding Challenges / New-Friend Photo / ";
 const VOTES = "Challenge Photo Votes";
 const VOTE_HEADERS = ["Guest Key", "Photo Ids", "Revision"];
 const PHOTOBOMBS = "Challenge Photobombs";
+const TAGS = "Challenge Photo Tags";
+const TAG_HEADERS = ["Photo Id", "Guest Names"];
+export function getChallengePhotoTags() {
+  const available = availablePhotoIds();
+  const tags: Record<string, string[]> = {};
+  for (const row of readRows(TAGS)) {
+    const id = String(row["Photo Id"] || "");
+    if (!available.has(id)) continue;
+    try {
+      const names = JSON.parse(String(row["Guest Names"] || "[]"));
+      if (Array.isArray(names)) tags[id] = names.filter((name): name is string => typeof name === "string");
+    } catch { /* Ignore malformed saved tags. */ }
+  }
+  return tags;
+}
+export function addChallengePhotoTags(input: Record<string, unknown>) {
+  const id = photoId(input.photoId);
+  const encoded = String(input.names || "[]");
+  if (encoded.length > 20000) throw new Error("Choose fewer guests.");
+  const names: unknown = JSON.parse(encoded);
+  if (!Array.isArray(names) || !names.length || names.length > 150 || names.some(name => typeof name !== "string")) throw new Error("Choose guests from the guest list.");
+  const directory = new Map(listPublicChallengeTables().flatMap(table => table.guests).map(name => [guestKey(name), name]));
+  const selected = names.map(name => {
+    const canonical = directory.get(guestKey(name));
+    if (!canonical) throw new Error("Choose guests from the guest list.");
+    return canonical;
+  });
+  return withSpreadsheetWriteLock(() => {
+    if (!availablePhotoIds().has(id)) throw new Error("This content is no longer available.");
+    const merged = [...new Map([...(getChallengePhotoTags()[id] || []), ...selected].map(name => [guestKey(name), name])).values()];
+    const sheet = ensureSheet(TAGS, TAG_HEADERS);
+    const index = readRows(TAGS).findIndex(row => row["Photo Id"] === id);
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    const values: Record<string, string> = { "Photo Id": id, "Guest Names": JSON.stringify(merged) };
+    const cells = headers.map(header => values[header] || "");
+    if (index < 0) sheet.appendRow(cells);
+    else sheet.getRange(index + 2, 1, 1, cells.length).setValues([cells]);
+    return { ok: true, photoId: id, names: merged };
+  });
+}
 const PHOTOBOMB_HEADERS = ["Photo Id", "Nominated By", "Submitted At"];
 export function getChallengePhotobombs() {
   const available = availablePhotoIds();

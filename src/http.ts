@@ -7,7 +7,7 @@ import { completeWorkspaceTaskFromTextLink } from "./features/planner-v2";
 import { withSpreadsheetWriteLock } from "./util/sheets";
 import { PLANNER_BUILD_VERSION } from "./version";
 import { getChallengeNamesState, saveChallengeNames } from "./features/challenge-names";
-import { challengePhotoDeletionStatus, deleteChallengePhoto, getChallengePhotoVotes, saveChallengePhotoVotes, getChallengePhotobombs, nominateChallengePhotobomb } from "./features/challenge-photos";
+import { challengePhotoDeletionStatus, deleteChallengePhoto, getChallengePhotoVotes, saveChallengePhotoVotes, getChallengePhotobombs, nominateChallengePhotobomb, getChallengePhotoTags, addChallengePhotoTags } from "./features/challenge-photos";
 
 type RequestState = {
   __REQUEST_AUTH_TOKEN__?: string;
@@ -27,7 +27,7 @@ export function doGet(e?: GoogleAppsScript.Events.DoGet) {
     catch (_) { return publicFeedResponse({ ok: false, error: "The guest list is temporarily unavailable. Please try again." }, e); }
   }
   if (e?.parameter?.feed === "challenge-photos") {
-    return publicFeedResponse({ ...listPublicFeed(), deletionSupported: true, videoSupported: true, photobombs: getChallengePhotobombs(), votes: getChallengePhotoVotes(e.parameter.guestName) }, e);
+    return publicFeedResponse({ ...listPublicFeed(), deletionSupported: true, videoSupported: true, photoTags: getChallengePhotoTags(), photobombs: getChallengePhotobombs(), votes: getChallengePhotoVotes(e.parameter.guestName) }, e);
   }
   if (e?.parameter?.feed === "challenge-photo-status") {
     try { return publicFeedResponse(challengePhotoDeletionStatus(e.parameter.photoId), e); }
@@ -117,6 +117,12 @@ function escapeHtml(value: unknown) {
 }
 
 export function doPost(e?: GoogleAppsScript.Events.DoPost) {
+  if (e?.parameter?.formType === "challenge-photo-tags") {
+    try {
+      requireChallengeUploadGuest(e.parameter.guestName);
+      return jsonResponse(addChallengePhotoTags(e.parameter), e);
+    } catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to save tags." }, e); }
+  }
   if (e?.parameter?.formType === "challenge-photobomb") {
     try {
       const guest = requireChallengeUploadGuest(e.parameter.guestName);
