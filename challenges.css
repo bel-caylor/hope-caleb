@@ -157,3 +157,6 @@
 
 .page-challenges .challenge-quick-links[hidden] { display: none; }
 .challenge-signed-in-name { margin-right: auto; align-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
+
+/* Clip horizontal overflow without creating a scroll container around the sticky toolbar. */
+body.page-challenges { overflow-x: clip; }
