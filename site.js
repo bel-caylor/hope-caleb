@@ -1,3 +1,15 @@
+// Keep one accordion open at each nesting level, including dynamically added ones.
+document.addEventListener("toggle", (event) => {
+  const opened = event.target;
+  if (!opened.matches("details") || !opened.open) return;
+  const parentAccordion = opened.parentElement.closest("details");
+  document.querySelectorAll("details[open]").forEach((other) => {
+    if (other !== opened && other.parentElement.closest("details") === parentAccordion) {
+      other.open = false;
+    }
+  });
+}, true);
+
 // Shared guest identity fields for RSVP, schedule, travel, voting, and activities.
 function guestNameFields() {
   return '<div class="rsvp-form-grid guest-name-fields"><label class="rsvp-field"><span>First name</span><input type="text" name="firstName" autocomplete="given-name" required maxlength="100"></label><label class="rsvp-field"><span>Last name</span><input type="text" name="lastName" autocomplete="family-name" required maxlength="100"></label></div>';
