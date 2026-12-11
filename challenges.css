@@ -157,10 +157,11 @@
 
 /* The memories toolbar stays available throughout every activity panel. */
 .page-challenges .challenge-quick-links { position: sticky; top: var(--challenge-links-top, 0px); z-index: 19; margin: 0; padding: 8px max(16px, calc((100% - 836px) / 2)); background: #edf0e4; border-bottom: 1px solid var(--line); }
-.challenge-tabs { display: flex; gap: 0; padding-top: 0; padding-bottom: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
-.challenge-tabs a { flex: 1; min-width: 0; padding: 16px 8px; text-align: center; color: var(--wine); font: inherit; font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
-.challenge-tabs a[aria-selected="true"] { border-bottom-color: var(--wine); background: #eee2de; }
-.challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
+.challenge-tabs { display: flex; gap: 8px; padding-top: 8px; padding-bottom: 12px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.challenge-tabs a { flex: 1; min-width: 0; min-height: 44px; padding: 12px 8px; text-align: center; color: var(--wine); background: var(--white); font: inherit; font-weight: 700; text-decoration: none; border: 2px solid var(--wine); border-radius: 8px; cursor: pointer; box-shadow: 0 2px 0 rgba(76, 24, 30, .14); }
+.challenge-tabs a:hover { background: #eee2de; }
+.challenge-tabs a[aria-selected="true"] { color: var(--white); background: var(--wine); box-shadow: none; }
+.challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: var(--paper); transition: transform 180ms ease; }
 .challenge-scroll-nav.is-scroll-hidden { transform: translateY(-100%); pointer-events: none; }
 .challenge-scroll-nav:has(:focus-visible) { transform: none; pointer-events: auto; }
