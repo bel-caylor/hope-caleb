@@ -6,6 +6,25 @@ const HEADERS = ["Photo Id", "Delete Token Hash", "Drive File Id", "Deleted At"]
 const PREFIX = "Wedding Challenges / New-Friend Photo / ";
 const VOTES = "Challenge Photo Votes";
 const VOTE_HEADERS = ["Guest Key", "Photo Ids", "Revision"];
+const PHOTOBOMBS = "Challenge Photobombs";
+const PHOTOBOMB_HEADERS = ["Photo Id", "Nominated By", "Submitted At"];
+export function getChallengePhotobombs() {
+  const available = availablePhotoIds();
+  return [...new Set(readRows(PHOTOBOMBS).map(row => String(row["Photo Id"] || "")).filter(id => available.has(id)))];
+}
+export function nominateChallengePhotobomb(input: Record<string, unknown>) {
+  const id = photoId(input.photoId);
+  return withSpreadsheetWriteLock(() => {
+    if (!availablePhotoIds().has(id)) throw new Error("This photo or video is no longer available. Refresh the gallery.");
+    if (!getChallengePhotobombs().includes(id)) {
+      const sheet = ensureSheet(PHOTOBOMBS, PHOTOBOMB_HEADERS);
+      const values: Record<string, string> = { "Photo Id": id, "Nominated By": "'" + String(input.guestName || ""), "Submitted At": new Date().toISOString() };
+      const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+      sheet.appendRow(headers.map(header => values[header] || ""));
+    }
+    return { ok: true, photoId: id };
+  });
+}
 const supportedMedia = (value: unknown) => /^(image\/(jpeg|png|webp|heic|heif)|video\/(mp4|webm))$/.test(String(value || ""));
 const guestKey = (value: unknown) => String(value || "").normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 function availablePhotoIds() {
