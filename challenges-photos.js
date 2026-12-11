@@ -560,7 +560,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     const mine = all.filter(e => /^[a-f0-9]{64}$/.test(e.feed.ownership[e.meta.id]?.token || '') && String(e.feed.ownership[e.meta.id]?.name).trim().toLocaleLowerCase() === String(e.feed.getName()).trim().toLocaleLowerCase());
     uploadsSlider.replaceChildren();
     uploadsStatus.textContent = mine.length ? `${mine.length} ${mine.length === 1 ? 'upload' : 'uploads'} · Swipe or use Previous and Next. Tap content to open it.` : 'No uploads found for your name in this browser. Use the browser you uploaded from.';
-    const labels = { introduction: 'Introduction / Group', hola: 'Language greeting', 'new-photo': 'New friends' };
+    const labels = { introduction: 'Group photo', hola: 'Language greeting', 'new-photo': 'New friends', 'live-music': 'Live music' };
     for (const entry of mine) {
       const card = document.createElement('figure');
       const open = document.createElement('button'); open.type = 'button'; open.className = 'challenge-photo-open';

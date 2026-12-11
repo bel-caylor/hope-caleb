@@ -2,9 +2,10 @@
   "use strict";
   document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
   const activities = [
-    { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction / Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then share a group photo or a short video together.', fields: [], action: 'Share content' },
+    { id: 'new-photo', timing: 'cocktail', title: 'New Friend Photo', description: 'Ask someone you just met to take a photo or record a short video together, then share it here.', fields: [], action: 'Share content' },
     { id: 'hola', timing: 'cocktail', title: 'Say Hello to Someone in Another Language', description: 'Say hello to someone in a language other than your native language, then share a photo or a short video together. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Share content' },
-    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo or record a short video together, then share it here.', fields: [], action: 'Share content' },
+    { id: 'introduction', timing: 'cocktail', title: 'Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then share a group photo or a short video together.', fields: [], action: 'Share content' },
+    { id: 'live-music', timing: 'cocktail', title: 'Capture the Live Music', description: 'Snap a photo or record a short video of the band bringing the celebration to life, then share it here.', fields: [], action: 'Share content' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Tap Choose guests beside a category to open the guest checklist. Sort by first name or table, then check the people you discover fit that category. Tap Done to return to your list and share your totals automatically. Keep adding names throughout the evening.', fields: [] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit different tables and join the conversation. Use an extra chair at the end if one is available. Tap Choose guests to check off the people you talked to at other tables and watch your running total grow.', fields: [] },
@@ -127,7 +128,7 @@
       } });
       return;
     }
-    if (['new-photo', 'introduction', 'hola'].includes(a.id)) {
+    if (['new-photo', 'introduction', 'hola', 'live-music'].includes(a.id)) {
       window.initChallengePhotos({ details, form, challengeId: a.id, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
         persist(`${a.title} completed.`);
