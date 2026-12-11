@@ -108,10 +108,11 @@
     details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i || a.multiline ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i || a.multiline ? 600 : 100}" required ${i || a.multiline ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
     document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
     if (a.rules) {
+      const photoPrompt = details.querySelector('p');
       a.rules.forEach(rule => {
         const paragraph = document.createElement('p');
         paragraph.textContent = rule;
-        details.insertBefore(paragraph, details.querySelector('form'));
+        details.insertBefore(paragraph, photoPrompt);
       });
     }
     if (a.phrase) {
