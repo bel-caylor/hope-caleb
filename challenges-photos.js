@@ -249,10 +249,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   retry.addEventListener('click', () => { pending = null; retry.hidden = true; form.requestSubmit(); });
   const gallery = document.createElement('section');
   gallery.className = 'challenge-photo-gallery-section';
-  gallery.setAttribute('aria-labelledby', 'friend-gallery-title');
-  gallery.innerHTML = `<h3 id="friend-gallery-title">New friends, new memories</h3><p class="dance-fine">You can delete content you upload from this browser. Keep this browser’s saved data to retain that option.</p><button type="button" class="dance-text-button">Refresh content</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
-  gallery.innerHTML = gallery.innerHTML.replaceAll('friend-gallery-title', `${challengeId}-gallery-title`);
-  gallery.setAttribute('aria-labelledby', `${challengeId}-gallery-title`);
+  gallery.innerHTML = `<button type="button" class="dance-text-button">Refresh content</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
+  gallery.id = `${challengeId}-gallery-title`;
+  gallery.setAttribute('aria-label', 'Shared photos and videos');
   details.append(gallery);
   const galleryStatus = gallery.querySelector('[role="status"]');
   const grid = gallery.querySelector('.challenge-photo-gallery');
@@ -277,13 +276,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   window.addEventListener('resize', updateBrowse);
   grid.addEventListener('keydown', event => { if (event.target === grid && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); moveGallery(event.key === 'ArrowLeft' ? -1 : 1); } });
   const refresh = gallery.querySelector('button');
-  const filter = document.createElement('button');
-  filter.type = 'button'; filter.className = 'dance-text-button'; filter.textContent = 'My uploads'; filter.setAttribute('aria-pressed', 'false');
-  refresh.after(filter);
   const voteStatus = document.createElement('p');
   voteStatus.className = 'dance-fine'; voteStatus.setAttribute('role', 'status');
   grid.before(voteStatus);
-  filter.addEventListener('click', () => { if (!requireIdentity()) return; onlyMine = !onlyMine; filter.setAttribute('aria-pressed', String(onlyMine)); render(lastNotes); });
   let previewUrl;
   let busy = false;
   let loading;
@@ -313,7 +308,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; filter.setAttribute("aria-pressed", "true"); await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); filter.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     const scrollPosition = grid.scrollLeft;
     const focusedVote = grid.contains(document.activeElement) ? document.activeElement?.dataset.photoId : null;
@@ -463,7 +458,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     } catch (error) { galleryStatus.textContent = error.message; }
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
-  refresh.addEventListener('click', loadGallery);
+  refresh.addEventListener('click', () => { onlyMine = false; void loadGallery(); });
+  window.addEventListener('challenge-refresh-galleries', event => { event.detail.tasks.push(loadGallery()); });
   void loadGallery();
   details.addEventListener('toggle', event => { if (event.target !== details) return; if (details.open) { void loadGallery(); updateBrowse(); } else stopCamera(); });
   window.addEventListener('challenge-identity-ready', async () => {
@@ -594,6 +590,16 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       slider.append(card);
     }
   }
+  const refreshAll = document.querySelector('#challenge-refresh-content');
+  refreshAll.addEventListener('click', async () => {
+    refreshAll.disabled = true; refreshAll.setAttribute('aria-busy', 'true');
+    try {
+      const tasks = [];
+      window.dispatchEvent(new CustomEvent('challenge-refresh-galleries', { detail: { tasks } }));
+      await Promise.all(tasks);
+    }
+    finally { refreshAll.disabled = false; refreshAll.removeAttribute('aria-busy'); }
+  });
   window.addEventListener('challenge-gallery-update', event => { feeds.set(event.detail.challengeId, event.detail); paint(); });
   document.querySelectorAll('[data-memory-panel]').forEach(button => button.addEventListener('click', () => {
     if (button.dataset.memoryPanel === 'uploads' && window.requireChallengeIdentity && !window.requireChallengeIdentity()) return;
