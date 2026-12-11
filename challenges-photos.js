@@ -318,7 +318,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   grid.addEventListener('keydown', event => { if (event.target === grid && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); moveGallery(event.key === 'ArrowLeft' ? -1 : 1); } });
   const voteStatus = document.createElement('p');
   voteStatus.className = 'dance-fine'; voteStatus.setAttribute('role', 'status');
-  grid.before(voteStatus);
+  grid.after(voteStatus);
   let previewUrl;
   let busy = false;
   let loading;
