@@ -1,5 +1,8 @@
 .challenge-band { padding: 32px max(16px, calc((100% - 836px) / 2)); scroll-margin-top: 80px; }
 .challenge-intro, #after-dinner { background: #edf0e4; }
+.challenge-intro-moments { list-style: none; margin: 16px 0; padding: 0; font-size: 1.125rem; line-height: 1.6; }
+.challenge-intro-moments li { display: flex; align-items: baseline; gap: 12px; margin: 8px 0; }
+.challenge-intro-moments li > span { flex: 0 0 1.5em; text-align: center; }
 .challenge-progress { background: #fff; }
 #dinner { background: var(--paper); }
 #cocktail { background: #eee2de; }
