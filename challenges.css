@@ -144,6 +144,8 @@
 .memory-slider img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .memory-slider span { display: block; font-size: .85rem; }
 .memory-uploads-dialog { width: min(760px, calc(100% - 24px)); }
+.memory-uploads-dialog .photo-navigation { display: flex; align-items: center; gap: 16px; }
+.memory-uploads-dialog [data-upload-next] { margin-left: auto; }
 .memory-uploads-slider { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
 .memory-uploads-slider > figure { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
 .memory-uploads-slider .challenge-photo-open { display: block; width: 100%; }
