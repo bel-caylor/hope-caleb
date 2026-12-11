@@ -6,6 +6,7 @@ import { completeWorkspaceTaskFromTextLink } from "./features/planner-v2";
 import { withSpreadsheetWriteLock } from "./util/sheets";
 import { PLANNER_BUILD_VERSION } from "./version";
 import { getChallengeNamesState, saveChallengeNames } from "./features/challenge-names";
+import { challengePhotoDeletionStatus, deleteChallengePhoto, getChallengePhotoVotes, saveChallengePhotoVotes } from "./features/challenge-photos";
 
 type RequestState = {
   __REQUEST_AUTH_TOKEN__?: string;
@@ -20,6 +21,13 @@ function include(filename: string) {
 }
 
 export function doGet(e?: GoogleAppsScript.Events.DoGet) {
+  if (e?.parameter?.feed === "challenge-photos") {
+    return publicFeedResponse({ ...listPublicFeed(), deletionSupported: true, videoSupported: true, votes: getChallengePhotoVotes(e.parameter.guestName) }, e);
+  }
+  if (e?.parameter?.feed === "challenge-photo-status") {
+    try { return publicFeedResponse(challengePhotoDeletionStatus(e.parameter.photoId), e); }
+    catch (_) { return publicFeedResponse({ ok: false, error: "Unable to check the photo deletion." }, e); }
+  }
   if (e?.parameter?.feed === "challenge-names") {
     try { return publicFeedResponse(getChallengeNamesState(String(e.parameter.guestName || ""), e.parameter.tables === "1"), e); }
     catch (_) { return publicFeedResponse({ ok: false, error: "The challenge lists are temporarily unavailable." }, e); }
@@ -104,6 +112,14 @@ function escapeHtml(value: unknown) {
 }
 
 export function doPost(e?: GoogleAppsScript.Events.DoPost) {
+  if (e?.parameter?.formType === "challenge-photo-votes") {
+    try { return jsonResponse(saveChallengePhotoVotes(e.parameter), e); }
+    catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to save votes." }, e); }
+  }
+  if (e?.parameter?.formType === "challenge-photo-delete") {
+    try { return jsonResponse(deleteChallengePhoto(e.parameter), e); }
+    catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to delete the photo." }, e); }
+  }
   if (e?.parameter?.formType === "challenge-names") {
     try { return jsonResponse(saveChallengeNames(e.parameter), e); }
     catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to save your lists." }, e); }

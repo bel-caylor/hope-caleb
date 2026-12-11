@@ -12,6 +12,7 @@ import {
   TABLE_NUMBER_SHEET
 } from "../constants";
 import { TABLES_SHEET } from "../constants";
+import { prepareChallengePhotoOwner, recordChallengePhotoOwner } from "./challenge-photos";
 import { getGuestSchedulePhoto } from "./planner-v2";
 import { getGuestLodging, getGuestSchedule } from "./guest-schedule";
 import { requirePlannerAccess, requireScriptEditorAccess } from "../auth";
@@ -304,6 +305,7 @@ function savePublicSubmissionLocked(rawParams: Record<string, unknown> | undefin
   }
 
   if (isCommentSubmission(data)) {
+    const photoOwner = prepareChallengePhotoOwner(data);
     const sheet = ensureSheet(COMMENT_SHEET, COMMENT_HEADERS);
     sheet.appendRow([
       data.submittedAt || new Date().toISOString(),
@@ -319,6 +321,10 @@ function savePublicSubmissionLocked(rawParams: Record<string, unknown> | undefin
     SpreadsheetApp.flush();
 
     const media = saveMediaFile(data);
+    if (photoOwner) {
+      if (!media.url) throw new Error(media.error || "The photo could not be saved.");
+      recordChallengePhotoOwner(photoOwner, media.url);
+    }
     sheet.getRange(row, 4, 1, 4).setValues([[
       media.url || "",
       media.type || data.mediaType || "",

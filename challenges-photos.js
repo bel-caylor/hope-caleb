@@ -12,6 +12,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   } catch { /* A clear message is shown before uploading if ownership cannot be saved. */ }
   const sameName = (a, b) => String(a || '').trim().toLocaleLowerCase() === String(b || '').trim().toLocaleLowerCase();
   let deletionSupported = false;
+  let videoSupported = false;
   let deletingPhoto = null;
   let votes = null;
   let voting = false;
@@ -19,31 +20,32 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let onlyMine = false;
   const viewer = document.createElement('dialog');
   viewer.className = 'challenge-photo-dialog';
-  viewer.innerHTML = '<button type="button" class="dance-button">Close photo</button><img alt=""><p></p>';
+  viewer.innerHTML = '<button type="button" class="dance-button">Close content</button><img alt=""><p></p>';
   document.body.append(viewer);
   viewer.querySelector('button').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => viewer.querySelector('iframe')?.remove());
   viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
   function saveOwnership() { localStorage.setItem(ownershipKey, JSON.stringify(ownership)); }
   const button = form.querySelector('[type="submit"]');
   const controls = document.createElement('div');
   controls.className = 'challenge-photo-controls';
-  controls.innerHTML = `<details class="photo-step" open><summary>1. Take a photo <small>Use your camera</small></summary><div class="photo-step-body"><div class="challenge-actions"><button type="button" class="dance-button" id="friend-camera-start">Take a photo</button><button type="button" class="dance-text-button" id="friend-camera-retake" hidden>Retake photo</button></div>
+  controls.innerHTML = `<details class="photo-step" open><summary>1. Take a photo <small>Use your camera</small></summary><div class="photo-step-body"><div class="challenge-actions"><button type="button" class="dance-button" id="friend-camera-start">Take a photo</button><button type="button" class="dance-text-button" id="friend-camera-retake" hidden>Retake content</button></div>
     <div id="friend-camera" class="challenge-camera" hidden>
       <video id="friend-camera-video" autoplay muted playsinline aria-label="Live camera preview"></video>
       <div class="challenge-actions"><button type="button" class="dance-button" id="friend-camera-capture" disabled>Capture photo</button><button type="button" class="dance-text-button" id="friend-camera-flip">Switch camera</button><button type="button" class="dance-text-button" id="friend-camera-close">Close camera</button></div>
     </div>
     <p id="friend-camera-status" class="dance-fine" role="status"></p>
     </div></details>
-    <details class="photo-step"><summary>2. Upload a photo <small>Choose from your phone instead</small></summary><div class="photo-step-body"><label for="friend-photo">Choose a photo<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><p class="dance-fine">Take a photo or choose one from your phone. Up to 10 MB. Nothing is shared until you tap Share photo.</p></div></details>
-    <details class="photo-step"><summary>3. Tag guests <small>Who&#8217;s in your photo?</small></summary><div class="photo-step-body"><div class="challenge-name-choice"><p>Who&#8217;s in your photo?</p><p id="friend-photo-names" class="challenge-selected-names">No guests selected yet.</p><button type="button" class="dance-button" id="friend-photo-choose">Choose guests</button></div></div></details>
+    <details class="photo-step"><summary>2. Upload a photo <small>Choose from your phone instead</small></summary><div class="photo-step-body"><label for="friend-photo">Choose a photo<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><p class="dance-fine">Take a photo or choose one from your phone. Up to 10 MB. Nothing is shared until you tap Share content.</p></div></details>
+    <details class="photo-step"><summary>3. Tag guests <small>Who&#8217;s in your content?</small></summary><div class="photo-step-body"><div class="challenge-name-choice"><p>Who&#8217;s in your content?</p><p id="friend-photo-names" class="challenge-selected-names">No guests selected yet.</p><button type="button" class="dance-button" id="friend-photo-choose">Choose guests</button></div></div></details>
     <details class="photo-step"><summary>4. Add a caption <small>Optional &#183; funny is welcome</small></summary><div class="photo-step-body"><label for="friend-caption">Your caption (optional)<textarea id="friend-caption" maxlength="300" rows="2" placeholder="Give this moment a caption…"></textarea></label></div></details>
-    <details class="photo-step"><summary>5. Share your photo <small>Review &amp; share</small></summary><div class="photo-step-body" data-photo-share><img id="friend-photo-preview" class="challenge-photo-preview" alt="Selected photo preview" hidden><p class="dance-fine">Review your photo before sharing. Taking a photo does not upload it or save it to your phone.</p>
-    <p class="dance-fine">Ask everyone pictured before sharing. Photos and names will be visible to other guests in this gallery and stored in the couple’s shared photo collection. </p></div></details>`;
+    <details class="photo-step"><summary>5. Share your photo <small>Review &amp; share</small></summary><div class="photo-step-body" data-photo-share><img id="friend-photo-preview" class="challenge-photo-preview" alt="Selected photo preview" hidden><p class="dance-fine">Review your photo or video before sharing. Capturing content does not upload it or save it to your phone.</p>
+    <p class="dance-fine">Ask everyone pictured or recorded before sharing. Photos, videos, and names will be visible to other guests in this gallery and stored in the couple’s shared content collection. </p></div></details>`;
   // Give each challenge its own accessible controls and gallery.
   controls.innerHTML = controls.innerHTML.replaceAll('friend-', `${challengeId}-friend-`);
   const findControl = selector => controls.querySelector(selector.replaceAll('friend-', `${challengeId}-friend-`));
   form.prepend(controls);
-  const labels = ['Add a photo', 'Tag people (optional)', 'Add a caption', 'Review & share'];
+  const labels = ['Add content', 'Tag people (optional)', 'Add a caption', 'Review & share'];
   const oldSteps = [...controls.querySelectorAll('.photo-step')];
   const steps = oldSteps.map((step, i) => {
     const panel = document.createElement('section'); panel.className = 'photo-step';
@@ -66,6 +68,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     guide.textContent = `Step ${currentStep + 1} of 4 · ${labels[currentStep]}`;
   };
   const openStep = index => {
+    videoPreview.pause();
     currentStep = index; paintStep();
     if (index !== 0) stopCamera();
     headings[index].focus();
@@ -73,7 +76,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const addNav = (index, nextLabel, nextIndex) => {
     const nav = document.createElement('div'); nav.className = 'challenge-actions photo-navigation';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'dance-text-button';
-    back.textContent = index === 1 ? '\u2190 Change photo' : '\u2190 Back'; back.addEventListener('click', () => openStep(index - 1));
+    back.textContent = index === 1 ? '\u2190 Change content' : '\u2190 Back'; back.addEventListener('click', () => openStep(index - 1));
     nav.append(back);
     if (nextLabel) {
       const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-text-button photo-next-link';
@@ -96,11 +99,15 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   friendButton.setAttribute('aria-haspopup', 'dialog');
   friendButton.addEventListener('click', () => {
     stopCamera();
-    return guestPicker.open({ title: "Who is in your photo?", getSelected: () => selectedFriends, onChange: names => {
+    return guestPicker.open({ title: "Who is in your content?", getSelected: () => selectedFriends, onChange: names => {
       selectedFriends = names; friendNames.textContent = names.length ? names.join(', ') : 'No guests selected yet.'; updateReview();
     } });
   });
   const preview = share.querySelector('img');
+  const videoPreview = document.createElement('video');
+  videoPreview.className = 'challenge-photo-preview'; videoPreview.controls = true; videoPreview.playsInline = true; videoPreview.hidden = true;
+  preview.after(videoPreview);
+  button.textContent = 'Share content';
   const prompts = document.createElement('div'); prompts.className = 'photo-share-prompts';
   const tagPrompt = document.createElement('button'); tagPrompt.type = 'button'; tagPrompt.className = 'dance-text-button';
   const captionPrompt = document.createElement('button'); captionPrompt.type = 'button'; captionPrompt.className = 'dance-text-button';
@@ -108,7 +115,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   tagPrompt.addEventListener('click', () => { openStep(1); friendButton.focus(); });
   captionPrompt.addEventListener('click', () => { openStep(2); captionInput.focus(); });
   const updateReview = () => {
-    tagPrompt.textContent = selectedFriends.length ? `Tagged: ${selectedFriends.join(', ')} · Edit` : 'Tag people in this photo (optional)';
+    tagPrompt.textContent = selectedFriends.length ? `Tagged: ${selectedFriends.join(', ')} · Edit` : 'Tag people in this content (optional)';
     captionPrompt.textContent = captionInput.value.trim() ? `Caption: ${captionInput.value.trim()} · Edit` : 'Add a caption (optional)';
 
   };
@@ -126,6 +133,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let cameraRequest = 0;
   let facingMode = 'environment';
   function stopCamera() {
+    clipRecorder?.cancel();
     cameraRequest++;
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null; video.srcObject = null;
@@ -158,14 +166,24 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     }
   }
   function showPhoto(file) {
+    videoPreview.pause(); videoPreview.removeAttribute('src'); videoPreview.hidden = true;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     selectedPhoto = file;
-    previewUrl = URL.createObjectURL(file); preview.src = previewUrl; preview.hidden = false;
+    previewUrl = URL.createObjectURL(file);
+    const isVideo = file.type.startsWith('video/');
+    preview.hidden = isVideo; videoPreview.hidden = !isVideo;
+    if (isVideo) videoPreview.src = previewUrl; else preview.src = previewUrl;
     retake.hidden = false; fileInput.setCustomValidity('');
     updateReview(); openStep(1);
   }
+  let clipRecorder = null;
+  clipRecorder = createChallengeClipRecorder(steps[0].firstElementChild, {
+    beforeOpen: stopCamera,
+    isBusy: () => busy,
+    onReady(file) { fileInput.value = ''; showPhoto(file); cameraStatus.textContent = 'Video recorded. Preview it before sharing.'; }
+  });
   startCamera.addEventListener('click', openCamera);
-  retake.addEventListener('click', () => { openStep(0); void openCamera(); });
+  retake.addEventListener('click', () => { openStep(0); videoPreview.pause(); if (!selectedPhoto?.type.startsWith('video/')) void openCamera(); });
   flip.addEventListener('click', () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; void openCamera(); });
   closeCamera.addEventListener('click', () => { stopCamera(); cameraStatus.textContent = ''; startCamera.focus(); });
   video.addEventListener('loadeddata', () => { if (stream && !busy) capture.disabled = !video.videoWidth; });
@@ -204,7 +222,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const gallery = document.createElement('section');
   gallery.className = 'challenge-photo-gallery-section';
   gallery.setAttribute('aria-labelledby', 'friend-gallery-title');
-  gallery.innerHTML = `<h3 id="friend-gallery-title">New friends, new memories</h3><p class="dance-fine">You can delete photos you upload from this browser. Keep this browser’s saved data to retain that option.</p><button type="button" class="dance-text-button">Refresh photos</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
+  gallery.innerHTML = `<h3 id="friend-gallery-title">New friends, new memories</h3><p class="dance-fine">You can delete content you upload from this browser. Keep this browser’s saved data to retain that option.</p><button type="button" class="dance-text-button">Refresh content</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
   gallery.innerHTML = gallery.innerHTML.replaceAll('friend-gallery-title', `${challengeId}-gallery-title`);
   gallery.setAttribute('aria-labelledby', `${challengeId}-gallery-title`);
   details.append(gallery);
@@ -227,7 +245,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const callback = 'challengePhotos_' + requestId().replaceAll('-', '');
       const script = document.createElement('script');
       const cleanup = () => { clearTimeout(timer); script.remove(); delete window[callback]; };
-      const timer = setTimeout(() => { cleanup(); reject(new Error('The photo gallery could not be reached. Please refresh photos.')); }, 25000);
+      const timer = setTimeout(() => { cleanup(); reject(new Error('The content gallery could not be reached. Please refresh photos.')); }, 25000);
       window[callback] = data => {
         cleanup();
         if (kind === 'challenge-photo-status') {
@@ -235,10 +253,10 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
           else reject(new Error('The photo deletion could not be confirmed. Refresh the gallery before trying again.'));
           return;
         }
-        if (!Array.isArray(data?.notes)) reject(new Error('The photo gallery is temporarily unavailable.'));
-        else { deletionSupported = data.deletionSupported === true; votes = data.votes || null; resolve(data.notes); }
+        if (!Array.isArray(data?.notes)) reject(new Error('The content gallery is temporarily unavailable.'));
+        else { deletionSupported = data.deletionSupported === true; videoSupported = data.videoSupported === true; votes = data.votes || null; resolve(data.notes); }
       };
-      script.onerror = () => { cleanup(); reject(new Error('The photo gallery could not be reached.')); };
+      script.onerror = () => { cleanup(); reject(new Error('The content gallery could not be reached.')); };
       const url = new URL(endpoint);
       Object.entries({ feed: kind, photoId, guestName: getName(), callback, check: Date.now() }).forEach(([key, value]) => url.searchParams.set(key, value));
       script.src = url.href;
@@ -248,11 +266,11 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   function render(notes) {
     lastNotes = notes;
     window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { details.open = true; onlyMine = true; filter.setAttribute("aria-pressed", "true"); await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); filter.focus({ preventScroll: true }); } } }));
-    voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per photo. Tap a voted photo’s button to undo.` : 'Voting will be available when the updated photo service is connected.';
+    voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     grid.replaceChildren();
     let count = 0;
     for (const note of notes) {
-      if (!String(note.comment || '').startsWith(prefix) || !String(note.mediaType || '').startsWith('image/')) continue;
+      if (!String(note.comment || '').startsWith(prefix) || !/^(image|video)\//.test(String(note.mediaType || ''))) continue;
       let metadata;
       try { metadata = JSON.parse(note.comment.slice(prefix.length)); } catch { continue; }
       if ((metadata.challenge || 'new-photo') !== challengeId) continue;
@@ -266,10 +284,20 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
       if (!id || !/^[\w-]+$/.test(id)) continue;
       const figure = document.createElement('figure');
+      const isVideo = String(note.mediaType).startsWith('video/');
       const link = document.createElement('button');
       link.type = 'button'; link.className = 'challenge-photo-open';
       link.setAttribute('aria-label', 'View photo with ' + metadata.friend);
       link.addEventListener('click', () => {
+        if (isVideo) {
+          const frame = document.createElement('iframe');
+          frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview';
+          frame.title = 'Shared video'; frame.allow = 'fullscreen'; frame.allowFullscreen = true;
+          viewer.querySelector('iframe')?.remove(); viewer.querySelector('img').hidden = true;
+          viewer.querySelector('button').after(frame);
+          viewer.querySelector('p').textContent = caption.textContent; viewer.showModal(); return;
+        }
+        viewer.querySelector('iframe')?.remove(); viewer.querySelector('img').hidden = false;
         viewer.querySelector('img').src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1600';
         viewer.querySelector('img').alt = image.alt;
         viewer.querySelector('p').textContent = caption.textContent;
@@ -279,8 +307,12 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       image.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800';
       image.alt = 'New-friend photo with ' + metadata.friend;
       image.loading = 'lazy';
-      image.addEventListener('error', () => { image.hidden = true; link.textContent = 'Open shared photo'; });
+      image.addEventListener('error', () => { image.hidden = true; link.textContent = isVideo ? '▶ Play shared video' : 'Open shared photo'; });
       link.append(image);
+      if (isVideo) {
+        link.setAttribute('aria-label', 'Play video with ' + metadata.friend);
+        const play = document.createElement('span'); play.className = 'challenge-video-play'; play.textContent = '▶ Play video'; link.append(play);
+      }
       const caption = document.createElement('figcaption');
       caption.textContent = `${note.name || 'A guest'} · with ${metadata.friend}${metadata.caption ? ' · ' + metadata.caption : ''}`;
       figure.append(link, caption); grid.append(figure); count++;
@@ -290,34 +322,34 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         vote.type = 'button'; vote.className = 'dance-button challenge-photo-vote';
         vote.textContent = `${selected ? 'Undo vote' : 'Vote'} · ${votes.counts[metadata.id] || 0}`;
         vote.setAttribute('aria-pressed', String(selected));
-        vote.setAttribute('aria-label', `${selected ? 'Undo vote for' : 'Vote for'} photo with ${metadata.friend}. ${votes.counts[metadata.id] || 0} votes`);
+        vote.setAttribute('aria-label', `${selected ? 'Undo vote for' : 'Vote for'} content with ${metadata.friend}. ${votes.counts[metadata.id] || 0} votes`);
         vote.disabled = voting || (!selected && votes.selected.length >= 3);
         vote.addEventListener('click', () => saveVote(metadata.id)); figure.append(vote);
       }
       const owner = ownership[metadata.id];
       if (deletionSupported && /^[a-f0-9]{64}$/.test(owner?.token || '') && sameName(owner.name, getName())) {
-        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete photo';
-        remove.setAttribute('aria-label', `Delete your photo with ${metadata.friend}`);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete content';
+        remove.setAttribute('aria-label', `Delete your content with ${metadata.friend}`);
         remove.disabled = Boolean(deletingPhoto);
         remove.addEventListener('click', () => deletePhoto(metadata.id, remove)); figure.append(remove);
       }
     }
-    galleryStatus.textContent = count ? `${count} ${onlyMine ? 'of your' : 'shared'} ${count === 1 ? 'photo' : 'photos'}` : onlyMine ? 'No uploads saved for your name in this browser yet.' : 'Be the first to share a photo for this challenge.';
-    if (pending && notes.some(note => note.comment === pending.comment && note.mediaName === pending.fileName && note.mediaUrl && String(note.mediaType).startsWith('image/'))) {
+    galleryStatus.textContent = count ? `${count} ${onlyMine ? 'of your' : 'shared'} ${count === 1 ? 'item' : 'items'}` : onlyMine ? 'No uploads saved for your name in this browser yet.' : 'Be the first to share a photo or video for this challenge.';
+    if (pending && notes.some(note => note.comment === pending.comment && note.mediaName === pending.fileName && note.mediaUrl && /^(image|video)\//.test(String(note.mediaType)))) {
       pending = null;
       retry.hidden = true;
-      form.reset(); preview.hidden = true; openStep(0);
+      form.reset(); preview.hidden = true; videoPreview.pause(); videoPreview.removeAttribute('src'); videoPreview.hidden = true; openStep(0);
       selectedFriends = []; friendNames.textContent = 'No guests selected yet.';
       selectedPhoto = null; updateReview(); retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
-      feedback.textContent = 'Photo saved! It’s now in the gallery below.';
+      feedback.textContent = 'Content saved! It’s now in the gallery below.';
       onComplete();
     }
   }
   async function loadGallery() {
     if (loading) return loading;
     refresh.disabled = true;
-    galleryStatus.textContent = 'Loading photos…';
+    galleryStatus.textContent = 'Loading content…';
     loading = (async () => {
       try { render(await readFeed()); }
       catch (error) { galleryStatus.textContent = error.message; }
@@ -344,20 +376,20 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         if (votes?.revision === revision) { confirmed = true; break; }
         await new Promise(resolve => setTimeout(resolve, 1200));
       }
-      if (!confirmed) throw new Error('Your vote could not be confirmed. Refresh photos before trying again.');
+      if (!confirmed) throw new Error('Your vote could not be confirmed. Refresh content before trying again.');
       galleryStatus.textContent = 'Your votes are saved.';
-    } catch (error) { galleryStatus.textContent = error.message || 'Your vote could not be confirmed. Refresh photos before trying again.'; }
+    } catch (error) { galleryStatus.textContent = error.message || 'Your vote could not be confirmed. Refresh content before trying again.'; }
     finally { voting = false; grid.querySelectorAll('.challenge-photo-vote').forEach(button => { button.disabled = button.getAttribute('aria-pressed') !== 'true' && votes.selected.length >= 3; }); }
   }
   async function deletePhoto(id, remove) {
     const owner = ownership[id];
     if (deletingPhoto || !owner || !sameName(owner.name, getName())) return;
-    if (!window.confirm('Delete this shared photo? It will be removed from the gallery and moved to Drive trash. The original on your phone will stay untouched.')) return;
+    if (!window.confirm('Delete this shared content? It will be removed from the gallery and moved to Drive trash. The original on your phone will stay untouched.')) return;
     deletingPhoto = id; remove.disabled = true;
-    galleryStatus.textContent = 'Deleting your photo…';
+    galleryStatus.textContent = 'Deleting your content…';
     try {
       await readFeed();
-      if (!deletionSupported) throw new Error('Photo deletion is not available yet. Please try again after the updated service is connected.');
+      if (!deletionSupported) throw new Error('Content deletion is not available yet. Please try again after the updated service is connected.');
       const body = new FormData();
       Object.entries({ formType: 'challenge-photo-delete', photoId: id, deleteToken: owner.token }).forEach(([key, value]) => body.set(key, value));
       await fetch(endpoint, { method: 'POST', mode: 'no-cors', body, signal: AbortSignal.timeout(60000) });
@@ -366,11 +398,11 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         if ((await readFeed('challenge-photo-status', id)).deleted) { confirmed = true; break; }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-      if (!confirmed) throw new Error('The deletion could not be confirmed. Refresh photos before trying again.');
+      if (!confirmed) throw new Error('The deletion could not be confirmed. Refresh content before trying again.');
       delete ownership[id];
       try { saveOwnership(); } catch { /* Stale ownership cannot authorize a different photo. */ }
       await loadGallery();
-      galleryStatus.textContent = 'Your photo was deleted.';
+      galleryStatus.textContent = 'Your content was deleted.';
     } catch (error) { galleryStatus.textContent = error.message; }
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
@@ -378,7 +410,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   void loadGallery();
   details.addEventListener('toggle', () => { if (details.open) void loadGallery(); else stopCamera(); });
   fileInput.addEventListener('change', () => {
-    stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true;
+    stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
     const file = fileInput.files[0];
     fileInput.setCustomValidity('');
     if (!file) return;
@@ -391,30 +423,32 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
-    if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh photos before submitting again to avoid duplicates.'; await loadGallery(); return; }
+    if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh content before submitting again to avoid duplicates.'; await loadGallery(); return; }
     if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name-form input').focus(); return; }
     const file = selectedPhoto;
-    if (!file) { feedback.textContent = 'Take a photo or choose one from your phone first.'; openStep(0); startCamera.focus(); return; }
+    if (!file) { feedback.textContent = 'Take a photo, record a video, or choose a photo first.'; openStep(0); startCamera.focus(); return; }
+    if (file.size > (file.type.startsWith('video/') ? 15 : 10) * 1024 * 1024) { feedback.textContent = 'This content is too large. Please capture it again.'; return; }
     if (!form.reportValidity()) return;
     stopCamera();
     busy = true; button.disabled = true; fileInput.disabled = true; friendButton.disabled = true;
     startCamera.disabled = true; retake.disabled = true;
-    feedback.textContent = 'Uploading photo… Please keep this page open.';
+    feedback.textContent = 'Uploading content… Please keep this page open.';
     try {
       await loadGallery();
-      if (!deletionSupported) throw new Error('Uploads with photo deletion will be ready after the updated photo service is connected. Your selected photo is still here.');
-      if (!globalThis.crypto?.getRandomValues) throw new Error('This browser cannot securely identify your photo uploads. Please use a current browser.');
+      if (file.type.startsWith('video/') && !videoSupported) throw new Error('Video sharing will be ready after the updated content service is connected. Your recorded clip is still here.');
+      if (!deletionSupported) throw new Error('Uploads with content deletion will be ready after the updated content service is connected. Your selected content is still here.');
+      if (!globalThis.crypto?.getRandomValues) throw new Error('This browser cannot securely identify your uploads. Please use a current browser.');
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const deleteToken = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
       const encoded = await new Promise((resolve, reject) => {
-        const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('This photo could not be read. Please choose it again.')); reader.readAsDataURL(file);
+        const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('This content could not be read. Please capture it again.')); reader.readAsDataURL(file);
       });
       const token = requestId();
       ownership[token] = { token: deleteToken, name: getName() };
       try { saveOwnership(); }
-      catch { delete ownership[token]; throw new Error('Your browser could not save photo ownership. Enable browser storage before uploading so you can delete your photo later.'); }
+      catch { delete ownership[token]; throw new Error('Your browser could not save content ownership. Enable browser storage before uploading so you can delete your content later.'); }
       const comment = prefix + JSON.stringify({ challenge: challengeId, id: token, friend: selectedFriends.join(', '), caption: captionInput.value.trim() });
-      const fileName = 'new-friend-' + token + '.' + ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'}[file.type]);
+      const fileName = 'new-friend-' + token + '.' + ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/webm':'webm'}[file.type]);
       const body = new FormData();
       Object.entries({ formType: 'note', name: getName(), comment, mediaName: fileName, mediaType: file.type, mediaData: encoded, deleteToken, submittedAt: new Date().toISOString() }).forEach(([key, value]) => body.set(key, value));
       pending = { comment, fileName };
@@ -423,8 +457,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         await loadGallery();
         if (pending && attempt < 3) await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      if (pending) feedback.textContent = 'We haven’t confirmed this photo was saved yet. Keep your original and use Refresh photos to check before trying another upload.';
-    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and refresh photos before retrying.' : error.message; }
+      if (pending) feedback.textContent = 'We haven’t confirmed this content was saved yet. Keep your original and use Refresh content to check before trying another upload.';
+    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and refresh content before retrying.' : error.message; }
     finally { busy = false; button.disabled = false; fileInput.disabled = false; friendButton.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };

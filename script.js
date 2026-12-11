@@ -4,7 +4,7 @@ const EVENT = {
   location: "Casa Caylor",
   food: "BBQ, drinks, and cupcakes.",
   saveViewFood: "BBQ, drinks, and cupcakes. Bring a side, appetizer or drinks to share.",
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbx4y8hv7gEufoU9Q8urQLccqfAaIs97Lw295ocQGAOJjLs0N4jOv2UHu51rCe-u0K3p/exec"
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbzic0KP509IKgh3Cel8awbJMb1ubWPA1kdUwY21WLl426tkxLxoUBlVvPl7l7OTpCVA/exec"
 };
 
 const form = document.querySelector("#rsvpForm");

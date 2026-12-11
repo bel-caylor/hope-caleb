@@ -2,9 +2,9 @@
   "use strict";
   document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
   const activities = [
-    { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction / Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then take and share a group photo together.', fields: [], action: 'Share photo' },
-    { id: 'hola', timing: 'cocktail', title: 'Say Hello to Someone in Another Language', description: 'Say hello to someone in a language other than your native language, then take and share a photo together. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Share photo' },
-    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo together, then share it here.', fields: [], action: 'Share photo' },
+    { id: 'introduction', timing: 'cocktail', title: 'Make an Introduction / Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then share a group photo or a short video together.', fields: [], action: 'Share content' },
+    { id: 'hola', timing: 'cocktail', title: 'Say Hello to Someone in Another Language', description: 'Say hello to someone in a language other than your native language, then share a photo or a short video together. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Share content' },
+    { id: 'new-photo', timing: 'cocktail', title: 'A New-Friend Photo', description: 'Ask someone you just met to take a photo or record a short video together, then share it here.', fields: [], action: 'Share content' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Tap Choose guests beside a category to open the guest checklist. Sort by first name or table, then check the people you discover fit that category. Tap Done to return to your list and share your totals automatically. Keep adding names throughout the evening.', fields: [] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit different tables and join the conversation. Use an extra chair at the end if one is available. Tap Choose guests to check off the people you talked to at other tables and watch your running total grow.', fields: [] },
@@ -116,7 +116,7 @@
       } });
       details.querySelector(`#${a.id}-undo`).addEventListener('click', () => {
         state.entries[a.id] = { ...state.entries[a.id], complete: false };
-        persist('Completion undone. Your shared photos remain in the gallery.');
+        persist('Completion undone. Your shared content remains in the gallery.');
       });
       return;
     }
