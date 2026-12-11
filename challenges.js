@@ -63,6 +63,8 @@
     update();
   }
   function update() {
+    document.querySelector('.challenge-quick-links').hidden = !state.name;
+    document.querySelector('#challenge-signed-in-name').textContent = state.name;
     const checkoffActivities = activities.filter(a => !['name-game', 'visit'].includes(a.id));
     document.querySelector('#progress-count').textContent = `${checkoffActivities.filter(a => state.entries[a.id]?.complete === true).length} of ${checkoffActivities.length} completed`;
     document.querySelector('#challenge-person').textContent = state.name ? `Progress for ${state.name}` : 'Save your name before completing an activity.';

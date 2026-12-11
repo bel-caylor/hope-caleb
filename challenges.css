@@ -154,3 +154,6 @@
 .page-challenges [role="tabpanel"][hidden] { display: none; }
 .page-challenges [role="tabpanel"], .challenge-photo-gallery-section { scroll-margin-top: calc(var(--challenge-links-top, 64px) + 76px); }
 @media (max-width: 900px) { .page-challenges .challenge-quick-links { top: var(--challenge-links-top, 64px); } }
+
+.page-challenges .challenge-quick-links[hidden] { display: none; }
+.challenge-signed-in-name { margin-right: auto; align-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
