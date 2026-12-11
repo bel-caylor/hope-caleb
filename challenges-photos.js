@@ -307,7 +307,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.(details.closest('section[id]')?.id || 'cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     const scrollPosition = grid.scrollLeft;
     const focusedVote = grid.contains(document.activeElement) ? document.activeElement?.dataset.photoId : null;
@@ -560,7 +560,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     const mine = all.filter(e => /^[a-f0-9]{64}$/.test(e.feed.ownership[e.meta.id]?.token || '') && String(e.feed.ownership[e.meta.id]?.name).trim().toLocaleLowerCase() === String(e.feed.getName()).trim().toLocaleLowerCase());
     uploadsSlider.replaceChildren();
     uploadsStatus.textContent = mine.length ? `${mine.length} ${mine.length === 1 ? 'upload' : 'uploads'} · Swipe or use Previous and Next. Tap content to open it.` : 'No uploads found for your name in this browser. Use the browser you uploaded from.';
-    const labels = { introduction: 'Group photo', hola: 'Language greeting', 'new-photo': 'New friends', 'live-music': 'Live music' };
+    const labels = { introduction: 'Group photo', hola: 'Language greeting', 'new-photo': 'New friends', 'live-music': 'Live music', clothespin: 'Pass the clothespin' };
     for (const entry of mine) {
       const card = document.createElement('figure');
       const open = document.createElement('button'); open.type = 'button'; open.className = 'challenge-photo-open';
@@ -635,7 +635,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
       const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Video' : ''}`;
       card.append(image, caption);
-      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { window.selectChallengeTab?.('cocktail'); heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
+      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { window.selectChallengeTab?.(heading.closest('section[id]')?.id || 'cocktail'); heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
       slider.append(card);
     }
   }

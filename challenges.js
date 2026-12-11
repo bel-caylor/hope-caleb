@@ -6,6 +6,7 @@
     { id: 'hola', timing: 'cocktail', title: 'Say Hello to Someone in Another Language', description: 'Say hello to someone in a language other than your native language, then share a photo or a short video together. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Share content' },
     { id: 'introduction', timing: 'cocktail', title: 'Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then share a group photo or a short video together.', fields: [], action: 'Share content' },
     { id: 'live-music', timing: 'cocktail', title: 'Capture the Live Music', description: 'Snap a photo or record a short video of the band bringing the celebration to life, then share it here.', fields: [], action: 'Share content' },
+    { id: 'clothespin', timing: 'pins', title: 'Pass the Clothespin · Photo Challenge', description: 'Spot someone wearing lots of clothespins? Ask them for a photo, capture their collection, and share it here!', rules: ['Play all evening: secretly attach your clothespin to another person’s clothing without them noticing. If you discover a pin on yourself, try to pass it along to someone else!', 'The goal is to get rid of your pins. The person with the most at the end loses.', 'Keep it gentle, respect anyone who opts out, and attach pins only to clothing.'], fields: [], action: 'Share content' },
     { id: 'advice', timing: 'dinner', title: 'A Little Wisdom', description: 'Ask someone at your table for one piece of advice for the newlyweds.', fields: ['Who shared it?', 'Their advice'] },
     { id: 'name-game', timing: 'dinner', title: 'How Many Can You Name?', description: 'Tap Choose guests beside a category to open the guest checklist. Sort by first name or table, then check the people you discover fit that category. Tap Done to return to your list and share your totals automatically. Keep adding names throughout the evening.', fields: [] },
     { id: 'visit', timing: 'after', title: 'Table Hopper', description: 'After food service, visit different tables and join the conversation. Use an extra chair at the end if one is available. Tap Choose guests to check off the people you talked to at other tables and watch your running total grow.', fields: [] },
@@ -106,6 +107,13 @@
     // Only fixed activity copy is used in HTML; guest answers are assigned as values.
     details.innerHTML = `<summary>${a.title} <span id="${a.id}-status"></span></summary><p>${a.description}</p><form>${a.fields.map((label, i) => `<label for="${a.id}-${i}">${label}<${i || a.multiline ? 'textarea' : 'input'} id="${a.id}-${i}" name="answer${i}" maxlength="${i || a.multiline ? 600 : 100}" required ${i || a.multiline ? 'rows="3"></textarea>' : '>'}</label>`).join('')}<div class="challenge-actions"><button class="dance-button" type="submit">${a.action || 'Save & mark complete'}</button><button class="dance-text-button" type="button" id="${a.id}-undo" hidden>Undo completion</button></div></form>`;
     document.querySelector(`[data-challenge-list="${a.timing}"]`).append(details);
+    if (a.rules) {
+      a.rules.forEach(rule => {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = rule;
+        details.insertBefore(paragraph, details.querySelector('form'));
+      });
+    }
     if (a.phrase) {
       const phrase = document.createElement('p');
       const spanish = document.createElement('strong');
@@ -128,7 +136,7 @@
       } });
       return;
     }
-    if (['new-photo', 'introduction', 'hola', 'live-music'].includes(a.id)) {
+    if (['new-photo', 'introduction', 'hola', 'live-music', 'clothespin'].includes(a.id)) {
       window.initChallengePhotos({ details, form, challengeId: a.id, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
         persist(`${a.title} completed.`);
