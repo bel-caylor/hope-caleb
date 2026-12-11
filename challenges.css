@@ -236,3 +236,6 @@ body.page-challenges { overflow-x: clip; }
 .memory-favorites-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .memory-favorites-grid span { display: block; padding: 8px 0; font-size: .85rem; }
 .memory-favorites-dialog :is(button, select):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+#memory-favorites { text-align: center; }
+#memory-favorites > button { font-size: 1.5rem; font-weight: 700; }
