@@ -247,6 +247,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { details.open = true; onlyMine = true; filter.setAttribute("aria-pressed", "true"); await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); filter.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per photo. Tap a voted photo’s button to undo.` : 'Voting will be available when the updated photo service is connected.';
     grid.replaceChildren();
     let count = 0;
@@ -374,6 +375,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
   refresh.addEventListener('click', loadGallery);
+  void loadGallery();
   details.addEventListener('toggle', () => { if (details.open) void loadGallery(); else stopCamera(); });
   fileInput.addEventListener('change', () => {
     stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true;
@@ -426,3 +428,79 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     finally { busy = false; button.disabled = false; fileInput.disabled = false; friendButton.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };
+
+// Keep the overview in sync with confirmed gallery responses.
+(() => {
+  const feeds = new Map();
+  let active = '';
+  const panel = document.querySelector('#memory-panel');
+  const favorites = document.querySelector('#memory-favorites');
+  if (!panel || !favorites) return;
+  function entries() {
+    const result = new Map();
+    for (const feed of feeds.values()) for (const note of feed.notes) {
+      const prefix = 'Wedding Challenges / New-Friend Photo / ';
+      if (!String(note.comment || '').startsWith(prefix)) continue;
+      try {
+        const meta = JSON.parse(note.comment.slice(prefix.length));
+        if (!meta.id || !/^(image|video)\//.test(note.mediaType || '')) continue;
+        const url = new URL(note.mediaUrl);
+        const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
+        if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com' || !/^[\w-]+$/.test(id || '')) continue;
+        result.set(meta.id, { note, meta, id, feed });
+      } catch { /* Ignore malformed entries. */ }
+    }
+    return [...result.values()];
+  }
+  function paint() {
+    const all = entries();
+    panel.hidden = !active;
+    panel.replaceChildren();
+    if (active) {
+      const title = document.createElement('h3');
+      title.textContent = active === 'uploads' ? 'My photos & videos' : 'Upload leaderboard';
+      panel.append(title);
+      const status = document.createElement('p'); status.className = 'dance-fine';
+      status.textContent = !feeds.size ? 'Open a photo challenge below to load shared content.' : active === 'uploads' ? 'Choose a gallery to review your uploads and delete any you no longer want. Use the browser you uploaded from.' : 'One shared photo or video = one upload. Counts reflect the galleries loaded on this page.';
+      panel.append(status);
+      if (active === 'uploads') {
+        for (const feed of feeds.values()) {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'dance-text-button';
+          const labels = { introduction: 'Introduction / Group', hola: 'Language greeting', 'new-photo': 'New friends' };
+          const count = all.filter(e => (e.meta.challenge || 'new-photo') === feed.challengeId && /^[a-f0-9]{64}$/.test(feed.ownership[e.meta.id]?.token || '') && String(feed.ownership[e.meta.id]?.name).trim().toLowerCase() === String(feed.getName()).trim().toLowerCase()).length;
+          button.textContent = `${labels[feed.challengeId] || feed.challengeId} (${count})`;
+          button.addEventListener('click', feed.openMine); panel.append(button);
+        }
+      } else {
+        const counts = new Map();
+        for (const {note} of all) {
+          const name = String(note.name || 'A guest').trim(); const key = name.toLocaleLowerCase();
+          const row = counts.get(key) || {name, count: 0}; row.count++; counts.set(key, row);
+        }
+        const list = document.createElement('ol');
+        for (const row of [...counts.values()].sort((a,b) => b.count-a.count || a.name.localeCompare(b.name))) {
+          const item = document.createElement('li'); item.textContent = `${row.name} · ${row.count} ${row.count === 1 ? 'upload' : 'uploads'}`; list.append(item);
+        }
+        panel.append(list);
+        if (!all.length && feeds.size) status.textContent = 'No uploads yet. Share a moment to get things started!';
+      }
+    }
+    const ranked = all.map(e => ({...e, count: Number(e.feed.votes?.counts?.[e.meta.id]) || 0})).filter(e => e.count > 0).sort((a,b) => b.count-a.count).slice(0, 8);
+    favorites.hidden = !ranked.length;
+    const slider = favorites.querySelector('.memory-slider'); slider.replaceChildren();
+    for (const entry of ranked) {
+      const card = document.createElement('a'); card.href = `#${entry.meta.challenge || 'new-photo'}-gallery-title`;
+      const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
+      const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Video' : ''}`;
+      card.append(image, caption);
+      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
+      slider.append(card);
+    }
+  }
+  window.addEventListener('challenge-gallery-update', event => { feeds.set(event.detail.challengeId, event.detail); paint(); });
+  document.querySelectorAll('[data-memory-panel]').forEach(button => button.addEventListener('click', () => {
+    active = active === button.dataset.memoryPanel ? '' : button.dataset.memoryPanel;
+    document.querySelectorAll('[data-memory-panel]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.memoryPanel === active)));
+    paint(); if (active) panel.focus({preventScroll:true});
+  }));
+})();

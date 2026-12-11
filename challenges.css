@@ -119,3 +119,18 @@
 .photo-next-arrow { display: inline-block; animation: photo-next-nudge 2.8s ease-in-out infinite; }
 @keyframes photo-next-nudge { 0%, 55%, 100% { transform: translateX(0); } 70%, 85% { transform: translateX(5px); } 78%, 93% { transform: translateX(1px); } }
 @media (prefers-reduced-motion: reduce) { .photo-next-arrow { animation: none; } }
+
+.challenge-quick-links { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 20px; margin-bottom: 16px; }
+.challenge-quick-links button { min-height: 44px; }
+.challenge-progress-details > summary { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; cursor: pointer; font-weight: 600; }
+.challenge-progress-details > summary::before { content: '+'; }
+.challenge-progress-details[open] > summary::before { content: '−'; }
+.challenge-progress { padding-top: 20px; padding-bottom: 20px; }
+#memory-panel { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+#memory-panel > button { display: block; min-height: 44px; }
+#memory-panel h3 { margin-top: 0; }
+.memory-slider { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+.memory-slider > a { flex: 0 0 min(75%, 260px); scroll-snap-align: start; color: inherit; text-decoration: none; }
+.memory-slider img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.memory-slider span { display: block; font-size: .85rem; }
+#memory-favorites[hidden], #memory-panel[hidden] { display: none; }

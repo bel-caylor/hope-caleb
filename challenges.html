@@ -20,19 +20,20 @@
   <main class="dance-shell">
     <h2 class="dance-nav-title" id="challenges-page-title">Wedding Challenges</h2>
     <section class="challenge-intro challenge-band" aria-labelledby="welcome-title">
-      <p class="eyebrow">January 8, 2027 · A little connection, a lot of memories</p>
+      <nav class="challenge-quick-links" aria-label="Your shared memories"><button type="button" class="dance-text-button" data-memory-panel="uploads">My uploads</button><button type="button" class="dance-text-button" data-memory-panel="leaders">Leaderboard</button></nav>
       <h2 id="welcome-title">Make a few new memories</h2>
-      <p>Meet someone new, trade a story, and celebrate with us. Pick anything that sounds fun, at your own pace.</p>
+      <p>Capture the day. Meet someone new. Have a little fun.<br>Pick a challenge and share the moments along the way.</p>
       <nav class="challenge-timings" aria-label="Challenge timings"><a href="#cocktail">Cocktail Hour</a><a href="#dinner">Dinner</a><a href="#after-dinner">After Dinner</a></nav>
-      <p class="dance-fine">Browse everything now. The timing labels are suggestions.</p>
+      <section id="memory-panel" hidden tabindex="-1" aria-live="polite"></section>
+      <section id="memory-favorites" hidden aria-labelledby="favorites-title"><h3 id="favorites-title">Guest favorites</h3><div class="memory-slider"></div></section>
     </section>
     <section class="challenge-band challenge-progress" aria-labelledby="progress-title">
-      <div class="challenge-heading"><h2 id="progress-title">Your evening</h2><strong id="progress-count">0 completed</strong></div>
+      <details class="challenge-progress-details"><summary><span id="progress-title">Your progress</span><strong id="progress-count">0 completed</strong></summary>
       <p id="challenge-naming-total" class="dance-fine"></p>
       <form id="challenge-name-form"><div data-guest-name-fields></div><button class="dance-button" type="submit">Save name</button></form>
       <p id="challenge-person" class="dance-fine"></p>
-      <p class="dance-fine">Your challenge answers and progress stay in this browser on this device. Introduction / Group Photos, language greeting photos, and New-Friend Photos are uploaded and shared in their challenge galleries. Other photo and video uploads are coming later.</p>
-      <p id="challenge-status" role="status" aria-live="polite"></p>
+      <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
+      <p id="challenge-status" role="status" aria-live="polite"></p></details>
     </section>
     <section id="cocktail" class="challenge-band" aria-labelledby="cocktail-title"><div class="dance-band-heading"><h2 id="cocktail-title">Cocktail Hour</h2><p class="eyebrow">01 / Connect &amp; capture</p></div><p>Right after the ceremony, before dinner. Start with a hello.</p><div data-challenge-list="cocktail"></div>
       <aside class="challenge-volunteer-card" aria-labelledby="volunteer-tips-title">
