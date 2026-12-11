@@ -76,7 +76,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     back.textContent = index === 1 ? '\u2190 Change photo' : '\u2190 Back'; back.addEventListener('click', () => openStep(index - 1));
     nav.append(back);
     if (nextLabel) {
-      const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-button'; next.textContent = nextLabel + ' \u2192';
+      const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-text-button photo-next-link';
+      next.append(document.createTextNode(nextLabel + ' '));
+      const arrow = document.createElement('span'); arrow.className = 'photo-next-arrow'; arrow.textContent = '\u2192'; arrow.setAttribute('aria-hidden', 'true'); next.append(arrow);
       next.addEventListener('click', () => {
         openStep(nextIndex);
       }); nav.append(next);

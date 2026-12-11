@@ -93,8 +93,8 @@
 @media (max-width: 480px) { .challenge-timings { gap: 6px; } .challenge-timings a { flex: 1; text-align: center; padding: 12px 8px; font-size: .8rem; } .challenge-heading h2 { font-size: 1.8rem; } }
 
 /* A single visible step keeps the photo workflow compact. */
-.challenge-photo-controls { gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.photo-process { margin: 0; padding: 10px 14px; background: #faf4eb; border-bottom: 1px solid var(--line); color: var(--wine); }
+.challenge-photo-controls { gap: 0; border: 2px solid #666b3c; border-radius: 8px; overflow: hidden; }
+.photo-process { margin: 0; padding: 10px 14px; background: #e8e9d9; border-bottom: 1px solid #666b3c; color: var(--wine); font-weight: 600; }
 .photo-step { min-width: 0; }
 .photo-step[hidden] { display: none; }
 .photo-step-body { display: grid; gap: 12px; padding: 14px; }
@@ -112,5 +112,10 @@
 .challenge-table-guests { list-style: none; margin: 0; padding: 0 8px 8px 16px; }
 .challenge-table-guests > li:last-child { border-bottom: 0; }
 
-.photo-navigation .dance-button { background: var(--olive); border-color: var(--olive); color: var(--palette-brown); }
-.photo-navigation .dance-text-button { color: var(--olive); font-weight: 700; text-decoration: underline; }
+.photo-navigation .dance-text-button { min-height: 44px; color: #505629; font-weight: 700; text-decoration: none; }
+.photo-navigation .dance-text-button:hover { color: #363b19; }
+.photo-navigation .dance-text-button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 3px; }
+.photo-navigation .photo-next-link { margin-left: auto; }
+.photo-next-arrow { display: inline-block; animation: photo-next-nudge 2.8s ease-in-out infinite; }
+@keyframes photo-next-nudge { 0%, 55%, 100% { transform: translateX(0); } 70%, 85% { transform: translateX(5px); } 78%, 93% { transform: translateX(1px); } }
+@media (prefers-reduced-motion: reduce) { .photo-next-arrow { animation: none; } }
