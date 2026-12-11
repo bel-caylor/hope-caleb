@@ -348,7 +348,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.(details.closest('section[id]')?.id || 'cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, voting, saveVote, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.(details.closest('section[id]')?.id || 'cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     const scrollPosition = grid.scrollLeft;
     const focusedVote = grid.contains(document.activeElement) ? document.activeElement?.dataset.photoId : null;
@@ -474,7 +474,13 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       if (!confirmed) throw new Error('Your vote could not be confirmed. Use the refresh icon at the top before trying again.');
       galleryStatus.textContent = 'Your votes are saved.';
     } catch (error) { galleryStatus.textContent = error.message || 'Your vote could not be confirmed. Use the refresh icon at the top before trying again.'; }
-    finally { voting = false; grid.querySelectorAll('.challenge-photo-vote').forEach(button => { button.disabled = button.getAttribute('aria-pressed') !== 'true' && votes.selected.length >= 3; }); }
+    finally {
+      voting = false;
+      const message = galleryStatus.textContent;
+      render(lastNotes);
+      galleryStatus.textContent = message;
+    }
+    return galleryStatus.textContent;
   }
   async function deletePhoto(id, remove) {
     const owner = ownership[id];
@@ -643,7 +649,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   favoritesDialog.id = 'guest-favorites-dialog';
   favoritesDialog.className = 'challenge-upload-dialog memory-favorites-dialog';
   favoritesDialog.setAttribute('aria-labelledby', 'guest-favorites-title');
-  favoritesDialog.innerHTML = '<div class="challenge-heading"><h3 id="guest-favorites-title">Gallery</h3><button type="button" class="dance-text-button">Close</button></div><label for="memory-sort">Browse by</label> <select id="memory-sort"><option value="favorites">Favorites</option><option value="challenge">Challenge</option></select><p class="dance-fine">Newest uploads first in each group. Tap a photo or video to open it.</p><div data-favorites-content></div>';
+  favoritesDialog.innerHTML = '<div class="challenge-heading"><h3 id="guest-favorites-title">Gallery</h3><button type="button" class="dance-text-button">Close</button></div><label for="memory-sort">Browse by</label> <select id="memory-sort"><option value="favorites">Favorites</option><option value="challenge">Challenge</option></select><p class="dance-fine">Newest uploads first in each group. Tap a photo or video to open it.</p><p class="dance-fine" data-gallery-vote-status role="status"></p><div data-favorites-content></div>';
   document.body.append(favoritesDialog);
   const favoritesSort = favoritesDialog.querySelector('select');
   const favoritesContent = favoritesDialog.querySelector('[data-favorites-content]');
@@ -755,6 +761,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         panel.append(list);
         if (!all.length && feeds.size) status.textContent = 'No uploads yet. Share a moment to get things started!';
     }
+    const focusedHeart = favoritesContent.contains(document.activeElement) ? document.activeElement.dataset.voteId : null;
     favoritesContent.replaceChildren();
     const groups = new Map();
     for (const entry of all) {
@@ -776,12 +783,29 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         const card = document.createElement('button'); card.type = 'button'; card.className = 'dance-text-button';
         const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
         const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Play video' : ' · Open photo'}`;
-        card.append(image, caption);
+        card.append(image);
         card.addEventListener('click', () => entry.feed.openContent(entry.meta.id));
-        grid.append(card);
+        const tile = document.createElement('div'); tile.className = 'memory-gallery-tile';
+        const media = document.createElement('div'); media.className = 'memory-gallery-media';
+        media.append(card);
+        const heart = document.createElement('button'); heart.type = 'button'; heart.className = 'memory-gallery-heart';
+        heart.dataset.voteId = entry.meta.id;
+        const selected = entry.feed.votes?.selected.includes(entry.meta.id) || false;
+        heart.textContent = selected ? '♥' : '♡';
+        heart.setAttribute('aria-pressed', String(selected));
+        heart.setAttribute('aria-label', `${selected ? 'Undo your vote for' : 'Vote for'} this upload by ${entry.note.name || 'a guest'}`);
+        heart.disabled = !entry.feed.votes || entry.feed.voting || (!selected && entry.feed.votes.selected.length >= 3);
+        heart.addEventListener('click', async () => {
+          const status = favoritesDialog.querySelector('[data-gallery-vote-status]');
+          status.textContent = 'Saving your vote…';
+          const message = await entry.feed.saveVote(entry.meta.id);
+          status.textContent = message || 'Vote unchanged.';
+        });
+        media.append(heart); tile.append(media, caption); grid.append(tile);
       }
       favoritesContent.append(heading, grid);
     }
+    if (focusedHeart) [...favoritesContent.querySelectorAll('[data-vote-id]')].find(button => button.dataset.voteId === focusedHeart)?.focus({ preventScroll: true });
   }
   const refreshAll = document.querySelector('#challenge-refresh-content');
   refreshAll.addEventListener('click', async () => {

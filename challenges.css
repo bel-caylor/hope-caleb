@@ -239,3 +239,10 @@ body.page-challenges { overflow-x: clip; }
 
 #memory-favorites { text-align: center; }
 #memory-favorites > button { font-size: 1.5rem; font-weight: 700; }
+
+.memory-gallery-tile { min-width: 0; }
+.memory-gallery-media { position: relative; }
+.memory-gallery-media > .dance-text-button { display: block; width: 100%; padding: 0; }
+.memory-gallery-media .memory-gallery-heart { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--wine); border-radius: 50%; background: #fff; color: var(--wine); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.memory-gallery-heart[aria-pressed="true"] { background: var(--wine); color: #fff; }
+.memory-gallery-heart:disabled { cursor: default; opacity: .6; }
