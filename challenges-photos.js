@@ -43,7 +43,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   controls.innerHTML = controls.innerHTML.replaceAll('friend-', `${challengeId}-friend-`);
   const findControl = selector => controls.querySelector(selector.replaceAll('friend-', `${challengeId}-friend-`));
   form.prepend(controls);
-  const labels = ['Add a photo', 'Tag people', 'Add a caption', 'Review & share'];
+  const labels = ['Add a photo', 'Tag people (optional)', 'Add a caption', 'Review & share'];
   const oldSteps = [...controls.querySelectorAll('.photo-step')];
   const steps = oldSteps.map((step, i) => {
     const panel = document.createElement('section'); panel.className = 'photo-step';
@@ -78,7 +78,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     if (nextLabel) {
       const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-button'; next.textContent = nextLabel;
       next.addEventListener('click', () => {
-        if (index === 1 && !selectedFriends.length) { friendButton.click(); return; }
         openStep(nextIndex);
       }); nav.append(next);
     }
@@ -107,7 +106,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   tagPrompt.addEventListener('click', () => { openStep(1); friendButton.focus(); });
   captionPrompt.addEventListener('click', () => { openStep(2); captionInput.focus(); });
   const updateReview = () => {
-    tagPrompt.textContent = selectedFriends.length ? `Tagged: ${selectedFriends.join(', ')} · Edit` : 'Tag people in this photo (required)';
+    tagPrompt.textContent = selectedFriends.length ? `Tagged: ${selectedFriends.join(', ')} · Edit` : 'Tag people in this photo (optional)';
     captionPrompt.textContent = captionInput.value.trim() ? `Caption: ${captionInput.value.trim()} · Edit` : 'Add a caption (optional)';
 
   };
@@ -390,7 +389,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     if (busy) return;
     if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh photos before submitting again to avoid duplicates.'; await loadGallery(); return; }
     if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name-form input').focus(); return; }
-    if (!selectedFriends.length) { feedback.textContent = 'Choose the guests in your photo first.'; openStep(1); friendButton.focus(); return; }
     const file = selectedPhoto;
     if (!file) { feedback.textContent = 'Take a photo or choose one from your phone first.'; openStep(0); startCamera.focus(); return; }
     if (!form.reportValidity()) return;
