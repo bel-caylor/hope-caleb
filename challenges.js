@@ -183,3 +183,60 @@
   });
   update();
 })();
+
+// Show one part of the evening at a time; keep links usable without JavaScript.
+(() => {
+  const navigation = document.querySelector('.challenge-tabs');
+  if (!navigation) return;
+  const tabs = [...navigation.querySelectorAll('a')];
+  const panels = tabs.map(tab => document.querySelector(tab.getAttribute('href')));
+  navigation.setAttribute('role', 'tablist');
+  tabs.forEach((tab, index) => {
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panels[index].id);
+    panels[index].setAttribute('role', 'tabpanel');
+    panels[index].setAttribute('aria-labelledby', tab.id);
+    panels[index].tabIndex = 0;
+  });
+  function select(id, focus = false) {
+    const index = panels.findIndex(panel => panel.id === id || panel.contains(document.getElementById(id)));
+    if (index < 0) return;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    if (focus) tabs[index].focus();
+  }
+  window.selectChallengeTab = select;
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', event => {
+      event.preventDefault(); select(panels[index].id);
+      history.replaceState(null, '', '#' + panels[index].id);
+    });
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next === undefined) return;
+      event.preventDefault(); select(panels[next].id, true);
+    });
+  });
+  const fromHash = () => { let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; } select(id); };
+  select('cocktail'); fromHash();
+  window.addEventListener('hashchange', fromHash);
+  // Keep the memories row below the site's compact desktop or mobile header.
+  const siteNav = document.querySelector('.section-nav');
+  function offset() {
+    const mobile = matchMedia('(max-width: 900px)').matches;
+    const height = mobile ? 64 : siteNav?.classList.contains('section-nav--compact') ? siteNav.getBoundingClientRect().height : 0;
+    document.documentElement.style.setProperty('--challenge-links-top', height + 'px');
+  }
+  if (siteNav) {
+    new ResizeObserver(offset).observe(siteNav);
+    new MutationObserver(offset).observe(siteNav, { attributes: true, attributeFilter: ['class'] });
+  }
+  window.addEventListener('resize', offset); offset();
+})();

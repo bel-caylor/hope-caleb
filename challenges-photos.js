@@ -275,7 +275,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { details.open = true; onlyMine = true; filter.setAttribute("aria-pressed", "true"); await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); filter.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; filter.setAttribute("aria-pressed", "true"); await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); filter.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     grid.replaceChildren();
     let count = 0;
@@ -538,7 +538,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || `Shared moment from ${entry.note.name || 'a guest'}`; image.loading = 'lazy';
       const caption = document.createElement('span'); caption.textContent = `${entry.note.name || 'A guest'} · ${entry.count} ${entry.count === 1 ? 'vote' : 'votes'}${entry.note.mediaType.startsWith('video/') ? ' · Video' : ''}`;
       card.append(image, caption);
-      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
+      card.addEventListener('click', event => { event.preventDefault(); const heading = document.getElementById(`${entry.meta.challenge || 'new-photo'}-gallery-title`); if (heading) { window.selectChallengeTab?.('cocktail'); heading.closest('details').open = true; heading.scrollIntoView({block:'start', behavior:'smooth'}); } });
       slider.append(card);
     }
   }

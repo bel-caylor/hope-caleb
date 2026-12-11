@@ -19,11 +19,10 @@
   <div class="dance-mobile-header-backdrop" aria-hidden="true"></div>
   <main class="dance-shell">
     <h2 class="dance-nav-title" id="challenges-page-title">Wedding Challenges</h2>
-    <section class="challenge-intro challenge-band" aria-labelledby="welcome-title">
       <nav class="challenge-quick-links" aria-label="Your shared memories"><button type="button" class="dance-text-button" data-memory-panel="uploads">My uploads</button><button type="button" class="dance-text-button" data-memory-panel="leaders">Leaderboard</button></nav>
+    <section class="challenge-intro challenge-band" aria-labelledby="welcome-title">
       <h2 id="welcome-title">Make a few new memories</h2>
       <p>Capture the day. Meet someone new. Have a little fun.<br>Pick a challenge and share the moments along the way.</p>
-      <nav class="challenge-timings" aria-label="Challenge timings"><a href="#cocktail">Cocktail Hour</a><a href="#dinner">Dinner</a><a href="#after-dinner">After Dinner</a></nav>
       <section id="memory-panel" hidden tabindex="-1" aria-live="polite"></section>
       <section id="memory-favorites" hidden aria-labelledby="favorites-title"><h3 id="favorites-title">Guest favorites</h3><div class="memory-slider"></div></section>
     </section>
@@ -39,7 +38,12 @@
       <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
       <p id="challenge-status" role="status" aria-live="polite"></p></details>
     </section>
-    <section id="cocktail" class="challenge-band" aria-labelledby="cocktail-title"><div class="dance-band-heading"><h2 id="cocktail-title">Cocktail Hour</h2><p class="eyebrow">01 / Connect &amp; capture</p></div><p>Right after the ceremony, before dinner. Start with a hello.</p><div data-challenge-list="cocktail"></div>
+    <nav class="challenge-tabs challenge-band" aria-label="Activities by part of the evening">
+      <a id="tab-cocktail" href="#cocktail">Cocktails</a>
+      <a id="tab-dinner" href="#dinner">Dinner</a>
+      <a id="tab-after-dinner" href="#after-dinner">Dancing</a>
+    </nav>
+    <section id="cocktail" class="challenge-band" aria-labelledby="cocktail-title"><div class="dance-band-heading"><h2 id="cocktail-title">Cocktails</h2><p class="eyebrow">01 / Connect &amp; capture</p></div><p>Right after the ceremony, before dinner. Start with a hello.</p><div data-challenge-list="cocktail"></div>
       <aside class="challenge-volunteer-card" aria-labelledby="volunteer-tips-title">
         <h3 id="volunteer-tips-title"><span aria-hidden="true">❤️</span> Show Our Volunteers Some Love</h3>
         <p>Our wonderful bartenders and musicians have generously volunteered their time and talents to make our celebration extra special!</p>
@@ -56,7 +60,7 @@
       <aside class="challenge-media challenge-pins" aria-labelledby="pins-title"><p class="eyebrow">Play all evening</p><h3 id="pins-title">Pass the clothespin</h3><p>Secretly attach your clothespin to another person’s clothing without them noticing. If you discover a pin on yourself, try to pass it along to someone else!</p><p>The goal is to get rid of your pins. The person with the most at the end loses.</p><p class="dance-fine">Keep it gentle, respect anyone who opts out, and attach pins only to clothing.</p></aside>
       <details class="table-talk"><summary>Table Talk · Just for conversation</summary><p>No check-offs needed. Pick a prompt for the table.</p><ul><li>How did you first meet Hope or Caleb?</li><li>Share a favorite memory of Hope or Caleb.</li><li>What small thing always makes your day better?</li><li>What is your funniest celebration memory?</li><li>What adventure should the newlyweds try together?</li></ul></details>
       <div data-challenge-list="dinner"></div></section>
-    <section id="after-dinner" class="challenge-band" aria-labelledby="after-title"><div class="dance-band-heading"><h2 id="after-title">After Dinner</h2><p class="eyebrow">03 / Mix &amp; celebrate</p></div><p>Once food service is finished, visit another table and make room for a little fun.</p><div data-challenge-list="after"></div><aside class="challenge-media"><h3>First dance, little moments</h3><p>The tripod phones have the full dance covered. If you like, capture a close moment, a detail, or a guest reaction without blocking anyone’s view.</p><p class="dance-fine">Optional ten-second video capture, review, and selected uploads are planned for a later version.</p></aside><a class="dance-button" href="dance-floor.html">Visit the Dance Floor <span aria-hidden="true">↗</span></a></section>
+    <section id="after-dinner" class="challenge-band" aria-labelledby="after-title"><div class="dance-band-heading"><h2 id="after-title">Dancing</h2><p class="eyebrow">03 / Mix &amp; celebrate</p></div><p>Once food service is finished, visit another table and make room for a little fun.</p><div data-challenge-list="after"></div><aside class="challenge-media"><h3>First dance, little moments</h3><p>The tripod phones have the full dance covered. If you like, capture a close moment, a detail, or a guest reaction without blocking anyone’s view.</p><p class="dance-fine">Optional ten-second video capture, review, and selected uploads are planned for a later version.</p></aside><a class="dance-button" href="dance-floor.html">Visit the Dance Floor <span aria-hidden="true">↗</span></a></section>
     <noscript><p class="challenge-band">Enable JavaScript to view activities and save progress. The Table Talk questions above are available anytime.</p></noscript>
   </main>
   <footer class="dance-footer">Thanks for being part of our story.<br><a href="index.html">Hope &amp; Caleb</a></footer>
