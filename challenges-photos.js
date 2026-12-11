@@ -129,7 +129,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   friendButton.addEventListener('click', () => {
     stopCamera();
     return guestPicker.open({ title: "Who is in your content?", getSelected: () => selectedFriends, onChange: names => {
-      selectedFriends = names; friendNames.textContent = names.length ? names.join(', ') : 'No guests selected yet.'; updateReview();
+      selectedFriends = names; friendNames.textContent = names.length ? names.join(', ') : 'No guests selected yet.';
     } });
   });
   const preview = share.querySelector('img');
@@ -137,18 +137,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   videoPreview.className = 'challenge-photo-preview'; videoPreview.controls = true; videoPreview.playsInline = true; videoPreview.hidden = true;
   preview.after(videoPreview);
   button.textContent = 'Share content';
-  const prompts = document.createElement('div'); prompts.className = 'photo-share-prompts';
-  const tagPrompt = document.createElement('button'); tagPrompt.type = 'button'; tagPrompt.className = 'dance-text-button';
-  const captionPrompt = document.createElement('button'); captionPrompt.type = 'button'; captionPrompt.className = 'dance-text-button';
-  prompts.append(tagPrompt, captionPrompt); preview.after(prompts);
-  tagPrompt.addEventListener('click', () => { openStep(1); friendButton.focus(); });
-  captionPrompt.addEventListener('click', () => { openStep(2); captionInput.focus(); });
-  const updateReview = () => {
-    tagPrompt.textContent = selectedFriends.length ? `Tagged: ${selectedFriends.join(', ')} · Edit` : 'Tag people in this content (optional)';
-    captionPrompt.textContent = captionInput.value.trim() ? `Caption: ${captionInput.value.trim()} · Edit` : 'Add a caption (optional)';
-
-  };
-  captionInput.addEventListener('input', updateReview);
   const camera = findControl('#friend-camera');
   const video = controls.querySelector('video');
   const startCamera = findControl('#friend-camera-start');
@@ -214,7 +202,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     preview.hidden = isVideo; videoPreview.hidden = !isVideo;
     if (isVideo) videoPreview.src = previewUrl; else preview.src = previewUrl;
     retake.hidden = false; fileInput.setCustomValidity('');
-    updateReview(); openStep(1);
+    openStep(1);
   }
   let clipRecorder = null;
   clipRecorder = createChallengeClipRecorder(steps[0].firstElementChild, {
@@ -407,7 +395,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       retry.hidden = true;
       form.reset(); preview.hidden = true; videoPreview.pause(); videoPreview.removeAttribute('src'); videoPreview.hidden = true; openStep(0);
       selectedFriends = []; friendNames.textContent = 'No guests selected yet.';
-      selectedPhoto = null; updateReview(); retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
+      selectedPhoto = null; retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       feedback.textContent = 'Content saved! It’s now in the gallery below.';
       uploadDialog.close();
@@ -485,7 +473,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   });
   fileInput.addEventListener('change', () => {
     if (!requireIdentity()) { fileInput.value = ''; return; }
-    stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
+    stopCamera(); selectedPhoto = null; retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
     const file = fileInput.files[0];
     fileInput.setCustomValidity('');
     if (!file) return;
