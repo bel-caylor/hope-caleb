@@ -335,8 +335,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       link.addEventListener('click', () => {
         if (isVideo) {
           const frame = document.createElement('iframe');
-          frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview';
-          frame.title = 'Shared video'; frame.allow = 'fullscreen'; frame.allowFullscreen = true;
+          frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview?autoplay=1';
+          frame.title = 'Shared video'; frame.allow = 'autoplay; fullscreen'; frame.allowFullscreen = true;
           viewer.querySelector('iframe')?.remove(); viewer.querySelector('img').hidden = true;
           viewer.querySelector('button').after(frame);
           viewer.querySelector('p').textContent = caption.textContent; viewer.showModal(); return;
