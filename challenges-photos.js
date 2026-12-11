@@ -307,7 +307,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.('cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     const scrollPosition = grid.scrollLeft;
     const focusedVote = grid.contains(document.activeElement) ? document.activeElement?.dataset.photoId : null;
@@ -330,7 +330,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const figure = document.createElement('figure');
       const isVideo = String(note.mediaType).startsWith('video/');
       const link = document.createElement('button');
-      link.type = 'button'; link.className = 'challenge-photo-open';
+      link.type = 'button'; link.className = 'challenge-photo-open'; link.setAttribute('data-upload-id', metadata.id);
       link.setAttribute('aria-label', 'View photo with ' + metadata.friend);
       link.addEventListener('click', () => {
         if (isVideo) {
@@ -454,7 +454,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       try { saveOwnership(); } catch { /* Stale ownership cannot authorize a different photo. */ }
       await loadGallery();
       galleryStatus.textContent = 'Your content was deleted.';
-    } catch (error) { galleryStatus.textContent = error.message; }
+    } catch (error) { galleryStatus.textContent = error.message; return error.message; }
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
   window.addEventListener('challenge-refresh-galleries', event => { onlyMine = false; event.detail.tasks.push(loadGallery()); });
@@ -527,6 +527,66 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const panel = document.querySelector('#memory-panel');
   const favorites = document.querySelector('#memory-favorites');
   if (!panel || !favorites) return;
+  const uploadsDialog = document.createElement('dialog');
+  uploadsDialog.className = 'challenge-upload-dialog memory-uploads-dialog';
+  uploadsDialog.setAttribute('aria-labelledby', 'my-uploads-title');
+  uploadsDialog.innerHTML = '<div class="challenge-heading"><h3 id="my-uploads-title">My photos &amp; videos</h3><button type="button" class="dance-text-button">Close</button></div><p class="dance-fine" data-upload-status role="status"></p><div class="photo-navigation"><button type="button" class="dance-text-button" data-upload-prev aria-label="Previous upload">← Previous</button><button type="button" class="dance-text-button" data-upload-next aria-label="Next upload">Next →</button></div><div class="memory-uploads-slider" tabindex="0" role="region" aria-label="Your uploads. Swipe or use the arrow keys to browse."></div>';
+  document.body.append(uploadsDialog);
+  const uploadsSlider = uploadsDialog.querySelector('.memory-uploads-slider');
+  const uploadsStatus = uploadsDialog.querySelector('[data-upload-status]');
+  const previous = uploadsDialog.querySelector('[data-upload-prev]');
+  const next = uploadsDialog.querySelector('[data-upload-next]');
+  uploadsDialog.querySelector('.challenge-heading button').addEventListener('click', () => uploadsDialog.close());
+  uploadsDialog.addEventListener('click', event => { if (event.target === uploadsDialog) uploadsDialog.close(); });
+  uploadsDialog.addEventListener('close', () => {
+    active = '';
+    document.querySelector('[data-memory-panel="uploads"]').setAttribute('aria-expanded', 'false');
+  });
+  function browseUploads(direction) { uploadsSlider.scrollBy({left: direction * uploadsSlider.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}); }
+  previous.addEventListener('click', () => browseUploads(-1));
+  next.addEventListener('click', () => browseUploads(1));
+  uploadsSlider.addEventListener('keydown', event => {
+    if (event.target !== uploadsSlider || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault(); browseUploads(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  function updateUploadNavigation() {
+    previous.disabled = uploadsSlider.scrollLeft <= 2;
+    next.disabled = uploadsSlider.scrollLeft + uploadsSlider.clientWidth >= uploadsSlider.scrollWidth - 2;
+  }
+  uploadsSlider.addEventListener('scroll', updateUploadNavigation);
+  window.addEventListener('resize', updateUploadNavigation);
+  function paintUploads(all) {
+    const position = uploadsSlider.scrollLeft;
+    const mine = all.filter(e => /^[a-f0-9]{64}$/.test(e.feed.ownership[e.meta.id]?.token || '') && String(e.feed.ownership[e.meta.id]?.name).trim().toLocaleLowerCase() === String(e.feed.getName()).trim().toLocaleLowerCase());
+    uploadsSlider.replaceChildren();
+    uploadsStatus.textContent = mine.length ? `${mine.length} ${mine.length === 1 ? 'upload' : 'uploads'} · Swipe or use Previous and Next. Tap content to open it.` : 'No uploads found for your name in this browser. Use the browser you uploaded from.';
+    const labels = { introduction: 'Introduction / Group', hola: 'Language greeting', 'new-photo': 'New friends' };
+    for (const entry of mine) {
+      const card = document.createElement('figure');
+      const open = document.createElement('button'); open.type = 'button'; open.className = 'challenge-photo-open';
+      const challenge = labels[entry.meta.challenge || 'new-photo'] || entry.meta.challenge;
+      open.setAttribute('aria-label', `Open your ${entry.note.mediaType.startsWith('video/') ? 'video' : 'photo'} for ${challenge}`);
+      const image = document.createElement('img'); image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(entry.id)}&sz=w800`; image.alt = entry.meta.caption || challenge; image.loading = 'lazy';
+      open.append(image);
+      const play = document.createElement('span'); play.className = 'challenge-video-play'; play.textContent = entry.note.mediaType.startsWith('video/') ? '▶ Play video' : 'Open photo';
+      open.append(play);
+      image.addEventListener('error', () => { image.hidden = true; });
+      open.addEventListener('click', () => entry.feed.openContent(entry.meta.id));
+      const caption = document.createElement('figcaption'); caption.textContent = challenge;
+      const count = document.createElement('p'); const total = Number(entry.feed.votes?.counts?.[entry.meta.id]) || 0;
+      count.textContent = entry.feed.votes ? `${total} ${total === 1 ? 'vote' : 'votes'}` : 'Votes unavailable';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete content'; remove.disabled = !entry.feed.deletionSupported;
+      remove.setAttribute('aria-label', `Delete your upload for ${challenge}`);
+      remove.addEventListener('click', async () => {
+        uploadsStatus.textContent = 'Confirm deletion to remove this upload.';
+        const message = await entry.feed.deletePhoto(entry.meta.id, remove);
+        uploadsStatus.textContent = message || (entry.feed.ownership[entry.meta.id] ? 'Upload kept.' : 'Your content was deleted.');
+      });
+      card.append(open, caption, count, remove); uploadsSlider.append(card);
+    }
+    uploadsSlider.scrollLeft = position;
+    requestAnimationFrame(updateUploadNavigation);
+  }
   function entries() {
     const result = new Map();
     for (const feed of feeds.values()) for (const note of feed.notes) {
@@ -545,24 +605,16 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function paint() {
     const all = entries();
-    panel.hidden = !active;
+    panel.hidden = !active || active === 'uploads';
     panel.replaceChildren();
-    if (active) {
+    if (active === 'uploads') paintUploads(all);
+    if (active && active !== 'uploads') {
       const title = document.createElement('h3');
-      title.textContent = active === 'uploads' ? 'My photos & videos' : 'Upload leaderboard';
+      title.textContent = 'Upload leaderboard';
       panel.append(title);
       const status = document.createElement('p'); status.className = 'dance-fine';
-      status.textContent = !feeds.size ? 'Open a photo challenge below to load shared content.' : active === 'uploads' ? 'Choose a gallery to review your uploads and delete any you no longer want. Use the browser you uploaded from.' : 'One shared photo or video = one upload. Counts reflect the galleries loaded on this page.';
+      status.textContent = !feeds.size ? 'Open a photo challenge below to load shared content.' : 'One shared photo or video = one upload. Counts reflect the galleries loaded on this page.';
       panel.append(status);
-      if (active === 'uploads') {
-        for (const feed of feeds.values()) {
-          const button = document.createElement('button'); button.type = 'button'; button.className = 'dance-text-button';
-          const labels = { introduction: 'Introduction / Group', hola: 'Language greeting', 'new-photo': 'New friends' };
-          const count = all.filter(e => (e.meta.challenge || 'new-photo') === feed.challengeId && /^[a-f0-9]{64}$/.test(feed.ownership[e.meta.id]?.token || '') && String(feed.ownership[e.meta.id]?.name).trim().toLowerCase() === String(feed.getName()).trim().toLowerCase()).length;
-          button.textContent = `${labels[feed.challengeId] || feed.challengeId} (${count})`;
-          button.addEventListener('click', feed.openMine); panel.append(button);
-        }
-      } else {
         const counts = new Map();
         for (const {note} of all) {
           const name = String(note.name || 'A guest').trim(); const key = name.toLocaleLowerCase();
@@ -574,7 +626,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         }
         panel.append(list);
         if (!all.length && feeds.size) status.textContent = 'No uploads yet. Share a moment to get things started!';
-      }
     }
     const ranked = all.map(e => ({...e, count: Number(e.feed.votes?.counts?.[e.meta.id]) || 0})).filter(e => e.count > 0).sort((a,b) => b.count-a.count).slice(0, 8);
     favorites.hidden = !ranked.length;
@@ -599,8 +650,14 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     finally { refreshAll.disabled = false; refreshAll.removeAttribute('aria-busy'); }
   });
   window.addEventListener('challenge-gallery-update', event => { feeds.set(event.detail.challengeId, event.detail); paint(); });
+  window.addEventListener('challenge-identity-ready', () => { if (uploadsDialog.open) uploadsDialog.close(); });
   document.querySelectorAll('[data-memory-panel]').forEach(button => button.addEventListener('click', () => {
     if (button.dataset.memoryPanel === 'uploads' && window.requireChallengeIdentity && !window.requireChallengeIdentity()) return;
+    if (button.dataset.memoryPanel === 'uploads') {
+      active = 'uploads';
+      document.querySelectorAll('[data-memory-panel]').forEach(b => b.setAttribute('aria-expanded', String(b === button)));
+      paint(); uploadsDialog.showModal(); updateUploadNavigation(); return;
+    }
     active = active === button.dataset.memoryPanel ? '' : button.dataset.memoryPanel;
     document.querySelectorAll('[data-memory-panel]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.memoryPanel === active)));
     paint(); if (active) panel.focus({preventScroll:true});
