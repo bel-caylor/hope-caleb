@@ -73,10 +73,10 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const addNav = (index, nextLabel, nextIndex) => {
     const nav = document.createElement('div'); nav.className = 'challenge-actions photo-navigation';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'dance-text-button';
-    back.textContent = index === 1 ? 'Change photo' : 'Back'; back.addEventListener('click', () => openStep(index - 1));
+    back.textContent = index === 1 ? '\u2190 Change photo' : '\u2190 Back'; back.addEventListener('click', () => openStep(index - 1));
     nav.append(back);
     if (nextLabel) {
-      const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-button'; next.textContent = nextLabel;
+      const next = document.createElement('button'); next.type = 'button'; next.className = 'dance-button'; next.textContent = nextLabel + ' \u2192';
       next.addEventListener('click', () => {
         openStep(nextIndex);
       }); nav.append(next);
