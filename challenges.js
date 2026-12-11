@@ -72,6 +72,8 @@
     document.querySelector('#progress-count').textContent = `${checkoffActivities.filter(a => state.entries[a.id]?.complete === true).length} of ${checkoffActivities.length} completed`;
     document.querySelector('#challenge-person').textContent = state.name ? `Progress for ${state.name}` : 'Save your name before completing an activity.';
     activities.forEach(a => {
+      const complete = state.entries[a.id]?.complete === true;
+      document.querySelector(`#${a.id}-status`).closest('.challenge-activity').classList.toggle('is-complete', complete);
       if (a.id === 'visit') {
         const entry = state.entries[a.id];
         const names = Array.isArray(entry?.guestNames) ? entry.guestNames : String(entry?.answers?.[0] || '').split(',').filter(name => name.trim());
@@ -84,8 +86,7 @@
         document.querySelector(`#${a.id}-status`).textContent = count ? `In progress · ${count} ${count === 1 ? 'name' : 'names'}` : 'Not started';
         return;
       }
-      const complete = state.entries[a.id]?.complete === true;
-      document.querySelector(`#${a.id}-status`).textContent = complete ? '✓ Completed' : 'To try';
+      document.querySelector(`#${a.id}-status`).textContent = complete ? '✓ Completed' : '';
       const undo = document.querySelector(`#${a.id}-undo`);
       if (undo) undo.hidden = !complete;
     });
@@ -197,7 +198,7 @@
     });
     details.querySelector(`#${a.id}-undo`)?.addEventListener('click', () => {
       state.entries[a.id] = { ...state.entries[a.id], complete: false };
-      persist(`${a.title} marked as still to try.`);
+      persist(`${a.title} completion undone.`);
     });
   });
   update();
