@@ -195,11 +195,14 @@ body.page-challenges { overflow-x: clip; }
 .challenge-upload-dialog .photo-panel-title { margin: 0; font: inherit; font-weight: 600; color: var(--wine); }
 .challenge-upload-dialog :is(button, input, textarea):focus-visible, .challenge-photo-gallery:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .challenge-photo-gallery { display: flex; position: relative; overflow-x: auto; gap: 16px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 4px 4px 16px; }
-.challenge-photo-gallery figure { flex: 0 0 88%; scroll-snap-align: start; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-.challenge-photo-gallery img { aspect-ratio: 4 / 5; object-fit: contain; background: #eee9e2; }
-.challenge-photo-gallery .challenge-photo-open { width: 100%; }
-.challenge-photo-gallery figcaption { padding-bottom: 12px; }
-.challenge-photo-gallery .challenge-photo-vote { width: 100%; }
+.challenge-photo-gallery figure { flex: 0 0 88%; scroll-snap-align: start; box-sizing: border-box; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.challenge-photo-gallery img { display: block; aspect-ratio: 4 / 5; object-fit: contain; background: #000; border-radius: 11px 11px 0 0; }
+.challenge-photo-gallery .challenge-photo-open { width: 100%; background: #000; border-radius: 11px 11px 0 0; }
+.challenge-photo-gallery figcaption { padding: 12px; }
+.challenge-photo-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 12px 12px; }
+.challenge-photo-card-actions:empty { display: none; }
+.challenge-photo-card-actions > p { margin: 0; }
+.challenge-photo-gallery .challenge-photo-vote { flex: 0 0 auto; width: auto; margin: 0; padding: 10px 14px; }
 .challenge-photo-vote[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
 .challenge-gallery-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .challenge-gallery-navigation[hidden] { display: none; }

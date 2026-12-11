@@ -403,6 +403,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       const credit = people ? `${note.name || 'A guest'} · with ${people}` : `Taken by ${note.name || 'A guest'}`;
       caption.textContent = `${credit}${metadata.caption ? ' · ' + metadata.caption : ''}`;
       figure.append(link, caption); grid.append(figure); count++;
+      const actions = document.createElement('div'); actions.className = 'challenge-photo-card-actions';
+      figure.append(actions);
       if (votes) {
         const vote = document.createElement('button');
         const selected = votes.selected.includes(metadata.id);
@@ -412,14 +414,14 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         vote.setAttribute('aria-pressed', String(selected));
         vote.setAttribute('aria-label', `${selected ? 'Undo vote for' : 'Vote for'} content with ${metadata.friend}. ${votes.counts[metadata.id] || 0} votes`);
         vote.disabled = voting || (!selected && votes.selected.length >= 3);
-        vote.addEventListener('click', () => saveVote(metadata.id)); figure.append(vote);
+        vote.addEventListener('click', () => saveVote(metadata.id)); actions.append(vote);
       }
       const owner = ownership[metadata.id];
       if (deletionSupported && /^[a-f0-9]{64}$/.test(owner?.token || '') && sameName(owner.name, getName())) {
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dance-text-button'; remove.textContent = 'Delete content';
         remove.setAttribute('aria-label', `Delete your content with ${metadata.friend}`);
         remove.disabled = Boolean(deletingPhoto);
-        remove.addEventListener('click', () => deletePhoto(metadata.id, remove)); figure.append(remove);
+        remove.addEventListener('click', () => deletePhoto(metadata.id, remove)); actions.append(remove);
       }
     }
     grid.scrollLeft = scrollPosition;
@@ -692,7 +694,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         const message = await entry.feed.deletePhoto(entry.meta.id, remove);
         uploadsStatus.textContent = message || (entry.feed.ownership[entry.meta.id] ? 'Upload kept.' : 'Your content was deleted.');
       });
-      card.append(open, caption, count, remove); uploadsSlider.append(card);
+      const actions = document.createElement('div'); actions.className = 'challenge-photo-card-actions';
+      actions.append(count, remove);
+      card.append(open, caption, actions); uploadsSlider.append(card);
     }
     uploadsSlider.scrollLeft = position;
     requestAnimationFrame(updateUploadNavigation);
