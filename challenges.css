@@ -102,7 +102,7 @@
 .photo-process { margin: 0; padding: 10px 14px; background: #e8e9d9; border-bottom: 1px solid #666b3c; color: var(--wine); font-weight: 600; }
 .photo-step { min-width: 0; }
 .photo-step[hidden] { display: none; }
-.photo-step-body { display: grid; gap: 12px; padding: 14px; }
+.photo-step-body { display: grid; gap: 12px; padding: 14px; background: #fff; }
 .photo-step-body > p { margin: 0; }
 .challenge-activity .photo-panel-title { margin: 0; font: inherit; font-weight: 600; color: var(--wine); }
 .photo-step-body .dance-button { min-height: 44px; padding: 10px 16px; font-size: .9rem; }
