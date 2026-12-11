@@ -278,6 +278,8 @@
       const y = Math.max(0, window.scrollY);
       const delta = y - previousY;
       previousY = y;
+      // The mobile header controller owns all three rows together.
+      if (matchMedia('(max-width: 900px)').matches) return;
       // offsetTop is independent of the toolbar's hiding transform.
       const top = parseFloat(getComputedStyle(toolbar).top) || 0;
       const stuck = toolbar.offsetTop - y <= top + 1;
@@ -294,17 +296,28 @@
   const body = document.body;
   const nav = document.querySelector('.section-nav');
   const memories = document.querySelector('.challenge-quick-links');
+  const toolbar = document.querySelector('.challenge-scroll-nav');
   let anchor = Math.max(0, window.scrollY);
-  function reveal() { body.classList.remove('challenge-header-hidden'); }
+  let previousY = anchor;
+  function reveal() {
+    body.classList.remove('challenge-header-hidden');
+    if (mobile.matches) toolbar?.classList.remove('is-scroll-hidden');
+  }
   function scroll() {
     const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
-    if (!mobile.matches || y < 80 || nav?.classList.contains('is-menu-open') ||
+    const movingUp = y < previousY;
+    previousY = y;
+    if (movingUp || !mobile.matches || y < 80 || nav?.classList.contains('is-menu-open') ||
         nav?.querySelector(':focus-visible') || memories?.querySelector(':focus-visible')) {
       reveal(); anchor = y; return;
     }
     const delta = y - anchor;
     if (Math.abs(delta) < 10) return;
     body.classList.toggle('challenge-header-hidden', delta > 0);
+    // Leave the progress and tabs visible in their original place until sticky.
+    const top = toolbar ? parseFloat(getComputedStyle(toolbar).top) || 0 : 0;
+    const stuck = toolbar && toolbar.offsetTop - y <= top + 1;
+    toolbar?.classList.toggle('is-scroll-hidden', delta > 0 && !!stuck);
     anchor = y;
   }
   window.addEventListener('scroll', scroll, { passive: true });
