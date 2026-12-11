@@ -13,7 +13,7 @@
 .challenge-volunteer-links button:disabled { opacity: .65; cursor: default; }
 .challenge-volunteer-thanks { font-style: italic; margin-bottom: 0; color: var(--muted); }
 .challenge-pins { background: #f2e8d9; }
-.challenge-intro h2 { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 400; margin: 8px 0; line-height: 1.25; }
+.page-challenges .challenge-intro #welcome-title { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 400; margin: 8px 0; line-height: 1.25; }
 .challenge-intro > p { max-width: 40rem; }
 .challenge-timings { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 12px; }
 .challenge-timings a { padding: 12px 16px; background: var(--wine); color: var(--white); border-radius: 6px; font-weight: 600; text-decoration: none; }
