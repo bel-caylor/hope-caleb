@@ -164,3 +164,23 @@
 
 /* Clip horizontal overflow without creating a scroll container around the sticky toolbar. */
 body.page-challenges { overflow-x: clip; }
+
+/* Keep browsing and voting in view; open the upload flow only on request. */
+.challenge-upload-dialog { width: min(600px, calc(100% - 24px)); max-height: 90vh; max-height: 90svh; box-sizing: border-box; overflow-y: auto; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
+.challenge-upload-dialog::backdrop { background: rgba(35, 20, 15, .65); }
+.challenge-upload-dialog > .challenge-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.challenge-upload-dialog h3 { margin: 0; }
+.challenge-upload-dialog button { min-height: 44px; }
+.challenge-upload-dialog .photo-panel-title { margin: 0; font: inherit; font-weight: 600; color: var(--wine); }
+.challenge-upload-dialog :is(button, input, textarea):focus-visible, .challenge-photo-gallery:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.challenge-photo-gallery { display: flex; position: relative; overflow-x: auto; gap: 16px; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 4px 4px 16px; }
+.challenge-photo-gallery figure { flex: 0 0 88%; scroll-snap-align: start; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.challenge-photo-gallery img { aspect-ratio: 4 / 5; object-fit: contain; background: #eee9e2; }
+.challenge-photo-gallery .challenge-photo-open { width: 100%; }
+.challenge-photo-gallery figcaption { padding-bottom: 12px; }
+.challenge-photo-gallery .challenge-photo-vote { width: 100%; }
+.challenge-photo-vote[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
+.challenge-gallery-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.challenge-gallery-navigation[hidden] { display: none; }
+.challenge-gallery-navigation button { min-height: 44px; }
+@media (min-width: 700px) { .challenge-photo-gallery figure { flex-basis: 46%; } }
