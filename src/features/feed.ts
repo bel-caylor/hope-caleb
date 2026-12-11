@@ -305,6 +305,9 @@ function savePublicSubmissionLocked(rawParams: Record<string, unknown> | undefin
   }
 
   if (isCommentSubmission(data)) {
+    if (String(data.comment || "").startsWith("Wedding Challenges / New-Friend Photo / ")) {
+      data.name = requireChallengeUploadGuest(data.name).name;
+    }
     const photoOwner = prepareChallengePhotoOwner(data);
     const sheet = ensureSheet(COMMENT_SHEET, COMMENT_HEADERS);
     sheet.appendRow([
@@ -1157,6 +1160,26 @@ function getNotificationRecipients() {
     .split(",")
     .map((email) => email.trim())
     .filter(Boolean);
+}
+
+export function listPublicChallengeGuests() {
+  const guests = readPublicGuestLookupRows().map(guest => {
+    const rawName = String(guest.name || "").trim().replace(/\s+/g, " ");
+    const lastName = String(guest.lastName || extractLastName(rawName)).trim();
+    const hasLastName = rawName.toLocaleLowerCase().endsWith(lastName.toLocaleLowerCase());
+    const firstName = (hasLastName && lastName ? rawName.slice(0, -lastName.length) : rawName).trim();
+    return { name: `${firstName} ${lastName}`.trim(), firstName, lastName };
+  }).filter(guest => guest.firstName && guest.lastName);
+  return [...new Map(guests.map(guest => [guest.name.normalize("NFKC").toLocaleLowerCase(), guest])).values()];
+}
+
+export function requireChallengeUploadGuest(value: unknown) {
+  const normalize = (name: unknown) => String(name || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  const name = normalize(value);
+  if (!name || name.length > 200) throw new Error("Identify yourself using a name from the guest list before sharing.");
+  const guest = listPublicChallengeGuests().find(guest => normalize(guest.name) === name);
+  if (!guest) throw new Error("We could not match your name. Identify yourself and confirm a guest-list name before sharing.");
+  return guest;
 }
 
 function readPublicGuestLookupRows() {

@@ -1,4 +1,5 @@
 import { getGoogleClientId } from "./auth";
+import { listPublicChallengeGuests } from "./features/feed";
 import { lookupPublicGuestSchedulePhoto, lookupPublicGuestSchedule, getPublicRsvpLookupSnapshot, listPublicFeed, lookupPublicRsvpGroups, savePublicSubmission, syncGroupsSheet, syncGroupsSheetForEditor, syncGuestSummarySheets } from "./features/feed";
 import { getPublicRehearsalSlideImage, initializeBedsSheet, listPublicRehearsalSlides } from "./features/planner";
 import { rpc } from "./rpc";
@@ -21,6 +22,10 @@ function include(filename: string) {
 }
 
 export function doGet(e?: GoogleAppsScript.Events.DoGet) {
+  if (e?.parameter?.feed === "challenge-guests") {
+    try { return publicFeedResponse({ ok: true, guests: listPublicChallengeGuests() }, e); }
+    catch (_) { return publicFeedResponse({ ok: false, error: "The guest list is temporarily unavailable. Please try again." }, e); }
+  }
   if (e?.parameter?.feed === "challenge-photos") {
     return publicFeedResponse({ ...listPublicFeed(), deletionSupported: true, videoSupported: true, votes: getChallengePhotoVotes(e.parameter.guestName) }, e);
   }

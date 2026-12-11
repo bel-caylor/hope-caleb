@@ -419,6 +419,11 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   refresh.addEventListener('click', loadGallery);
   void loadGallery();
   details.addEventListener('toggle', () => { if (details.open) void loadGallery(); else stopCamera(); });
+  window.addEventListener('challenge-identity-ready', async () => {
+    paintStep();
+    if (loading) await loading;
+    void loadGallery();
+  });
   fileInput.addEventListener('change', () => {
     if (!requireIdentity()) { fileInput.value = ''; return; }
     stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;

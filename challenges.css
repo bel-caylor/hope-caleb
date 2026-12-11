@@ -124,6 +124,8 @@
 .challenge-video-recorder [hidden] { display: none; }
 .challenge-identity { background: #e8e9d9; border-block: 2px solid #666b3c; }
 .challenge-identity h3 { margin-top: 0; }
+.challenge-identity-choices { display: grid; gap: 12px; width: 100%; }
+.challenge-identity-choices .dance-button { justify-self: start; text-align: left; }
 .challenge-identity[hidden], .challenge-photo-controls > [hidden] { display: none; }
 .challenge-video-play { display: block; padding: 10px; font: inherit; font-weight: 700; color: var(--wine); }
 .challenge-photo-dialog iframe { display: block; width: 100%; height: 65svh; border: 0; }

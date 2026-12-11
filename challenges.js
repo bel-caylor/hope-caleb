@@ -33,6 +33,8 @@
     state.entries['name-game'] = { lists: { pastors: names }, complete: names.length > 0 };
   }
   const status = document.querySelector('#challenge-status');
+  const proposedName = state.name;
+  state.name = '';
   const nameForm = document.querySelector('#challenge-name-form');
   const nameInput = nameForm.elements.firstName;
   nameForm.elements.firstName.value = guest.firstName || "";
@@ -83,13 +85,17 @@
       if (undo) undo.hidden = !complete;
     });
   }
-  nameForm.addEventListener('submit', event => {
-    event.preventDefault();
-    const names = readGuestNameFields(nameForm);
-    if (!names.firstName || !names.lastName) return;
-    useGuestNames(names.firstName, names.lastName);
-    window.location.reload();
-  });
+  window.initChallengeIdentity({ form: nameForm, initialName: proposedName, onVerified: (confirmed, manual) => {
+    if (manual) {
+      useGuestNames(confirmed.firstName, confirmed.lastName);
+      window.location.reload();
+      return;
+    }
+    state.name = confirmed.name; key = identityKey(confirmed.name);
+    identitySection.hidden = true; nameForm.hidden = true;
+    update();
+    window.dispatchEvent(new Event('challenge-identity-ready'));
+  } });
   nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
   activities.forEach(a => {
     const details = document.createElement('details');
