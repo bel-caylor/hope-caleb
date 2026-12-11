@@ -248,3 +248,33 @@
   }
   window.addEventListener('resize', offset); offset();
 })();
+
+// Keep progress and activity tabs within reach when the guest scrolls back up.
+(() => {
+  const toolbar = document.querySelector('.challenge-scroll-nav');
+  const memories = document.querySelector('.challenge-quick-links');
+  if (!toolbar) return;
+  const measure = () => document.documentElement.style.setProperty(
+    '--challenge-quick-links-height', `${memories?.getBoundingClientRect().height || 0}px`
+  );
+  if (memories) new ResizeObserver(measure).observe(memories);
+  measure();
+  let previousY = Math.max(0, window.scrollY);
+  let pending = false;
+  window.addEventListener('scroll', () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - previousY;
+      previousY = y;
+      // offsetTop is independent of the toolbar's hiding transform.
+      const top = parseFloat(getComputedStyle(toolbar).top) || 0;
+      const stuck = toolbar.offsetTop - y <= top + 1;
+      if (delta < 0 || !stuck || y === 0) toolbar.classList.remove('is-scroll-hidden');
+      else if (delta > 0 && !toolbar.querySelector(':focus-visible')) toolbar.classList.add('is-scroll-hidden');
+    });
+  }, { passive: true });
+  toolbar.addEventListener('focusin', () => toolbar.classList.remove('is-scroll-hidden'));
+})();

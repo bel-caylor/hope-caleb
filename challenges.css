@@ -151,6 +151,10 @@
 .challenge-tabs a { flex: 1; min-width: 0; padding: 16px 8px; text-align: center; color: var(--wine); font: inherit; font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; }
 .challenge-tabs a[aria-selected="true"] { border-bottom-color: var(--wine); background: #eee2de; }
 .challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
+.challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: var(--paper); transition: transform 180ms ease; }
+.challenge-scroll-nav.is-scroll-hidden { transform: translateY(-100%); pointer-events: none; }
+.challenge-scroll-nav:has(:focus-visible) { transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .challenge-scroll-nav { transition: none; } }
 .page-challenges [role="tabpanel"][hidden] { display: none; }
 .page-challenges [role="tabpanel"], .challenge-photo-gallery-section { scroll-margin-top: calc(var(--challenge-links-top, 64px) + 76px); }
 @media (max-width: 900px) { .page-challenges .challenge-quick-links { top: var(--challenge-links-top, 64px); } }
