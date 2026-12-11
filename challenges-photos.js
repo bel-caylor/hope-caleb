@@ -1,5 +1,5 @@
 /* Reuse the existing public notes/Drive service; never infer success from an opaque POST. */
-window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
+window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId = 'new-photo' }) => {
   const endpoint = HOME_RSVP.scriptUrl;
   let requestSequence = 0;
   const requestId = () => globalThis.crypto?.randomUUID?.() || `request-${Date.now().toString(36)}-${++requestSequence}-${Math.random().toString(36).slice(2)}`;
@@ -16,12 +16,15 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     <label for="friend-photo">Or choose from your phone<input id="friend-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
     <img id="friend-photo-preview" class="challenge-photo-preview" alt="Selected photo preview" hidden>
     <p class="dance-fine">Review your photo before sharing. Taking a photo does not upload it or save it to your phone.</p>
-    <div class="challenge-name-choice"><p>Who’s in your new-friend photo?</p><p id="friend-photo-names" class="challenge-selected-names">No guests selected yet.</p><button type="button" class="dance-button" id="friend-photo-choose">Choose guests</button></div>
+    <div class="challenge-name-choice"><p>Who’s in your photo?</p><p id="friend-photo-names" class="challenge-selected-names">No guests selected yet.</p><button type="button" class="dance-button" id="friend-photo-choose">Choose guests</button></div>
     <p class="dance-fine">Ask everyone pictured before sharing. Photos and names will be visible to other guests in this gallery and stored in the couple’s shared photo collection. Choose a photo up to 10 MB.</p>`;
+  // Give each challenge its own accessible controls and gallery.
+  controls.innerHTML = controls.innerHTML.replaceAll('friend-', `${challengeId}-friend-`);
+  const findControl = selector => controls.querySelector(selector.replaceAll('friend-', `${challengeId}-friend-`));
   form.prepend(controls);
   const fileInput = controls.querySelector('[type="file"]');
-  const friendButton = controls.querySelector('#friend-photo-choose');
-  const friendNames = controls.querySelector('#friend-photo-names');
+  const friendButton = findControl('#friend-photo-choose');
+  const friendNames = findControl('#friend-photo-names');
   let selectedFriends = [];
   const guestPicker = window.createChallengeGuestPicker();
   friendButton.setAttribute('aria-haspopup', 'dialog');
@@ -32,14 +35,14 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     } });
   });
   const preview = controls.querySelector('img');
-  const camera = controls.querySelector('#friend-camera');
+  const camera = findControl('#friend-camera');
   const video = controls.querySelector('video');
-  const startCamera = controls.querySelector('#friend-camera-start');
-  const retake = controls.querySelector('#friend-camera-retake');
-  const capture = controls.querySelector('#friend-camera-capture');
-  const flip = controls.querySelector('#friend-camera-flip');
-  const closeCamera = controls.querySelector('#friend-camera-close');
-  const cameraStatus = controls.querySelector('#friend-camera-status');
+  const startCamera = findControl('#friend-camera-start');
+  const retake = findControl('#friend-camera-retake');
+  const capture = findControl('#friend-camera-capture');
+  const flip = findControl('#friend-camera-flip');
+  const closeCamera = findControl('#friend-camera-close');
+  const cameraStatus = findControl('#friend-camera-status');
   let selectedPhoto = null;
   let stream = null;
   let cameraRequest = 0;
@@ -123,6 +126,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
   gallery.className = 'challenge-photo-gallery-section';
   gallery.setAttribute('aria-labelledby', 'friend-gallery-title');
   gallery.innerHTML = `<h3 id="friend-gallery-title">New friends, new memories</h3><button type="button" class="dance-text-button">Refresh photos</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
+  gallery.innerHTML = gallery.innerHTML.replaceAll('friend-gallery-title', `${challengeId}-gallery-title`);
+  gallery.setAttribute('aria-labelledby', `${challengeId}-gallery-title`);
   details.append(gallery);
   const galleryStatus = gallery.querySelector('[role="status"]');
   const grid = gallery.querySelector('.challenge-photo-gallery');
@@ -154,9 +159,11 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       if (!String(note.comment || '').startsWith(prefix) || !String(note.mediaType || '').startsWith('image/')) continue;
       let metadata;
       try { metadata = JSON.parse(note.comment.slice(prefix.length)); } catch { continue; }
+      if ((metadata.challenge || 'new-photo') !== challengeId) continue;
       if (typeof metadata.friend !== 'string') continue;
       let url;
       try { url = new URL(note.mediaUrl); } catch { continue; }
+      if ((metadata.challenge || 'new-photo') !== challengeId) continue;
       if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com') continue;
       const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
       if (!id || !/^[\w-]+$/.test(id)) continue;
@@ -173,7 +180,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
       caption.textContent = `${note.name || 'A guest'} · with ${metadata.friend}`;
       figure.append(link, caption); grid.append(figure); count++;
     }
-    galleryStatus.textContent = count ? `${count} shared ${count === 1 ? 'photo' : 'photos'}` : 'Be the first to share a new-friend photo.';
+    galleryStatus.textContent = count ? `${count} shared ${count === 1 ? 'photo' : 'photos'}` : 'Be the first to share a photo for this challenge.';
     if (pending && notes.some(note => note.comment === pending.comment && note.mediaName === pending.fileName && note.mediaUrl && String(note.mediaType).startsWith('image/'))) {
       pending = null;
       retry.hidden = true;
@@ -213,7 +220,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
     event.preventDefault();
     if (busy) return;
     if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh photos before submitting again to avoid duplicates.'; await loadGallery(); return; }
-    if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name').focus(); return; }
+    if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name-form input').focus(); return; }
     if (!selectedFriends.length) { feedback.textContent = 'Choose the guests in your photo first.'; friendButton.focus(); return; }
     const file = selectedPhoto;
     if (!file) { feedback.textContent = 'Take a photo or choose one from your phone first.'; startCamera.focus(); return; }
@@ -227,7 +234,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete }) => {
         const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(new Error('This photo could not be read. Please choose it again.')); reader.readAsDataURL(file);
       });
       const token = requestId();
-      const comment = prefix + JSON.stringify({ id: token, friend: selectedFriends.join(', ') });
+      const comment = prefix + JSON.stringify({ challenge: challengeId, id: token, friend: selectedFriends.join(', ') });
       const fileName = 'new-friend-' + token + '.' + ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'}[file.type]);
       const body = new FormData();
       Object.entries({ formType: 'note', name: getName(), comment, mediaName: fileName, mediaType: file.type, mediaData: encoded, submittedAt: new Date().toISOString() }).forEach(([key, value]) => body.set(key, value));
