@@ -249,7 +249,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   retry.addEventListener('click', () => { pending = null; retry.hidden = true; form.requestSubmit(); });
   const gallery = document.createElement('section');
   gallery.className = 'challenge-photo-gallery-section';
-  gallery.innerHTML = `<button type="button" class="dance-text-button">Refresh content</button><p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
+  gallery.innerHTML = `<p class="dance-fine" role="status"></p><div class="challenge-photo-gallery"></div>`;
   gallery.id = `${challengeId}-gallery-title`;
   gallery.setAttribute('aria-label', 'Shared photos and videos');
   details.append(gallery);
@@ -275,7 +275,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   grid.addEventListener('scroll', updateBrowse, { passive: true });
   window.addEventListener('resize', updateBrowse);
   grid.addEventListener('keydown', event => { if (event.target === grid && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); moveGallery(event.key === 'ArrowLeft' ? -1 : 1); } });
-  const refresh = gallery.querySelector('button');
   const voteStatus = document.createElement('p');
   voteStatus.className = 'dance-fine'; voteStatus.setAttribute('role', 'status');
   grid.before(voteStatus);
@@ -400,12 +399,12 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   async function loadGallery() {
     if (loading) return loading;
-    refresh.disabled = true;
+    gallery.setAttribute('aria-busy', 'true');
     galleryStatus.textContent = 'Loading content…';
     loading = (async () => {
       try { render(await readFeed()); }
       catch (error) { galleryStatus.textContent = error.message; }
-      finally { loading = null; refresh.disabled = false; }
+      finally { loading = null; gallery.removeAttribute('aria-busy'); }
     })();
     return loading;
   }
@@ -428,9 +427,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         if (votes?.revision === revision) { confirmed = true; break; }
         await new Promise(resolve => setTimeout(resolve, 1200));
       }
-      if (!confirmed) throw new Error('Your vote could not be confirmed. Refresh content before trying again.');
+      if (!confirmed) throw new Error('Your vote could not be confirmed. Use the refresh icon at the top before trying again.');
       galleryStatus.textContent = 'Your votes are saved.';
-    } catch (error) { galleryStatus.textContent = error.message || 'Your vote could not be confirmed. Refresh content before trying again.'; }
+    } catch (error) { galleryStatus.textContent = error.message || 'Your vote could not be confirmed. Use the refresh icon at the top before trying again.'; }
     finally { voting = false; grid.querySelectorAll('.challenge-photo-vote').forEach(button => { button.disabled = button.getAttribute('aria-pressed') !== 'true' && votes.selected.length >= 3; }); }
   }
   async function deletePhoto(id, remove) {
@@ -450,7 +449,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         if ((await readFeed('challenge-photo-status', id)).deleted) { confirmed = true; break; }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-      if (!confirmed) throw new Error('The deletion could not be confirmed. Refresh content before trying again.');
+      if (!confirmed) throw new Error('The deletion could not be confirmed. Use the refresh icon at the top before trying again.');
       delete ownership[id];
       try { saveOwnership(); } catch { /* Stale ownership cannot authorize a different photo. */ }
       await loadGallery();
@@ -458,10 +457,9 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     } catch (error) { galleryStatus.textContent = error.message; }
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
-  refresh.addEventListener('click', () => { onlyMine = false; void loadGallery(); });
-  window.addEventListener('challenge-refresh-galleries', event => { event.detail.tasks.push(loadGallery()); });
+  window.addEventListener('challenge-refresh-galleries', event => { onlyMine = false; event.detail.tasks.push(loadGallery()); });
   void loadGallery();
-  details.addEventListener('toggle', event => { if (event.target !== details) return; if (details.open) { void loadGallery(); updateBrowse(); } else stopCamera(); });
+  details.addEventListener('toggle', event => { if (event.target !== details) return; if (details.open) { void loadGallery(); updateBrowse(); } else { onlyMine = false; stopCamera(); } });
   window.addEventListener('challenge-identity-ready', async () => {
     paintStep();
     if (loading) await loading;
@@ -482,7 +480,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
-    if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh content before submitting again to avoid duplicates.'; await loadGallery(); return; }
+    if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Use the refresh icon at the top before submitting again to avoid duplicates.'; await loadGallery(); return; }
     if (!requireIdentity()) { feedback.textContent = 'Please save your name before sharing.'; return; }
     const file = selectedPhoto;
     if (!file) { feedback.textContent = 'Take a photo, record a video, or choose a photo first.'; openStep(0); startCamera.focus(); return; }
@@ -516,8 +514,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         await loadGallery();
         if (pending && attempt < 3) await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      if (pending) feedback.textContent = 'We haven’t confirmed this content was saved yet. Keep your original and use Refresh content to check before trying another upload.';
-    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and refresh content before retrying.' : error.message; }
+      if (pending) feedback.textContent = 'We haven’t confirmed this content was saved yet. Keep your original and use the refresh icon at the top to check before trying another upload.';
+    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and use the refresh icon at the top before retrying.' : error.message; }
     finally { busy = false; button.disabled = false; fileInput.disabled = false; friendButton.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };
