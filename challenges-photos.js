@@ -157,6 +157,14 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const flip = findControl('#friend-camera-flip');
   const closeCamera = findControl('#friend-camera-close');
   const cameraStatus = findControl('#friend-camera-status');
+  const cameraDialog = document.createElement('dialog');
+  cameraDialog.className = 'challenge-capture-dialog';
+  cameraDialog.setAttribute('aria-label', 'Take a photo');
+  const cameraTitle = document.createElement('h3'); cameraTitle.textContent = 'Take a photo';
+  cameraDialog.append(cameraTitle, camera, cameraStatus); document.body.append(cameraDialog);
+  startCamera.setAttribute('aria-haspopup', 'dialog');
+  cameraDialog.addEventListener('cancel', event => { event.preventDefault(); stopCamera(); });
+  cameraDialog.addEventListener('click', event => { if (event.target === cameraDialog) stopCamera(); });
   let selectedPhoto = null;
   let stream = null;
   let cameraRequest = 0;
@@ -166,11 +174,13 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     cameraRequest++;
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null; video.srcObject = null;
+    if (cameraDialog.open) cameraDialog.close();
     camera.hidden = true; capture.disabled = true; startCamera.disabled = busy;
   }
   async function openCamera() {
     if (busy || !requireIdentity()) return;
     stopCamera();
+    camera.hidden = false; cameraDialog.showModal();
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       cameraStatus.textContent = 'The in-page camera needs HTTPS (or localhost) and a supported browser. You can still choose a photo from your phone below.';
       return;
@@ -189,6 +199,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     } catch (error) {
       if (request !== cameraRequest) return;
       stopCamera();
+      camera.hidden = false; cameraDialog.showModal();
       cameraStatus.textContent = error.name === 'NotAllowedError'
         ? 'Camera access was not allowed. Enable it in your browser settings or choose a photo from your phone below.'
         : 'The camera could not open. Close other camera apps and try again, or choose a photo from your phone below.';
