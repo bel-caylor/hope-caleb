@@ -18,6 +18,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let voting = false;
   let lastNotes = [];
   let onlyMine = false;
+  let photobombs = [];
+  let nominationsSupported = false;
   const viewer = document.createElement('dialog');
   viewer.className = 'challenge-photo-dialog';
   viewer.innerHTML = '<button type="button" class="dance-button">Close content</button><img alt=""><p></p>';
@@ -296,7 +298,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
           return;
         }
         if (!Array.isArray(data?.notes)) reject(new Error('The content gallery is temporarily unavailable.'));
-        else { deletionSupported = data.deletionSupported === true; videoSupported = data.videoSupported === true; votes = data.votes || null; resolve(data.notes); }
+        else { deletionSupported = data.deletionSupported === true; videoSupported = data.videoSupported === true; nominationsSupported = Array.isArray(data.photobombs); photobombs = data.photobombs || []; votes = data.votes || null; resolve(data.notes); }
       };
       script.onerror = () => { cleanup(); reject(new Error('The content gallery could not be reached.')); };
       const url = new URL(endpoint);
@@ -317,13 +319,12 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       if (!String(note.comment || '').startsWith(prefix) || !/^(image|video)\//.test(String(note.mediaType || ''))) continue;
       let metadata;
       try { metadata = JSON.parse(note.comment.slice(prefix.length)); } catch { continue; }
-      if ((metadata.challenge || 'new-photo') !== challengeId) continue;
+      if ((metadata.challenge || 'new-photo') !== challengeId && !(challengeId === 'best-photobomb' && photobombs.includes(metadata.id))) continue;
       if (typeof metadata.friend !== 'string') continue;
       const mine = /^[a-f0-9]{64}$/.test(ownership[metadata.id]?.token || '') && sameName(ownership[metadata.id]?.name, getName());
       if (onlyMine && !mine) continue;
       let url;
       try { url = new URL(note.mediaUrl); } catch { continue; }
-      if ((metadata.challenge || 'new-photo') !== challengeId) continue;
       if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com') continue;
       const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
       if (!id || !/^[\w-]+$/.test(id)) continue;
@@ -458,6 +459,73 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     finally { deletingPhoto = null; remove.disabled = false; grid.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   }
   window.addEventListener('challenge-refresh-galleries', event => { onlyMine = false; event.detail.tasks.push(loadGallery()); });
+  if (challengeId === 'best-photobomb') {
+    const choose = document.createElement('button');
+    choose.type = 'button'; choose.className = 'dance-button'; choose.textContent = 'Choose an uploaded photo or video';
+    addContent.before(choose);
+    const picker = document.createElement('dialog'); picker.className = 'challenge-upload-dialog';
+    picker.setAttribute('aria-labelledby', 'photobomb-picker-title');
+    picker.innerHTML = '<div class="challenge-heading"><h3 id="photobomb-picker-title">Choose a photobomb</h3><button type="button" class="dance-text-button">Close</button></div><p>Browse all challenge uploads, preview a photo or video, then nominate your favorite photobomb. Swipe to see more.</p><p role="status"></p><div class="challenge-photo-gallery" tabindex="0" aria-label="All challenge photos and videos"></div>';
+    document.body.append(picker);
+    picker.querySelector('button').addEventListener('click', () => picker.close());
+    choose.setAttribute('aria-haspopup', 'dialog');
+    const message = picker.querySelector('[role="status"]');
+    const choices = picker.querySelector('.challenge-photo-gallery');
+    let nominating = false;
+    choose.addEventListener('click', async () => {
+      if (!requireIdentity()) return;
+      picker.showModal(); choices.replaceChildren(); message.textContent = 'Loading all uploads…';
+      try {
+        const notes = await readFeed(); render(notes);
+        if (!nominationsSupported) { message.textContent = 'Choosing existing uploads will be ready when the updated content service is connected.'; return; }
+        const seen = new Set();
+        for (const note of notes) {
+          if (!String(note.comment || '').startsWith(prefix) || !/^(image|video)\//.test(String(note.mediaType || ''))) continue;
+          let meta, url;
+          try { meta = JSON.parse(note.comment.slice(prefix.length)); url = new URL(note.mediaUrl); } catch { continue; }
+          const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
+          if (!meta.id || seen.has(meta.id) || !id || !/^[\w-]+$/.test(id) || url.protocol !== 'https:' || url.hostname !== 'drive.google.com') continue;
+          seen.add(meta.id);
+          const figure = document.createElement('figure');
+          const image = document.createElement('img'); image.loading = 'lazy'; image.alt = 'Upload by ' + (note.name || 'a guest');
+          image.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800';
+          const caption = document.createElement('figcaption'); caption.textContent = `${note.name || 'A guest'}${meta.caption ? ' · ' + meta.caption : ''}`;
+          const previewButton = document.createElement('button'); previewButton.type = 'button'; previewButton.className = 'dance-text-button';
+          const isVideo = String(note.mediaType).startsWith('video/'); previewButton.textContent = isVideo ? '▶ Preview video' : 'Preview photo';
+          previewButton.addEventListener('click', () => {
+            viewer.querySelector('iframe')?.remove(); viewer.querySelector('img').hidden = isVideo;
+            if (isVideo) {
+              const frame = document.createElement('iframe'); frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview'; frame.title = 'Shared video'; frame.allowFullscreen = true; viewer.querySelector('button').after(frame);
+            } else { viewer.querySelector('img').src = image.src.replace('w800', 'w1600'); viewer.querySelector('img').alt = image.alt; }
+            viewer.querySelector('p').textContent = caption.textContent; viewer.showModal();
+          });
+          const nominate = document.createElement('button'); nominate.type = 'button'; nominate.className = 'dance-button';
+          const already = photobombs.includes(meta.id) || meta.challenge === challengeId;
+          nominate.textContent = already ? 'Already in Best Photobomb' : 'Nominate for Best Photobomb'; nominate.disabled = already;
+          nominate.addEventListener('click', async () => {
+            if (nominating || !requireIdentity()) return;
+            nominating = true; nominate.disabled = true; message.textContent = 'Saving nomination…';
+            try {
+              const body = new FormData();
+              Object.entries({ formType: 'challenge-photobomb', guestName: getName(), photoId: meta.id }).forEach(([key, value]) => body.set(key, value));
+              await fetch(endpoint, { method: 'POST', mode: 'no-cors', body, signal: AbortSignal.timeout(60000) });
+              let confirmed = false;
+              for (let attempt = 0; attempt < 4; attempt++) {
+                render(await readFeed());
+                if (photobombs.includes(meta.id)) { confirmed = true; break; }
+                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 1200));
+              }
+              if (!confirmed) throw new Error('Your nomination could not be confirmed. Close and reopen this picker to check before trying again.');
+              nominate.textContent = 'Already in Best Photobomb'; onComplete(); message.textContent = 'Nominated! This upload is now also in Best Photobomb.';
+            } catch (error) { message.textContent = error.message; nominate.disabled = false; }
+            finally { nominating = false; }
+          });
+          figure.append(image, caption, previewButton, nominate); choices.append(figure);
+        }
+        message.textContent = seen.size ? `${seen.size} photos and videos to browse.` : 'No challenge uploads yet. Check back after guests share photos or videos.';
+      } catch (error) { message.textContent = error.message; }
+    });
+  }
   void loadGallery();
   details.addEventListener('toggle', event => { if (event.target !== details) return; if (details.open) { void loadGallery(); updateBrowse(); } else { onlyMine = false; stopCamera(); } });
   window.addEventListener('challenge-identity-ready', async () => {
