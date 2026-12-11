@@ -19,14 +19,7 @@
   let refreshBusy = false;
   let refreshPending = false;
   const syncStatus = document.querySelector("#dance-sync-status");
-  const pageNames = new URLSearchParams(globalThis.location?.search || "");
-  let voter = { firstName: (pageNames.get("firstName") || "").trim(), lastName: (pageNames.get("lastName") || "").trim() };
-  if (!pageNames.has("firstName") && !pageNames.has("lastName")) {
-    try {
-      const saved = JSON.parse(localStorage.getItem("hope-caleb-rsvp-lookup") || "{}");
-      if (typeof saved.firstName === "string" && typeof saved.lastName === "string") voter = { firstName: saved.firstName.trim(), lastName: saved.lastName.trim() };
-    } catch { /* Guests can still choose their name on this page. */ }
-  }
+  let voter = getSavedRsvpLookupNames();
   const voterForm = document.querySelector("#dance-voter-form");
   const nameEditor = document.querySelector("#dance-name-editor");
   const pageTitle = document.querySelector("#dance-page-title");
@@ -153,17 +146,11 @@
   }
   voterForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    voter = { firstName: voterForm.elements.firstName.value.trim(), lastName: voterForm.elements.lastName.value.trim() };
+    voter = readGuestNameFields(voterForm);
     if (!voter.firstName || !voter.lastName) return;
     identityRevision += 1;
     state.songs = [];
-    try { localStorage.setItem("hope-caleb-rsvp-lookup", JSON.stringify(voter)); } catch {}
-    if (globalThis.location && globalThis.history) {
-      const url = new URL(location.href);
-      url.searchParams.set("firstName", voter.firstName); url.searchParams.set("lastName", voter.lastName);
-      history.replaceState(null, "", url);
-    }
-    if (typeof preserveRsvpLookupInMenuLinks === "function") preserveRsvpLookupInMenuLinks();
+    useGuestNames(voter.firstName, voter.lastName);
     editName(false);
     showVoter();
     render();

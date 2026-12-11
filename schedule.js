@@ -22,7 +22,7 @@
     lookup.hidden = true;
     personPanel.hidden = false;
     status.textContent = "";
-    saveRsvpLookupNames(currentNames.firstName, currentNames.lastName);
+    useGuestNames(currentNames.firstName, currentNames.lastName);
     document.querySelector("[data-schedule-name]").textContent = seeAll ? "Everyone’s schedule" : `${String(person.name || currentNames.firstName).trim().split(/\s+/)[0]}'s schedule`;
     const lodgingPanel = document.querySelector("[data-schedule-lodging]");
     const lodging = Array.isArray(person.lodging) ? person.lodging : [];
@@ -176,7 +176,8 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void load(form.elements.firstName.value.trim(), form.elements.lastName.value.trim());
+    const names = readGuestNameFields(form);
+    void load(names.firstName, names.lastName);
   });
   document.querySelector("[data-schedule-refresh]").addEventListener("click", () => {
     if (currentNames) void load(currentNames.firstName, currentNames.lastName);

@@ -38,8 +38,7 @@
       <dialog id="dance-name-editor" aria-labelledby="dance-name-title">
         <h3 id="dance-name-title">Who's voting?</h3>
         <form id="dance-voter-form">
-          <label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label>
-          <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label>
+          <div data-guest-name-fields></div>
           <button class="dance-button" type="submit">Use this name</button>
           <button class="dance-text-button" id="dance-name-cancel" type="button">Cancel</button>
         </form>

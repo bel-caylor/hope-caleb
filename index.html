@@ -198,16 +198,7 @@
             <h3 id="rsvp-lookup">Find your invitation</h3>
             <p>Enter the first and last name of one invited guest so we can find the right invitation group.</p>
             <form class="rsvp-lookup-form" data-rsvp-lookup-form novalidate>
-              <div class="rsvp-form-grid">
-                <label class="rsvp-field">
-                  <span>First name</span>
-                  <input type="text" name="firstName" autocomplete="given-name" required>
-                </label>
-                <label class="rsvp-field">
-                  <span>Last name</span>
-                  <input type="text" name="lastName" autocomplete="family-name" required>
-                </label>
-              </div>
+              <div data-guest-name-fields></div>
               <div class="button-row">
                 <button class="button" type="submit">Find Invitation</button>
               </div>

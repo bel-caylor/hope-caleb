@@ -1,3 +1,22 @@
+// Shared guest identity fields for RSVP, schedule, travel, voting, and activities.
+function guestNameFields() {
+  return '<div class="rsvp-form-grid guest-name-fields"><label class="rsvp-field"><span>First name</span><input type="text" name="firstName" autocomplete="given-name" required maxlength="100"></label><label class="rsvp-field"><span>Last name</span><input type="text" name="lastName" autocomplete="family-name" required maxlength="100"></label></div>';
+}
+document.querySelectorAll("[data-guest-name-fields]").forEach(element => {
+  element.outerHTML = guestNameFields();
+});
+function readGuestNameFields(form) {
+  return Object.fromEntries(["firstName", "lastName"].map(part => [part, form.elements[part].value.trim().replace(/\s+/g, " ")]));
+}
+function useGuestNames(firstName, lastName) {
+  saveRsvpLookupNames(firstName, lastName);
+  const url = new URL(window.location.href);
+  url.searchParams.set("firstName", firstName);
+  url.searchParams.set("lastName", lastName);
+  window.history.replaceState({}, "", url);
+  preserveRsvpLookupInMenuLinks();
+}
+
 const HOME_EVENT = {
   weddingDateLabel: "Friday, January 8, 2027"
 };
@@ -155,8 +174,7 @@ function configureTravelPage() {
     <h1>Guest access required</h1>
     <p>Enter your name to check whether travel information is available for your invitation.</p>
     <form data-travel-access-form>
-      <label>First name <input name="firstName" autocomplete="given-name" required></label>
-      <label>Last name <input name="lastName" autocomplete="family-name" required></label>
+      ${guestNameFields()}
       <button class="button" type="submit">Check access</button>
     </form>
     <p class="status" data-travel-access-status role="status" aria-live="polite"></p>
@@ -270,11 +288,10 @@ const RSVP_LOOKUP_STORAGE_KEY = "hope-caleb-rsvp-lookup";
 
 function saveRsvpLookupNames(firstName, lastName) {
   if (!firstName || !lastName) return;
-  try {
-    window.sessionStorage.setItem(RSVP_LOOKUP_STORAGE_KEY, JSON.stringify({ firstName, lastName }));
-    window.localStorage.setItem(RSVP_LOOKUP_STORAGE_KEY, JSON.stringify({ firstName, lastName }));
-  } catch (_) {
-    // The URL remains the source of truth when browser storage is unavailable.
+  for (const storageName of ["sessionStorage", "localStorage"]) {
+    try {
+      window[storageName].setItem(RSVP_LOOKUP_STORAGE_KEY, JSON.stringify({ firstName, lastName }));
+    } catch (_) { /* URL identity still works when browser storage is unavailable. */ }
   }
 }
 
@@ -282,20 +299,24 @@ function getSavedRsvpLookupNames() {
   const params = new URLSearchParams(window.location.search);
   const firstName = normalizeNamePart(params.get("firstName"));
   const lastName = normalizeNamePart(params.get("lastName"));
-  if (firstName && lastName) {
+  // An explicit URL identity must never be combined with another saved guest.
+  if (params.has("firstName") || params.has("lastName")) {
     saveRsvpLookupNames(firstName, lastName);
     return { firstName, lastName };
   }
-
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(RSVP_LOOKUP_STORAGE_KEY) || window.sessionStorage.getItem(RSVP_LOOKUP_STORAGE_KEY) || window.localStorage.getItem(TRAVEL_ACCESS_STORAGE_KEY) || "{}");
-    return {
-      firstName: normalizeNamePart(saved.firstName),
-      lastName: normalizeNamePart(saved.lastName)
-    };
-  } catch (_) {
-    return { firstName: "", lastName: "" };
+  for (const [storageName, key] of [
+    ["sessionStorage", RSVP_LOOKUP_STORAGE_KEY],
+    ["localStorage", RSVP_LOOKUP_STORAGE_KEY],
+    ["localStorage", TRAVEL_ACCESS_STORAGE_KEY]
+  ]) {
+    try {
+      const saved = JSON.parse(window[storageName].getItem(key) || "{}");
+      const firstName = normalizeNamePart(saved.firstName);
+      const lastName = normalizeNamePart(saved.lastName);
+      if (firstName && lastName) return { firstName, lastName };
+    } catch (_) { /* Try the next saved context if this one is unavailable. */ }
   }
+  return { firstName: "", lastName: "" };
 }
 
 function clearRsvpGuestContext() {

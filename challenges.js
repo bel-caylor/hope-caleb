@@ -14,13 +14,8 @@
   const legacyKey = 'hope-caleb-challenges-v1';
   const normalizeName = value => String(value || '').trim().replace(/\s+/g, ' ');
   const identityKey = name => `${legacyKey}:${encodeURIComponent(normalizeName(name).toLocaleLowerCase())}`;
-  const params = new URLSearchParams(window.location.search);
-  const hasUrlName = params.has('firstName') || params.has('lastName');
-  // Use the site's existing guest context (URL first, then its saved RSVP name).
-  const guest = hasUrlName
-    ? { firstName: params.get('firstName'), lastName: params.get('lastName') }
-    : getSavedRsvpLookupNames();
-  const guestName = normalizeName([guest.firstName, guest.lastName].filter(Boolean).join(' '));
+  const guest = getSavedRsvpLookupNames();
+  const guestName = guest.firstName && guest.lastName ? normalizeName(guest.firstName + ' ' + guest.lastName) : '';
   let key = guestName ? identityKey(guestName) : legacyKey;
   let state = { name: '', entries: {} };
   try {
@@ -31,15 +26,16 @@
     }
     if (saved && typeof saved.name === 'string' && saved.entries && typeof saved.entries === 'object' && !Array.isArray(saved.entries)) state = saved;
   } catch { /* The page still works when storage is unavailable. */ }
-  if (guestName) state.name = guestName;
+  state.name = guestName;
   if (!state.entries['name-game'] && typeof state.entries.pastors?.answers?.[0] === 'string') {
     const names = state.entries.pastors.answers[0].split(/[,\n]+/).map(name => name.trim()).filter(Boolean);
     state.entries['name-game'] = { lists: { pastors: names }, complete: names.length > 0 };
   }
   const status = document.querySelector('#challenge-status');
-  const nameInput = document.querySelector('#challenge-name');
   const nameForm = document.querySelector('#challenge-name-form');
-  nameInput.value = state.name;
+  const nameInput = nameForm.elements.firstName;
+  nameForm.elements.firstName.value = guest.firstName || "";
+  nameForm.elements.lastName.value = guest.lastName || "";
   nameForm.hidden = Boolean(state.name);
   if (guestName) {
     const danceLink = document.querySelector('.challenge-band a[href="dance-floor.html"]');
@@ -79,11 +75,10 @@
   }
   nameForm.addEventListener('submit', event => {
     event.preventDefault();
-    if (!nameInput.value.trim()) { nameInput.setCustomValidity('Please enter your name.'); nameInput.reportValidity(); return; }
-    state.name = normalizeName(nameInput.value);
-    key = identityKey(state.name);
-    nameForm.hidden = true;
-    persist('Name updated.');
+    const names = readGuestNameFields(nameForm);
+    if (!names.firstName || !names.lastName) return;
+    useGuestNames(names.firstName, names.lastName);
+    window.location.reload();
   });
   nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
   activities.forEach(a => {

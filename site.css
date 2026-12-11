@@ -4199,3 +4199,7 @@ h4#rsvp-volunteer-heading {
 
 .schedule-view-links { margin: .5rem 0 1rem; font-size: .85rem; text-align: left; }
 .schedule-view-links a { font-weight: 700; }
+
+/* Shared guest name fields keep the same layout in every guest lookup. */
+.guest-name-fields { width: 100%; }
+.guest-name-fields input { width: 100%; box-sizing: border-box; }
