@@ -46,6 +46,13 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const findControl = selector => controls.querySelector(selector.replaceAll('friend-', `${challengeId}-friend-`));
   form.prepend(controls);
   const labels = ['Add content', 'Tag people (optional)', 'Add a caption', 'Review & share'];
+  const identityGate = document.createElement('div'); identityGate.className = 'photo-step-body';
+  const identityMessage = document.createElement('p'); identityMessage.textContent = 'Identify yourself before taking a photo, recording a video, or sharing content.';
+  const identify = document.createElement('button'); identify.type = 'button'; identify.className = 'dance-button'; identify.textContent = 'Save your name to continue';
+  identify.addEventListener('click', () => window.requireChallengeIdentity?.());
+  identityGate.append(identityMessage, identify); controls.append(identityGate);
+  const hasIdentity = () => Boolean(String(getName() || '').trim());
+  const requireIdentity = () => hasIdentity() || (window.requireChallengeIdentity?.(), false);
   const oldSteps = [...controls.querySelectorAll('.photo-step')];
   const steps = oldSteps.map((step, i) => {
     const panel = document.createElement('section'); panel.className = 'photo-step';
@@ -64,8 +71,11 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   });
   let currentStep = 0;
   const paintStep = () => {
-    steps.forEach((panel, i) => { panel.hidden = i !== currentStep; });
-    guide.textContent = `Step ${currentStep + 1} of 4 · ${labels[currentStep]}`;
+    const identified = hasIdentity();
+    identityGate.hidden = identified;
+    button.hidden = !identified;
+    steps.forEach((panel, i) => { panel.hidden = !identified || i !== currentStep; });
+    guide.textContent = identified ? `Step ${currentStep + 1} of 4 · ${labels[currentStep]}` : 'Step 0 · Identify yourself';
   };
   const openStep = index => {
     videoPreview.pause();
@@ -140,7 +150,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     camera.hidden = true; capture.disabled = true; startCamera.disabled = busy;
   }
   async function openCamera() {
-    if (busy) return;
+    if (busy || !requireIdentity()) return;
     stopCamera();
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       cameraStatus.textContent = 'The in-page camera needs HTTPS (or localhost) and a supported browser. You can still choose a photo from your phone below.';
@@ -179,7 +189,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let clipRecorder = null;
   clipRecorder = createChallengeClipRecorder(steps[0].firstElementChild, {
     beforeOpen: stopCamera,
-    isBusy: () => busy,
+    isBusy: () => busy || !requireIdentity(),
     onReady(file) { fileInput.value = ''; showPhoto(file); cameraStatus.textContent = 'Video recorded. Preview it before sharing.'; }
   });
   startCamera.addEventListener('click', openCamera);
@@ -235,7 +245,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const voteStatus = document.createElement('p');
   voteStatus.className = 'dance-fine'; voteStatus.setAttribute('role', 'status');
   grid.before(voteStatus);
-  filter.addEventListener('click', () => { onlyMine = !onlyMine; filter.setAttribute('aria-pressed', String(onlyMine)); render(lastNotes); });
+  filter.addEventListener('click', () => { if (!requireIdentity()) return; onlyMine = !onlyMine; filter.setAttribute('aria-pressed', String(onlyMine)); render(lastNotes); });
   let previewUrl;
   let busy = false;
   let loading;
@@ -410,6 +420,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   void loadGallery();
   details.addEventListener('toggle', () => { if (details.open) void loadGallery(); else stopCamera(); });
   fileInput.addEventListener('change', () => {
+    if (!requireIdentity()) { fileInput.value = ''; return; }
     stopCamera(); selectedPhoto = null; updateReview(); retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
     const file = fileInput.files[0];
     fileInput.setCustomValidity('');
@@ -424,7 +435,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     event.preventDefault();
     if (busy) return;
     if (pending) { feedback.textContent = 'The previous upload is still unconfirmed. Refresh content before submitting again to avoid duplicates.'; await loadGallery(); return; }
-    if (!getName()) { feedback.textContent = 'Please save your name above before sharing.'; document.querySelector('#challenge-name-form input').focus(); return; }
+    if (!requireIdentity()) { feedback.textContent = 'Please save your name before sharing.'; return; }
     const file = selectedPhoto;
     if (!file) { feedback.textContent = 'Take a photo, record a video, or choose a photo first.'; openStep(0); startCamera.focus(); return; }
     if (file.size > (file.type.startsWith('video/') ? 15 : 10) * 1024 * 1024) { feedback.textContent = 'This content is too large. Please capture it again.'; return; }
@@ -533,6 +544,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   window.addEventListener('challenge-gallery-update', event => { feeds.set(event.detail.challengeId, event.detail); paint(); });
   document.querySelectorAll('[data-memory-panel]').forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.memoryPanel === 'uploads' && window.requireChallengeIdentity && !window.requireChallengeIdentity()) return;
     active = active === button.dataset.memoryPanel ? '' : button.dataset.memoryPanel;
     document.querySelectorAll('[data-memory-panel]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.memoryPanel === active)));
     paint(); if (active) panel.focus({preventScroll:true});

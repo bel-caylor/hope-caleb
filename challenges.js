@@ -26,7 +26,8 @@
     }
     if (saved && typeof saved.name === 'string' && saved.entries && typeof saved.entries === 'object' && !Array.isArray(saved.entries)) state = saved;
   } catch { /* The page still works when storage is unavailable. */ }
-  state.name = guestName;
+  const explicitIdentity = new URLSearchParams(window.location.search).has('firstName') || new URLSearchParams(window.location.search).has('lastName');
+  state.name = guestName || (!explicitIdentity ? normalizeName(state.name) : '');
   if (!state.entries['name-game'] && typeof state.entries.pastors?.answers?.[0] === 'string') {
     const names = state.entries.pastors.answers[0].split(/[,\n]+/).map(name => name.trim()).filter(Boolean);
     state.entries['name-game'] = { lists: { pastors: names }, complete: names.length > 0 };
@@ -37,6 +38,15 @@
   nameForm.elements.firstName.value = guest.firstName || "";
   nameForm.elements.lastName.value = guest.lastName || "";
   nameForm.hidden = Boolean(state.name);
+  const identitySection = document.querySelector('#challenge-identity');
+  identitySection.hidden = Boolean(state.name);
+  window.requireChallengeIdentity = () => {
+    if (state.name) return true;
+    identitySection.hidden = false; nameForm.hidden = false;
+    identitySection.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    nameInput.focus({ preventScroll: true });
+    return false;
+  };
   if (guestName) {
     const danceLink = document.querySelector('.challenge-band a[href="dance-floor.html"]');
     const destination = new URL(danceLink.href);
