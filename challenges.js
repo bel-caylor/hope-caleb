@@ -3,6 +3,7 @@
   document.querySelector('.section-nav')?.prepend(document.querySelector('#challenges-page-title'));
   const activities = [
     { id: 'new-photo', timing: 'cocktail', title: 'New Friend Photo', description: 'Ask someone you just met to take a photo or record a short video together, then share it here.', fields: [], action: 'Share content' },
+    { id: 'best-photobomb', timing: 'cocktail', title: 'Best Photobomb', description: 'Make a playful appearance in the background of a photo, then share your best photobomb here!', fields: [], action: 'Share content' },
     { id: 'hola', timing: 'cocktail', title: 'Say Hello to Someone in Another Language', description: 'Say hello to someone in a language other than your native language, then share a photo or a short video together. English speakers can try Spanish, and Spanish speakers can try English!', phrase: '¡Hola! Me llamo ___. Mucho gusto.', translation: 'Hello! My name is ___. Nice to meet you.', fields: [], action: 'Share content' },
     { id: 'introduction', timing: 'cocktail', title: 'Group Photo', description: 'Introduce two guests who haven’t met yet. Share how you know each person, then share a group photo or a short video together.', fields: [], action: 'Share content' },
     { id: 'live-music', timing: 'cocktail', title: 'Capture the Live Music', description: 'Snap a photo or record a short video of the band bringing the celebration to life, then share it here.', fields: [], action: 'Share content' },
@@ -137,7 +138,7 @@
       } });
       return;
     }
-    if (['new-photo', 'introduction', 'hola', 'live-music', 'clothespin'].includes(a.id)) {
+    if (['new-photo', 'best-photobomb', 'introduction', 'hola', 'live-music', 'clothespin'].includes(a.id)) {
       window.initChallengePhotos({ details, form, challengeId: a.id, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
         persist(`${a.title} completed.`);
