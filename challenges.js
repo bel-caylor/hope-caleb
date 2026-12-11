@@ -260,6 +260,18 @@
   window.addEventListener('resize', offset); offset();
 })();
 
+// Dismiss the introduction for this page load once it is entirely above the viewport.
+(() => {
+  const intro = document.querySelector('.challenge-intro');
+  if (!intro) return;
+  function dismissIntro() {
+    if (intro.getBoundingClientRect().bottom > 0) return;
+    intro.hidden = true;
+    window.removeEventListener('scroll', dismissIntro);
+  }
+  window.addEventListener('scroll', dismissIntro, { passive: true });
+})();
+
 // Keep progress and activity tabs within reach when the guest scrolls back up.
 (() => {
   const toolbar = document.querySelector('.challenge-scroll-nav');
