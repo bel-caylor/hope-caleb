@@ -376,7 +376,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         const play = document.createElement('span'); play.className = 'challenge-video-play'; play.textContent = '▶ Play video'; link.append(play);
       }
       const caption = document.createElement('figcaption');
-      caption.textContent = `${note.name || 'A guest'} · with ${metadata.friend}${metadata.caption ? ' · ' + metadata.caption : ''}`;
+      const credit = metadata.friend.trim() ? `${note.name || 'A guest'} · with ${metadata.friend}` : `Taken by ${note.name || 'A guest'}`;
+      caption.textContent = `${credit}${metadata.caption ? ' · ' + metadata.caption : ''}`;
       figure.append(link, caption); grid.append(figure); count++;
       if (votes) {
         const vote = document.createElement('button');
