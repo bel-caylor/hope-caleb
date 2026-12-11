@@ -341,6 +341,7 @@ function clearRsvpGuestContext() {
 }
 
 function preserveRsvpLookupInMenuLinks() {
+  renderMenuGuestIdentity();
   const { firstName, lastName } = getSavedRsvpLookupNames();
 
   if (!firstName || !lastName) {
@@ -358,6 +359,53 @@ function preserveRsvpLookupInMenuLinks() {
     link.href = destination.toString();
   });
 }
+
+function menuGuestIdentity() {
+  const names = getSavedRsvpLookupNames();
+  const params = new URLSearchParams(window.location.search);
+  if (names.firstName && names.lastName) {
+    const matches = candidate => candidate && normalizeNamePart(candidate.firstName) === names.firstName && normalizeNamePart(candidate.lastName) === names.lastName;
+    const fromUrl = { firstName: params.get('firstName'), lastName: params.get('lastName') };
+    if (matches(fromUrl)) return `${fromUrl.firstName} ${fromUrl.lastName}`.trim();
+    for (const [storage, key] of [['sessionStorage', RSVP_LOOKUP_STORAGE_KEY], ['localStorage', RSVP_LOOKUP_STORAGE_KEY], ['localStorage', TRAVEL_ACCESS_STORAGE_KEY]]) {
+      try {
+        const saved = JSON.parse(window[storage].getItem(key) || 'null');
+        if (matches(saved)) return `${saved.firstName} ${saved.lastName}`.trim();
+      } catch (_) { /* Use the resolved identity when storage is unavailable. */ }
+    }
+    return `${names.firstName} ${names.lastName}`;
+  }
+  if (!params.has('firstName') && !params.has('lastName')) {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('hope-caleb-challenges-v1') || 'null');
+      if (typeof saved?.name === 'string') return saved.name.trim();
+    } catch (_) { /* No saved identity is available. */ }
+  }
+  return '';
+}
+
+function renderMenuGuestIdentity() {
+  const name = menuGuestIdentity();
+  document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Identified as ${name}` : 'No identity set'; });
+  document.querySelectorAll('[data-clear-identity]').forEach(button => { button.hidden = !name; });
+}
+
+function clearMenuGuestIdentity() {
+  clearRsvpGuestContext();
+  clearTravelAccess();
+  try {
+    const key = 'hope-caleb-challenges-v1';
+    const saved = JSON.parse(window.localStorage.getItem(key) || 'null');
+    if (saved && typeof saved === 'object') {
+      saved.name = '';
+      window.localStorage.setItem(key, JSON.stringify(saved));
+    }
+  } catch (_) { /* Keep the remaining browser data intact. */ }
+  renderMenuGuestIdentity();
+  window.location.reload();
+}
+
+document.querySelectorAll('[data-clear-identity]').forEach(button => button.addEventListener('click', clearMenuGuestIdentity));
 
 function syncMobileMenuToggleVisibility() {
   if (!sectionNav) {

@@ -4203,3 +4203,15 @@ h4#rsvp-volunteer-heading {
 /* Shared guest name fields keep the same layout in every guest lookup. */
 .guest-name-fields { width: 100%; }
 .guest-name-fields input { width: 100%; box-sizing: border-box; }
+
+/* Show the active guest before the navigation links. */
+.section-nav__identity { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: .35rem; width: 100%; box-sizing: border-box; min-width: 0; padding: .35rem 1.75rem .8rem .75rem; margin-bottom: .35rem; border-bottom: 1px solid rgba(255, 255, 255, .25); color: #fff; }
+.section-nav__identity p { margin: 0; font-size: .85rem; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
+.section-nav__clear-identity { min-height: 44px; padding: .35rem .7rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: .4rem; background: transparent; color: #fff; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.section-nav__clear-identity:hover { background: rgba(255, 255, 255, .12); }
+.section-nav__clear-identity:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.section-nav__clear-identity[hidden] { display: none; }
+@media (min-width: 901px) {
+  .section-nav .section-nav__inner { flex-wrap: wrap; }
+  .section-nav__identity { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: center; gap: 1rem; padding: 0 0 .6rem; margin: 0; }
+}

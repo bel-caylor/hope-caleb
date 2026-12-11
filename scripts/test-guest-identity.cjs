@@ -16,3 +16,39 @@ assert.deepEqual(resolve('', guest, '{}'), { firstName: 'saved', lastName: 'gues
 assert.deepEqual(resolve('', '{bad', guest), { firstName: 'saved', lastName: 'guest' });
 for (const file of ['index.html','schedule.html','dance-floor.html','challenges.html']) assert.match(fs.readFileSync(file,'utf8'), /data-guest-name-fields/);
 console.log('Shared guest identity checks passed.');
+
+{
+  const local = new Map([
+    ['rsvp', guest], ['travel', guest],
+    ['hope-caleb-challenges-v1', JSON.stringify({ name: 'Saved Guest', entries: { dance: { complete: true } } })],
+    ['hope-caleb-challenges-v1:saved%20guest', 'guest progress'],
+    ['hope-caleb-photo-ownership-v1', 'upload credentials']
+  ]);
+  const session = new Map([['rsvp', guest]]);
+  const store = map => ({ getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) });
+  const label = {}, button = { addEventListener(event, handler) { this[event] = handler; } };
+  let reloads = 0;
+  const location = new URL('https://hope-caleb.site/challenges.html?firstName=URL&lastName=Guest#cocktail');
+  location.reload = () => reloads++;
+  const ctx = {
+    URL, URLSearchParams, RSVP_LOOKUP_STORAGE_KEY: 'rsvp', TRAVEL_ACCESS_STORAGE_KEY: 'travel', travelAccessGranted: true,
+    window: { location, sessionStorage: store(session), localStorage: store(local), history: { replaceState(a, b, url) { location.href = url.toString(); } } },
+    document: { querySelector: () => null, querySelectorAll: selector => selector === '[data-menu-identity]' ? [label] : selector === '[data-clear-identity]' ? [button] : [] },
+    normalizeNamePart: value => String(value || '').trim().toLowerCase(), saveRsvpLookupNames() {}
+  };
+  vm.createContext(ctx);
+  vm.runInContext(block + source.slice(source.indexOf('function clearRsvpGuestContext()'), source.indexOf('function preserveRsvpLookupInMenuLinks()')) + source.slice(source.indexOf('function clearTravelAccess()'), source.indexOf('function revealTravelNavIfAllowed')) + source.slice(source.indexOf('function menuGuestIdentity()'), source.indexOf('function syncMobileMenuToggleVisibility()')), ctx);
+  ctx.renderMenuGuestIdentity();
+  assert.equal(label.textContent, 'Identified as URL Guest'); assert.equal(button.hidden, false);
+  button.click();
+  assert.equal(reloads, 1); assert.equal(location.search, ''); assert.equal(location.hash, '#cocktail');
+  assert.equal(session.has('rsvp'), false); assert.equal(local.has('rsvp'), false); assert.equal(local.has('travel'), false);
+  assert.equal(JSON.parse(local.get('hope-caleb-challenges-v1')).name, '');
+  assert.equal(JSON.parse(local.get('hope-caleb-challenges-v1')).entries.dance.complete, true);
+  assert.equal(local.get('hope-caleb-challenges-v1:saved%20guest'), 'guest progress');
+  assert.equal(local.get('hope-caleb-photo-ownership-v1'), 'upload credentials');
+  assert.equal(label.textContent, 'No identity set'); assert.equal(button.hidden, true);
+  session.set('rsvp', guest); ctx.renderMenuGuestIdentity();
+  assert.equal(label.textContent, 'Identified as Saved Guest', 'preserves display-name capitalization from storage');
+  console.log('Menu identity checks passed: URL precedence, displayed guest, clearing all fallback identities, reload, and retained uploads/progress.');
+}
