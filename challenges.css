@@ -162,7 +162,10 @@
 #memory-favorites[hidden], #memory-panel[hidden] { display: none; }
 
 /* The memories toolbar stays available throughout every activity panel. */
-.page-challenges .challenge-quick-links { position: sticky; top: var(--challenge-links-top, 0px); z-index: 19; margin: 0; padding: 8px max(16px, calc((100% - 836px) / 2)); background: #edf0e4; border-bottom: 1px solid var(--line); }
+.page-challenges .challenge-quick-links { position: sticky; top: var(--challenge-links-top, 0px); z-index: 19; margin: 0; padding: 8px max(16px, calc((100% - 836px) / 2)); background: var(--wine); color: #fff; border-bottom: 1px solid var(--wine); }
+.page-challenges .challenge-quick-links :is(button, a, .challenge-signed-in-name) { color: #fff; }
+.page-challenges .challenge-quick-links :is(button, a):hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.page-challenges .challenge-quick-links :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .challenge-tabs { display: flex; gap: 4px; padding-top: 0; padding-bottom: 0; background: #fff; border-bottom: 1px solid var(--line); }
 .challenge-tabs a { flex: 1; min-width: 0; min-height: 44px; padding: 16px 8px; text-align: center; color: var(--wine); background: var(--paper); font: inherit; font-weight: 600; text-decoration: none; border: 1px solid var(--wine); border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; cursor: pointer; }
 .challenge-tabs a:hover { background: #eee2de; }
