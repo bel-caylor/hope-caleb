@@ -235,7 +235,7 @@
   let selectedEventDate = "";
   let selectedEventAssignedTo = [];
   let selectedTodoAssignedTo = [];
-  let hideCompletedTodos = false;
+  let hideCompletedTodos = true;
   let todoGroupBy = "due";
   let selectedEventDetailId = String(window.sessionStorage.getItem(STORAGE_KEYS.eventDetailId) || "").trim();
   let activeEventDetailTab = String(window.sessionStorage.getItem(STORAGE_KEYS.eventDetailTab) || "overview").trim() || "overview";
