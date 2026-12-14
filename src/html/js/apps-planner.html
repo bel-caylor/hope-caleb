@@ -6831,9 +6831,12 @@
 
   function renderWorkspaceEventDirectory() {
     if (!workspaceEventDirectoryListEl) return;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const events = cachedWorkspaceEvents.filter((event) => {
-      const startsAt = String(event.startsAt || "").trim();
-      return startsAt && (!workspaceCalendarListDateFilter || workspaceDateKey(parseWorkspaceDate(startsAt) || new Date(0)) === workspaceCalendarListDateFilter);
+      const startsAt = parseWorkspaceDate(event.startsAt);
+      return startsAt && startsAt >= today
+        && (!workspaceCalendarListDateFilter || workspaceDateKey(startsAt) === workspaceCalendarListDateFilter);
     }).sort((left, right) => {
       const leftTime = parseWorkspaceDate(left.startsAt)?.getTime() || Number.MAX_SAFE_INTEGER;
       const rightTime = parseWorkspaceDate(right.startsAt)?.getTime() || Number.MAX_SAFE_INTEGER;
