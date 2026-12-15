@@ -54,7 +54,7 @@ const { build } = require('esbuild');
 
   const nodes = new Map();
   function node(id) {
-    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : id === '.dance-mood' ? 400 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });
+    if (!nodes.has(id)) nodes.set(id, { value: id === '#song-sort' ? 'votes' : id === '#song-list-source' ? 'all' : '', listeners: {}, textContent: '', innerHTML: '', rectBottom: id === '#up-next' ? 200 : id === '.dance-mood' ? 400 : 0, style: { setProperty() {} }, getBoundingClientRect() { return { bottom: this.rectBottom }; }, prepend(child) { this.prepended = child; }, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; }, querySelector(selector) { return node(id + ' ' + selector); }, replaceChildren(...children) { this.children = children; }, showModal() { this.open = true; }, close() { this.open = false; this.listeners.close?.(); } });
     return nodes.get(id);
   }
   const form = node('#request');
@@ -66,7 +66,7 @@ const { build } = require('esbuild');
   let resolveFetch;
   const apiCalls = [];
   const windowEvents = {};
-  const context = { document: { addEventListener: (event, handler) => { windowEvents[event] = handler; }, querySelector: node, querySelectorAll: () => [], createElement: () => ({}) }, localStorage: { getItem: () => 'session.test' }, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, setInterval: () => 0,
+  const context = { getSavedRsvpLookupNames: () => ({ firstName: 'Alice', lastName: 'Example' }), readGuestNameFields: () => ({ firstName: 'Alice', lastName: 'Example' }), useGuestNames() {}, document: { addEventListener: (event, handler) => { windowEvents[event] = handler; }, querySelector: node, querySelectorAll: () => [], createElement: () => ({}) }, sessionStorage: { getItem: () => null }, localStorage: { getItem: () => 'session.test' }, URL, URLSearchParams, AbortController, AbortSignal, setTimeout, clearTimeout, setInterval: () => 0,
     location: { search: '?firstName=Alice&lastName=Example' }, addEventListener: (event, handler) => { windowEvents[event] = handler; }, requestAnimationFrame: (callback) => { setImmediate(callback); return 1; }, matchMedia: () => ({ matches: false }),
     fetch: (url, options) => {
       const route = new URL(url).pathname;
@@ -77,6 +77,7 @@ const { build } = require('esbuild');
       }
       return new Promise(resolve => { resolveFetch = resolve; });
     } };
+  vm.runInNewContext(fs.readFileSync('dance-playlist.js', 'utf8'), context);
   vm.runInNewContext(fs.readFileSync('dance-floor.js', 'utf8'), context);
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(!node('#request-style').innerHTML.includes('value="bachata"'));
@@ -134,7 +135,7 @@ const { build } = require('esbuild');
   await staleStyle;
   assert.equal(node('#style-results').innerHTML, '');
   assert.equal(node('#category-experience').hidden, true);
-  assert.equal(node('#songs-title').textContent, 'All song requests');
+  assert.equal(node('#songs-title').textContent, 'All songs');
   assert.match(node('#song-list').innerHTML, /Test Song/);
   const guestHtml = fs.readFileSync('dance-floor.html', 'utf8');
   assert.ok(guestHtml.indexOf('id="song-list"') < guestHtml.indexOf('id="category-experience"'), 'requested songs stay outside the style-only section');
@@ -157,7 +158,26 @@ const { build } = require('esbuild');
   node('#sticky-request-style').value = 'salsa';
   await node('#sticky-request-style').listeners.change();
   assert.equal(node('#request-style').value, 'salsa');
-  assert.equal(node('#songs-title').textContent, 'Salsa requests');
+  assert.equal(node('#songs-title').textContent, 'All songs · Salsa');
+
+  const originalSongs = serverSongs;
+  const receptionSong = context.receptionPlaylist.songs.find(song => song.title === 'Cupid Shuffle');
+  serverSongs = [...serverSongs, { id: 'b'.repeat(64), title: receptionSong.title, artist: receptionSong.artist, spotify: `https://open.spotify.com/track/${receptionSong.spotifyIds[0]}`, categories: ['line'], votes: 0, voted: false, status: 'requested', priority: 0, created: 1 }];
+  await node('#dance-refresh').listeners.click();
+  node('#request-style').value = 'uncategorized';
+  await node('#request-style').listeners.change();
+  node('#song-list-source').value = 'playlist';
+  node('#song-list-source').listeners.change();
+  assert.match(node('#song-list').innerHTML, /Cupid Shuffle/);
+  assert.match(node('#song-list').innerHTML, /Bride’s must-play/);
+  assert.ok(!node('#song-list').innerHTML.includes('Test Song'));
+  node('#song-list-source').value = 'requests';
+  node('#song-list-source').listeners.change();
+  assert.match(node('#song-list').innerHTML, /Test Song/);
+  assert.ok(!node('#song-list').innerHTML.includes('Cupid Shuffle'));
+  node('#song-list-source').value = 'all';
+  serverSongs = originalSongs;
+  await node('#dance-refresh').listeners.click();
 
   const normalFetch = context.fetch;
   let finishRefresh;

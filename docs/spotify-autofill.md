@@ -1,5 +1,15 @@
 # Dance Floor and Spotify
 
+## Bride's reception must-plays
+
+`dance-playlist.js` is the saved December 15, 2026 snapshot of “Wedding - Reception Must Plays” (Spotify playlist `5Ha9fcFDrgec9aDVFg0AVT`). Its 79 entries represent 76 unique title/artist pairs. Alternate Spotify recordings are retained as aliases. Guest voting defaults to this list, with separate additional-request and all-song views. Playlist order is available as a sort option. Must-play badges are independent of votes and the DJ queue.
+
+Durable membership lives in D1 `dance_playlists` and `dance_playlist_songs`; song metadata, additive dance styles, votes and the DJ queue use their existing tables. The static snapshot supplies membership labels to the browser without changing the existing Worker endpoints. Keep the snapshot and database in sync by regenerating and applying the import whenever the snapshot changes. This is a reviewed snapshot, not automatic Spotify synchronization. No tempo or meter values have been measured or inferred as verified facts. Dance styles are suggested uses; uncertain recordings have DJ review notes. Merengue remains under Party Favorites/Other because there is no Merengue selector.
+
+Run `node scripts/import-reception-playlist.cjs` from the repository root to generate `.tmp-reception-import.sql`. Review it, then apply from `wedding-planner-proxy` using `npx wrangler d1 execute hope-caleb-dance --remote --file ../.tmp-reception-import.sql`. This data import creates missing songs and playlist membership without creating votes, changing existing identities, or resetting played/queue state. It may be rerun safely. It does not remove songs or styles on later imports; review removals separately. The import owner is a clearly labeled synthetic playlist record, not a guest impersonation. No Apps Script or Worker deployment is needed for this data/static-site update.
+
+Run `node scripts/check-reception-playlist.cjs` for import preservation/idempotency checks, alongside the existing dance voting and Spotify browser-flow checks.
+
 The guest page starts with a dance style, shows shared requests to vote on, then Spotify suggestions, then custom search and manual/link entry at the bottom. Bachata is intentionally omitted from the style selector. Spotify suggestions have cover art, request and preview controls. Playback uses Spotify's player and does not control the DJ's music software.
 
 ## Shared named voting

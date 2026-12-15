@@ -45,3 +45,18 @@ CREATE TABLE IF NOT EXISTS dance_song_status (
   song_id TEXT PRIMARY KEY REFERENCES dance_songs(id),
   status TEXT NOT NULL CHECK (status IN ('requested', 'played'))
 );
+CREATE TABLE IF NOT EXISTS dance_playlists (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  snapshot_date TEXT NOT NULL,
+  source_entries INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS dance_playlist_songs (
+  playlist_id TEXT NOT NULL REFERENCES dance_playlists(id),
+  song_id TEXT NOT NULL REFERENCES dance_songs(id),
+  position INTEGER NOT NULL,
+  must_play INTEGER NOT NULL DEFAULT 1 CHECK (must_play IN (0, 1)),
+  review_note TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (playlist_id, song_id)
+);

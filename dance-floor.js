@@ -446,23 +446,34 @@
   resultsList.addEventListener("click", chooseResult);
   styleResultsList.addEventListener("click", chooseResult);
   document.querySelector("#spotify-player-close").addEventListener("click", closePlayer);
+  const playlist = globalThis.receptionPlaylist;
+  const playlistEntry = (song) => playlist?.match(song);
+  const sourceFilter = document.querySelector("#song-list-source");
+  sourceFilter.addEventListener("change", render);
   function sortedSongs() {
-    return [...state.songs].sort(document.querySelector("#song-sort").value === "recent"
-      ? (a, b) => b.created - a.created
-      : (a, b) => (b.votes || 0) - (a.votes || 0) || a.created - b.created);
+    const order = (song) => playlistEntry(song)?.position ?? Number.MAX_SAFE_INTEGER;
+    const sort = document.querySelector("#song-sort").value;
+    return [...state.songs].sort(sort === "recent" ? (a, b) => b.created - a.created
+      : sort === "playlist" ? (a, b) => order(a) - order(b) || a.created - b.created
+      : (a, b) => (b.votes || 0) - (a.votes || 0) || order(a) - order(b) || a.created - b.created);
   }
   function songInfo(song) {
     const track = spotifyTrack(song.spotify);
     return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" / ") || "Not categorized"}</p>${track ? `<button type="button" class="dance-preview-button" data-preview-song="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
   function priorityBadge(song) {
+    if (playlistEntry(song)) return '<span class="dance-priority">Bride’s must-play</span>';
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
     return label ? `<span class="dance-priority">${label}</span>` : "";
   }
   function render() {
-    const songs = sortedSongs();
+    const source = sourceFilter.value;
+    const songs = sortedSongs().filter((song) => source === "all" || (source === "playlist" ? Boolean(playlistEntry(song)) : !playlistEntry(song)));
+    const selectedStyle = categoryFilter.value;
+    const title = source === "playlist" ? "Wedding - Reception Must Plays" : source === "requests" ? "Additional guest requests" : "All songs";
+    document.querySelector("#songs-title").textContent = title + (selectedStyle && selectedStyle !== "all" && styles[selectedStyle] ? ` · ${styles[selectedStyle]}` : "");
     const visibleSongs = songs.filter((song) => !categoryFilter.value || categoryFilter.value === "all" || (categoryFilter.value === "uncategorized" ? !songStyles(song).length : songStyles(song).includes(categoryFilter.value)));
-    document.querySelector("#song-list").innerHTML = visibleSongs.length ? visibleSongs.map((song) => `<article class="dance-song dance-song--request${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<button type="button" class="dance-song-vote" data-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)}" aria-pressed="${song.voted}" ${voteBusy ? "disabled" : ""}>${song.voted ? "✓ " : "+ "}${song.votes || 0} ${(song.votes || 0) === 1 ? "vote" : "votes"}</button></article>`).join("") : songs.length ? '<div class="dance-empty">No requests in this dance style yet. Choose another style or request a song.</div>' : '<div class="dance-empty"><strong>Your soundtrack starts here.</strong><br>Add a song you would love to dance to.</div>';
+    document.querySelector("#song-list").innerHTML = visibleSongs.length ? visibleSongs.map((song) => `<article class="dance-song dance-song--request${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<button type="button" class="dance-song-vote" data-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)}" aria-pressed="${song.voted}" ${voteBusy ? "disabled" : ""}>${song.voted ? "✓ " : "+ "}${song.votes || 0} ${(song.votes || 0) === 1 ? "vote" : "votes"}</button></article>`).join("") : songs.length ? '<div class="dance-empty">No requests in this dance style yet. Choose another style or request a song.</div>' : '<div class="dance-empty">No songs in this list yet. Choose another list above or request a song under a dance style.</div>';
     const queueSongs = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
     stickyNextSong = queueSongs[0] || null;
     document.querySelector("#dance-sticky-title").textContent = stickyNextSong?.title || "";

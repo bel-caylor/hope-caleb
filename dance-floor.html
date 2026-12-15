@@ -53,12 +53,16 @@
         <button type="button" class="dance-text-button" id="dance-change-person" aria-expanded="false" aria-controls="dance-name-editor">Enter your name</button>
       </div>
     <div class="dance-toolbar"><button class="dance-text-button" id="dance-refresh" type="button">Refresh song votes</button><a class="dance-text-button" href="dance-dj.html">DJ view</a></div>
-    <p id="dance-sync-status" class="dance-fine" role="status" aria-live="polite">Connecting to live updates�</p>
+    <p id="dance-sync-status" class="dance-fine" role="status" aria-live="polite">Connecting to live updates…</p>
     <p id="dance-status" class="dance-status" role="status" aria-live="polite"></p>
     </section>
       <section id="songs" class="dance-section" aria-labelledby="songs-title">
-        <div class="dance-band-heading"><h2 id="songs-title">All song requests</h2><p class="eyebrow">01 / Vote first</p></div>
-        <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="recent">Newest</option></select></label></div>
+        <div class="dance-band-heading"><h2 id="songs-title">Wedding - Reception Must Plays</h2><p class="eyebrow">01 / Vote first</p></div>
+        <p>The bride's reception favorites. Votes help the DJ plan the dancing; these remain must-plays regardless of votes.</p>
+        <p><a href="https://open.spotify.com/playlist/5Ha9fcFDrgec9aDVFg0AVT" target="_blank" rel="noopener noreferrer">Open the bride's Spotify playlist ↗</a></p>
+        <p class="dance-fine">Dance styles are suggestions for the DJ to review. Playlist saved December 15, 2026.</p>
+        <label>Show <select id="song-list-source"><option value="playlist">Bride's must-plays</option><option value="requests">Additional guest requests</option><option value="all">All songs</option></select></label>
+        <div class="dance-list-header"><p>Vote for a song you'd love to dance to.</p><label>Sort <select id="song-sort"><option value="votes">Most votes</option><option value="playlist">Playlist order</option><option value="recent">Newest</option></select></label></div>
         <select id="song-category-filter" hidden aria-label="Selected dance style"></select>
         <div id="song-list"></div>
       </section>
@@ -100,6 +104,7 @@
     <footer class="dance-footer">A little input. A lot of dancing.<br><a href="index.html">Hope &amp; Caleb</a></footer>
   </main>
   <script src="site.js?v=dance-floor-1"></script>
+  <script src="dance-playlist.js?v=1"></script>
   <script src="dance-floor.js?v=1"></script>
 </body>
 </html>

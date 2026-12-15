@@ -6,9 +6,11 @@
     return match ? match[1] : "";
   }
   function songInfo(song) {
-    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p>${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
+    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p><p>${escape((song.categories || []).join(" / "))}</p>${playlistEntry(song)?.review ? `<p class="dance-fine">DJ review: ${escape(playlistEntry(song).review)}</p>` : ""}${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
+  const playlistEntry = (song) => globalThis.receptionPlaylist?.match(song);
   function priorityBadge(song) {
+    if (playlistEntry(song)) return '<span class="dance-priority">Bride’s must-play</span>';
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
     return label ? `<span class="dance-priority">${label}</span>` : "";
   }
@@ -28,7 +30,7 @@
   const status = document.querySelector("#dj-status");
   document.querySelector(".section-nav")?.prepend(document.querySelector("#dance-page-title"));
   function sortedSongs() {
-    return [...state.songs].sort((a, b) => b.priority - a.priority || b.votes - a.votes || a.created - b.created);
+    return [...state.songs].sort((a, b) => Number(Boolean(playlistEntry(b))) - Number(Boolean(playlistEntry(a))) || b.priority - a.priority || b.votes - a.votes || a.created - b.created);
   }
   // DJ sign-in stays separate from planner credentials and permissions.
   let djCredential = "";
@@ -158,7 +160,7 @@
   setInterval(() => { if (enabled && document.visibilityState !== "hidden") load(true); }, 15000);
   document.querySelector("#export-requests").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
-    const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify"], ...sortedSongs().map((song) => [song.title, song.artist, (song.categories || []).join("; ") || "Not categorized", song.votes || 0, song.status, song.spotify])];
+    const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify", "Must play", "DJ review"], ...sortedSongs().map((song) => [song.title, song.artist, (song.categories || []).join("; ") || "Not categorized", song.votes || 0, song.status, song.spotify, playlistEntry(song) ? "Yes" : "", playlistEntry(song)?.review || ""])];
     const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "hope-caleb-dance-requests.csv"; link.click();
