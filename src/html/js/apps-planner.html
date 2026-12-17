@@ -7786,8 +7786,17 @@
       const parsed = new Date(`${date}T12:00:00`);
       return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
     };
+    const inlineTaskAssignees = (task) => {
+      const selected = (Array.isArray(task.assignedUserIds) ? task.assignedUserIds : String(task.assignedUserIds || task.assignedUserId || "").split(/[\n,;]+/)).map((id) => String(id || "").trim()).filter(Boolean);
+      const choices = [...new Set([
+        ...selected,
+        ...taskEligibleGuests.map((guest) => String(guest?.id || "").trim()).filter(Boolean).map((id) => `guest:${id}`),
+        ...taskAssignmentGroups.map((group) => `guest-type:${group}`)
+      ])];
+      return `<details data-workspace-task-assignees><summary aria-label="Edit assignees for ${escapeHtml(task.title || "task")}">${escapeHtml(formatTaskAssignee(selected))}</summary><fieldset><legend>Assign people or groups</legend>${choices.map((id) => `<label style="display:flex;gap:0.5rem;align-items:center"><input type="checkbox" value="${escapeHtml(id)}" data-update-workspace-task-field="assignedUserIds" data-workspace-task-id="${escapeHtml(task.id)}" ${selected.includes(id) ? "checked" : ""}><span>${escapeHtml(formatTaskAssignee([id]))}</span></label>`).join("")}</fieldset></details>`;
+    };
     const inlineTaskFields = (task) => canManageEvent ? `
-      <td data-label="Assigned to">${escapeHtml(formatTaskAssignee(task.assignedUserIds || task.assignedUserId))}</td>
+      <td data-label="Assigned to">${inlineTaskAssignees(task)}</td>
       <td data-label="Due"><input type="date" value="${escapeHtml(normalizeWorkspaceTaskDueDate(task.dueAt))}" data-update-workspace-task-field="dueAt" data-workspace-task-id="${escapeHtml(task.id)}" aria-label="Due date for ${escapeHtml(task.title || "task")}"></td>
     ` : `
       <td data-label="Assigned to">${escapeHtml(formatTaskAssignee(task.assignedUserIds || task.assignedUserId))}</td>
@@ -8567,11 +8576,18 @@
         const taskId = String(field.dataset.workspaceTaskId || "").trim();
         const property = String(field.dataset.updateWorkspaceTaskField || "").trim();
         const existingTask = cachedWorkspaceTasks.find((task) => String(task.id || "") === taskId);
-        if (!existingTask || !["assignedUserId", "dueAt"].includes(property)) return;
+        if (!existingTask || !["assignedUserId", "assignedUserIds", "dueAt"].includes(property)) return;
 
         const previousTask = { ...existingTask };
-        const optimisticTask = { ...existingTask, [property]: String(field.value || ""), eventId: event.id };
-        field.disabled = true;
+        const assignmentPicker = field.closest("[data-workspace-task-assignees]");
+        const value = property === "assignedUserIds"
+          ? Array.from(assignmentPicker.querySelectorAll("input:checked")).map((input) => input.value)
+          : String(field.value || "");
+        const optimisticTask = { ...existingTask, [property]: value, eventId: event.id };
+        if (property === "assignedUserIds") optimisticTask.assignedUserId = value[0] || "";
+        const savingFields = assignmentPicker ? Array.from(assignmentPicker.querySelectorAll("input")) : [field];
+        savingFields.forEach((input) => { input.disabled = true; });
+        if (assignmentPicker) assignmentPicker.querySelector("summary").textContent = formatTaskAssignee(value);
         upsertCachedWorkspaceTask(optimisticTask);
         savePlannerSessionCache();
         setStatus(workspaceStatusEl, "Saving task…", "pending");
@@ -8587,7 +8603,7 @@
           renderWorkspaceEventPage();
           setStatus(workspaceStatusEl, error.message || "Unable to update task.", "error");
         } finally {
-          field.disabled = false;
+          savingFields.forEach((input) => { input.disabled = false; });
         }
       });
     });
