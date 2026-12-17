@@ -7766,8 +7766,10 @@
     const eventDateTime = splitWorkspaceDateTime(event.startsAt);
     const taskAssignmentGroups = ["Bartender", "Bridesmaids", "Coordinator", "DJ", "Family Caylor", "Family Montez", "Food", "Groomsmen", "Parents", "Pastors", "Photographer", "Vendor", "Wedding Party"];
     const taskAssignmentGroupLookup = new Set(taskAssignmentGroups.map((group) => group.toLowerCase()));
+    const attendingGuestNames = new Set(cachedGuests.filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes").map((guest) => getGuestDisplayName(guest).trim().toLowerCase()));
     const taskEligibleGuests = getWorkspaceInviteeGuestChoices().filter((guest) =>
-      Array.isArray(guest?.types) && guest.types.some((type) => taskAssignmentGroupLookup.has(String(type || "").trim().toLowerCase()))
+      attendingGuestNames.has(String(guest?.name || "").trim().toLowerCase())
+      && Array.isArray(guest?.types) && guest.types.some((type) => taskAssignmentGroupLookup.has(String(type || "").trim().toLowerCase()))
     );
     const taskAssignmentControls = () => `
       <input type="hidden" name="assignedUserIds" value="">
@@ -7789,14 +7791,13 @@
     const inlineTaskAssignees = (task) => {
       const selected = (Array.isArray(task.assignedUserIds) ? task.assignedUserIds : String(task.assignedUserIds || task.assignedUserId || "").split(/[\n,;]+/)).map((id) => String(id || "").trim()).filter(Boolean);
       const choices = [...new Set([
-        ...selected,
         ...taskEligibleGuests.map((guest) => String(guest?.id || "").trim()).filter(Boolean).map((id) => `guest:${id}`),
         ...taskAssignmentGroups.map((group) => `guest-type:${group}`)
       ])];
-      return `<details data-workspace-task-assignees><summary aria-label="Edit assignees for ${escapeHtml(task.title || "task")}">${escapeHtml(formatTaskAssignee(selected))}</summary><fieldset><legend>Assign people or groups</legend>${choices.map((id) => `<label style="display:flex;gap:0.5rem;align-items:center"><input type="checkbox" value="${escapeHtml(id)}" data-update-workspace-task-field="assignedUserIds" data-workspace-task-id="${escapeHtml(task.id)}" ${selected.includes(id) ? "checked" : ""}><span>${escapeHtml(formatTaskAssignee([id]))}</span></label>`).join("")}</fieldset></details>`;
+      return `<fieldset><legend>Assign people or groups</legend>${choices.map((id) => `<label style="display:flex;gap:0.5rem;align-items:center"><input style="width:auto" type="checkbox" value="${escapeHtml(id)}" ${selected.includes(id) ? "checked" : ""}><span>${escapeHtml(formatTaskAssignee([id]))}</span></label>`).join("")}</fieldset>`;
     };
     const inlineTaskFields = (task) => canManageEvent ? `
-      <td data-label="Assigned to">${inlineTaskAssignees(task)}</td>
+      <td data-label="Assigned to"><button type="button" class="table-guest-name" data-open-task-assignees="${escapeHtml(task.id)}" aria-label="Edit assignees for ${escapeHtml(task.title || "task")}">${escapeHtml(formatTaskAssignee(task.assignedUserIds || task.assignedUserId))}</button></td>
       <td data-label="Due"><input type="date" value="${escapeHtml(normalizeWorkspaceTaskDueDate(task.dueAt))}" data-update-workspace-task-field="dueAt" data-workspace-task-id="${escapeHtml(task.id)}" aria-label="Due date for ${escapeHtml(task.title || "task")}"></td>
     ` : `
       <td data-label="Assigned to">${escapeHtml(formatTaskAssignee(task.assignedUserIds || task.assignedUserId))}</td>
@@ -8571,6 +8572,46 @@
       }
     });
 
+    workspaceEventPageContentEl.querySelectorAll("[data-open-task-assignees]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const task = cachedWorkspaceTasks.find((item) => item.id === button.dataset.openTaskAssignees);
+        if (!canManageEvent || !task) return;
+        const dialog = document.createElement("dialog");
+        dialog.className = "table-guest-dialog";
+        dialog.setAttribute("aria-labelledby", "taskAssigneeDialogTitle");
+        dialog.innerHTML = `<h3 id="taskAssigneeDialogTitle">Assign task</h3><p>${escapeHtml(task.title || "Task")}</p><p class="meta">Only guests marked as attending are listed. Existing assignments outside this list are kept.</p><form>${inlineTaskAssignees(task)}<div class="toolbar"><button class="button" type="submit">Save assignments</button><button class="button button--light" type="button" data-cancel>Cancel</button></div><p class="status" aria-live="polite"></p></form>`;
+        document.body.append(dialog);
+        let saving = false;
+        dialog.addEventListener("close", () => { dialog.remove(); button.focus(); });
+        dialog.addEventListener("cancel", (cancelEvent) => { if (saving) cancelEvent.preventDefault(); });
+        dialog.querySelector("[data-cancel]").onclick = () => dialog.close();
+        dialog.querySelector("form").addEventListener("submit", async (submitEvent) => {
+          submitEvent.preventDefault();
+          if (saving) return;
+          const latestTask = cachedWorkspaceTasks.find((item) => item.id === task.id) || task;
+          const visibleIds = new Set(Array.from(dialog.querySelectorAll("input")).map((input) => input.value));
+          const currentIds = Array.isArray(latestTask.assignedUserIds) ? latestTask.assignedUserIds : String(latestTask.assignedUserIds || latestTask.assignedUserId || "").split(/[\n,;]+/).filter(Boolean);
+          const assignedUserIds = [...new Set([...currentIds.filter((id) => !visibleIds.has(id)), ...Array.from(dialog.querySelectorAll("input:checked")).map((input) => input.value)])];
+          saving = true;
+          dialog.querySelectorAll("input, button").forEach((input) => { input.disabled = true; });
+          setStatus(dialog.querySelector(".status"), "Saving assignments…", "pending");
+          try {
+            const savedTask = await backendRequest("saveWorkspaceTask", { ...latestTask, eventId: event.id, assignedUserIds, assignedUserId: assignedUserIds[0] || "" });
+            upsertCachedWorkspaceTask(savedTask);
+            savePlannerSessionCache();
+            button.textContent = formatTaskAssignee(savedTask.assignedUserIds || savedTask.assignedUserId);
+            dialog.close();
+            setStatus(workspaceStatusEl, "Assignments saved.", "success");
+          } catch (error) {
+            setStatus(dialog.querySelector(".status"), error.message || "Unable to save assignments.", "error");
+          } finally {
+            saving = false;
+            dialog.querySelectorAll("input, button").forEach((input) => { input.disabled = false; });
+          }
+        });
+        dialog.showModal();
+      });
+    });
     workspaceEventPageContentEl.querySelectorAll("[data-update-workspace-task-field]").forEach((field) => {
       field.addEventListener("change", async () => {
         const taskId = String(field.dataset.workspaceTaskId || "").trim();
