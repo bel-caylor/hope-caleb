@@ -8,7 +8,11 @@
 .seating-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin-top: 1.25rem; }
 .seating-table { padding: 1.5rem; border: 1px solid rgba(128,105,70,.25); border-radius: .75rem; background: rgba(255,255,255,.75); min-width: 0; }
 .seating-table--head { grid-column: 1 / -1; border-color: var(--gold, #b68b45); }
-.seating-table h3 { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.seating-table h3 { font-family: inherit; font-weight: 800; margin: 0 0 1rem; overflow-wrap: anywhere; }
 .seating-table ul { margin: 0; padding-left: 1.2rem; }
 .seating-table li { padding-block: .2rem; overflow-wrap: anywhere; }
 @media (max-width: 540px) { .seating-map { margin-inline: -.5rem; padding: .3rem; } .seating-table { padding: 1.1rem; } }
+
+.seating-table--head ul { columns: 3 12rem; column-gap: 2rem; }
+.seating-table--head li { break-inside: avoid; }
+@media (max-width: 540px) { .seating-table--head ul { columns: 2; column-gap: 1.5rem; } }
