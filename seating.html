@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Find your table and see the seating plan for Hope and Caleb's wedding.">
+  <title>Hope &amp; Caleb | Seating</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=schedule-assignments-6">
+  <script src="site.js?v=personal-schedule-1" defer></script>
+  <link rel="stylesheet" href="seating.css?v=1">
+  <script src="seating.js?v=1" defer></script>
+</head>
+<body class="page-schedule page-seating">
+    <header class="site-header" id="top">
+      <section class="hero-copy">
+        <h1>Hope & Caleb</h1>
+      </section>
+    </header>
+  <!-- SECTION_NAV -->
+  <main class="personal-schedule-main seating-main">
+    <section class="section" aria-labelledby="seating-title">
+      <p class="eyebrow">A seat at the celebration</p>
+      <h2 id="seating-title">Find your table</h2>
+      <p>Take a look around the reception, then find your name in the tables below.</p>
+      <figure class="seating-map">
+        <a href="images/tables%20web.svg" target="_blank" rel="noopener" aria-label="Open reception seating map at full size in a new tab">
+          <img src="images/tables%20web.svg" alt="Reception floor plan showing the head table and numbered guest tables" width="1056" height="816">
+        </a>
+        <figcaption>Tap the map to open it full size and zoom in.</figcaption>
+      </figure>
+      <div class="seating-toolbar">
+        <h3 id="table-list-title">Who’s at each table</h3>
+        <button class="button button--light" type="button" data-seating-refresh>Refresh tables</button>
+      </div>
+      <p role="status" aria-live="polite" data-seating-status>Loading table assignments…</p>
+      <div class="seating-tables" data-seating-tables aria-labelledby="table-list-title" aria-busy="true"></div>
+      <noscript>Please enable JavaScript to see the guest list for each table. You can still open the map above.</noscript>
+    </section>
+  </main>
+  <footer class="section"><a href="index.html">Back to the celebration</a></footer>
+</body>
+</html>
