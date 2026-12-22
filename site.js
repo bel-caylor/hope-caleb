@@ -1,3 +1,17 @@
+// Activity links appear only during the wedding's Monday–Sunday week in Central Time.
+const WEDDING_WEEK_START = Date.parse("2027-01-04T00:00:00-06:00");
+const WEDDING_WEEK_END = Date.parse("2027-01-11T00:00:00-06:00");
+function updateWeddingWeekLinks() {
+  const now = Date.now();
+  const visible = now >= WEDDING_WEEK_START && now < WEDDING_WEEK_END;
+  document.querySelectorAll("[data-wedding-week-link]").forEach(link => {
+    link.hidden = !visible;
+  });
+}
+updateWeddingWeekLinks();
+setInterval(updateWeddingWeekLinks, 60 * 1000);
+document.addEventListener("visibilitychange", updateWeddingWeekLinks);
+
 // Keep one accordion open at each nesting level, including dynamically added ones.
 document.addEventListener("toggle", (event) => {
   const opened = event.target;
