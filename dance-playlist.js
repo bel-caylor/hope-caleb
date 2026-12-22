@@ -18,7 +18,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273232711f7d66a1e19e89e28c5"
     },
     {
       "title": "Suit & Tie (feat. JAY Z) (feat. JAY-Z) - [Radio Edit]",
@@ -30,7 +31,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273c6467bd00844ba3f2084fe3f"
     },
     {
       "title": "September",
@@ -42,7 +44,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2732e7558daae7a80e1f5819aa1"
     },
     {
       "title": "Forever",
@@ -54,7 +57,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273b0d747e54b78eb460dcb9316"
     },
     {
       "title": "Low (feat. T-Pain)",
@@ -66,7 +70,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2739c90c39df78a8c99275c81a2"
     },
     {
       "title": "Whoomp! There It Is - Radio Edit",
@@ -78,7 +83,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273eaeeffc0bc26046a17a0254a"
     },
     {
       "title": "It's Tricky",
@@ -90,7 +96,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738eba18f886ca46ae6f948c54"
     },
     {
       "title": "Cupid Shuffle",
@@ -102,7 +109,8 @@
       "styles": [
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273d96b95f00fbe42efdacc40f0"
     },
     {
       "title": "Wobble",
@@ -114,7 +122,8 @@
       "styles": [
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273d99386d0d907a2fe8ee893b0"
     },
     {
       "title": "Dancing Queen",
@@ -127,7 +136,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273f7ecaf9daf2c1d5ca89f7312"
     },
     {
       "title": "I Gotta Feeling",
@@ -140,7 +150,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273f051a314bb7eaa973c795176"
     },
     {
       "title": "Beauty And A Beat",
@@ -153,7 +164,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2736c20c4638a558132ba95bc39"
     },
     {
       "title": "Mr. Brightside",
@@ -165,7 +177,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27356a6d6e493a8f338be63fc49"
     },
     {
       "title": "From the Ground Up",
@@ -178,7 +191,8 @@
         "slow",
         "waltz"
       ],
-      "review": "Suggested waltz/slow dance; confirm meter and chosen recording with the DJ."
+      "review": "Suggested waltz/slow dance; confirm meter and chosen recording with the DJ.",
+      "image": "https://i.scdn.co/image/ab67616d0000b273bd2de84891eed55a6a82368b"
     },
     {
       "title": "Ain't No Mountain High Enough",
@@ -190,7 +204,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2739173e50e99bdea2400222f02"
     },
     {
       "title": "Don't Stop 'Til You Get Enough",
@@ -202,7 +217,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2732b74bf21c7e4f56758610949"
     },
     {
       "title": "Empire State Of Mind",
@@ -214,7 +230,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273fec1b815bb3c50a64a90fd10"
     },
     {
       "title": "Let's Get It Started - Spike Mix",
@@ -226,7 +243,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2735db09bde92cc685403d7068f"
     },
     {
       "title": "My Girl",
@@ -238,7 +256,8 @@
       "styles": [
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2731a5b6271ae1c8497df20916e"
     },
     {
       "title": "Traveller",
@@ -250,7 +269,8 @@
       "styles": [
         "two-step"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273540fc1d083eac5bcff8dad21"
     },
     {
       "title": "Boot Scootin' Boogie",
@@ -263,7 +283,8 @@
         "line",
         "swing"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273941001e5ce6bc1272466de29"
     },
     {
       "title": "Wondering Why",
@@ -275,7 +296,8 @@
       "styles": [
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27303fd430cb92bf7c49183ab6f"
     },
     {
       "title": "All Your'n",
@@ -287,7 +309,8 @@
       "styles": [
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27378ad5c268cb5df138ae2c2d0"
     },
     {
       "title": "Tennessee Whiskey",
@@ -299,7 +322,8 @@
       "styles": [
         "slow"
       ],
-      "review": "Slow dance; confirm whether the DJ prefers a waltz interpretation."
+      "review": "Slow dance; confirm whether the DJ prefers a waltz interpretation.",
+      "image": "https://i.scdn.co/image/ab67616d0000b273540fc1d083eac5bcff8dad21"
     },
     {
       "title": "Fishin' in the Dark",
@@ -312,7 +336,8 @@
         "two-step",
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273e1c1a8cacd3c3a68dae25264"
     },
     {
       "title": "Footloose",
@@ -325,7 +350,8 @@
         "party",
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2733874d067dcad774dd6637eb9"
     },
     {
       "title": "P.Y.T. (Pretty Young Thing)",
@@ -337,7 +363,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27332a7d87248d1b75463483df5"
     },
     {
       "title": "Cha Cha Slide - Original Live Platinum Band Mix",
@@ -349,7 +376,8 @@
       "styles": [
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738741989d40edf8577610b1aa"
     },
     {
       "title": "I Wanna Dance with Somebody (Who Loves Me)",
@@ -361,7 +389,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273a520a167a62d5548cdb53101"
     },
     {
       "title": "Y.M.C.A.",
@@ -374,7 +403,8 @@
         "line",
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2736effa8520bc566806f680860"
     },
     {
       "title": "Play That Funky Music",
@@ -386,7 +416,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273d419ed4f1e89669ce14bd369"
     },
     {
       "title": "L-O-V-E",
@@ -398,7 +429,8 @@
       "styles": [
         "swing"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738daeb3002870ebba8e8d1387"
     },
     {
       "title": "Sharing The Night Together",
@@ -410,7 +442,8 @@
       "styles": [
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27362ee3a243ec7e3606d521a80"
     },
     {
       "title": "Baby, I Love Your Way",
@@ -422,7 +455,8 @@
       "styles": [
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738dad961673a82ade27f202a8"
     },
     {
       "title": "I Want You Back",
@@ -434,7 +468,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273099483e2c8177cb81930d050"
     },
     {
       "title": "Come On Eileen",
@@ -446,7 +481,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2733b7bf0d2def43ca53ad9538a"
     },
     {
       "title": "Come and Get Your Love - Single Version",
@@ -458,7 +494,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27346814e1b44e54d806753801e"
     },
     {
       "title": "Boogie Shoes - 2004 Remaster",
@@ -471,7 +508,8 @@
         "party",
         "line"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273777ea94183cc6c14db581da3"
     },
     {
       "title": "Brandy (You're a Fine Girl)",
@@ -483,7 +521,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2737d12d6d8dcffd1594123b3bd"
     },
     {
       "title": "The Way You Make Me Feel - 2012 Remaster",
@@ -495,7 +534,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273eb2087dcd1eb61f833bdedff"
     },
     {
       "title": "Yeah! (feat. Lil Jon & Ludacris)",
@@ -507,7 +547,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273365b3fb800c19f7ff72602da"
     },
     {
       "title": "BAILE INoLVIDABLE",
@@ -519,7 +560,8 @@
       "styles": [
         "salsa"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273bbd45c8d36e0e045ef640411"
     },
     {
       "title": "Deseándote",
@@ -531,7 +573,8 @@
       "styles": [
         "salsa"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273ee4a4c079a0aafa139de9e0d"
     },
     {
       "title": "I Like It Like That",
@@ -543,7 +586,8 @@
       "styles": [
         "party"
       ],
-      "review": "Latin boogaloo, not automatically salsa."
+      "review": "Latin boogaloo, not automatically salsa.",
+      "image": "https://i.scdn.co/image/ab67616d0000b27315945265f8acdaa88076cb07"
     },
     {
       "title": "Bang Bang",
@@ -555,7 +599,8 @@
       "styles": [
         "other"
       ],
-      "review": "Instrumental recording: DJ review needed."
+      "review": "Instrumental recording: DJ review needed.",
+      "image": "https://i.scdn.co/image/ab67616d0000b2731f0e53563b2e17737557320e"
     },
     {
       "title": "Oye Como Va",
@@ -567,7 +612,8 @@
       "styles": [
         "party"
       ],
-      "review": "Latin rock; do not infer salsa from the title."
+      "review": "Latin rock; do not infer salsa from the title.",
+      "image": "https://i.scdn.co/image/ab67616d0000b273283cccda1ee115b8f44f1c8b"
     },
     {
       "title": "All 4 Love",
@@ -579,7 +625,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273ced0c7756302458ab6daa6d5"
     },
     {
       "title": "You Can't Hurry Love - Live At Jools' Annual Hootenanny",
@@ -591,7 +638,8 @@
       "styles": [
         "swing"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27346424c7284761affc7ecae90"
     },
     {
       "title": "Dancing with Myself - 2001 Remaster",
@@ -603,7 +651,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273f10cb55d9e3699daf8719a80"
     },
     {
       "title": "you look like you love me (feat. Riley Green)",
@@ -616,7 +665,8 @@
         "two-step",
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273cf0d0343d350f57d265484e0"
     },
     {
       "title": "Rein Me In (with Olivia Dean)",
@@ -628,7 +678,8 @@
       "styles": [
         "other"
       ],
-      "review": "DJ review needed before assigning a partner dance."
+      "review": "DJ review needed before assigning a partner dance.",
+      "image": "https://i.scdn.co/image/ab67616d0000b27370722c52a53ef4a56f0c2eb0"
     },
     {
       "title": "Let's Groove",
@@ -640,7 +691,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273e691caf11b86a3729899a304"
     },
     {
       "title": "God Was Showing Off",
@@ -652,7 +704,8 @@
       "styles": [
         "other"
       ],
-      "review": "DJ review needed before assigning a partner dance."
+      "review": "DJ review needed before assigning a partner dance.",
+      "image": "https://i.scdn.co/image/ab67616d0000b2733eb8dc748f7efb1470f74395"
     },
     {
       "title": "Now That We Found Love",
@@ -664,7 +717,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273dd74f68682370e83a9845dca"
     },
     {
       "title": "Chattahoochee",
@@ -676,7 +730,8 @@
       "styles": [
         "two-step"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273933cf67cacfab71afa20c6c4"
     },
     {
       "title": "You Get What You Give",
@@ -688,7 +743,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273dfdedd4553b40bbaab342dae"
     },
     {
       "title": "Get Lucky (feat. Pharrell Williams and Nile Rodgers)",
@@ -700,7 +756,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2739b9b36b0e22870b9f542d937"
     },
     {
       "title": "My Maria",
@@ -712,7 +769,8 @@
       "styles": [
         "two-step"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273941001e5ce6bc1272466de29"
     },
     {
       "title": "Neon Moon",
@@ -725,7 +783,8 @@
         "two-step",
         "slow"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273941001e5ce6bc1272466de29"
     },
     {
       "title": "Dance with Me Tonight",
@@ -737,7 +796,8 @@
       "styles": [
         "swing"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273ff2057b7343d2233451ff8e7"
     },
     {
       "title": "Let It Whip",
@@ -749,7 +809,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2735c0168053093a63d5f422945"
     },
     {
       "title": "Suavemente",
@@ -762,7 +823,8 @@
         "party",
         "other"
       ],
-      "review": "Merengue; grouped with party favorites because there is no Merengue category."
+      "review": "Merengue; grouped with party favorites because there is no Merengue category.",
+      "image": "https://i.scdn.co/image/ab67616d0000b2737f21e1d44b7dbb3940f6a93b"
     },
     {
       "title": "Fireball (feat. John Ryan)",
@@ -774,7 +836,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273e6efeff81a318670a292090f"
     },
     {
       "title": "Dancing in the Moonlight",
@@ -786,7 +849,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273a3ebdfcbd1a5336b2920b699"
     },
     {
       "title": "You Never Can Tell",
@@ -798,7 +862,8 @@
       "styles": [
         "swing"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273e226488b7af9f296c95be551"
     },
     {
       "title": "Twist And Shout - Remastered 2009",
@@ -811,7 +876,8 @@
         "swing",
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273dbeec63ad914c973e75c24df"
     },
     {
       "title": "Love Shack",
@@ -823,7 +889,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27393bf4c5e67f6a72149d94c94"
     },
     {
       "title": "Chicken Fried",
@@ -835,7 +902,8 @@
       "styles": [
         "two-step"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2733f6f4ab78c05dfdfcc37a205"
     },
     {
       "title": "Take on Me",
@@ -847,7 +915,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273e8dd4db47e7177c63b0b7d53"
     },
     {
       "title": "Stayin Alive",
@@ -859,7 +928,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273bdcea025a483b9642f17a9f8"
     },
     {
       "title": "Choosin' Texas",
@@ -871,7 +941,8 @@
       "styles": [
         "two-step"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738606848da949bbaddf447d87"
     },
     {
       "title": "Smooth (feat. Rob Thomas)",
@@ -883,7 +954,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b27305517e4e2defded1e818d3d0"
     },
     {
       "title": "Girls Just Want to Have Fun",
@@ -895,7 +967,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273ce023ce7dfdd5199bcdfd5a1"
     },
     {
       "title": "I'm Still Standing",
@@ -907,7 +980,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b273eb11e2abccdca41f39ad3b89"
     },
     {
       "title": "What I Like About You",
@@ -919,7 +993,8 @@
       "styles": [
         "party"
       ],
-      "review": ""
+      "review": "",
+      "image": "https://i.scdn.co/image/ab67616d0000b2734b502623ce2ab3d27798876a"
     },
     {
       "title": "Babydoll feat. Antonio Cipriano",
@@ -931,7 +1006,8 @@
       "styles": [
         "other"
       ],
-      "review": "DJ review needed before assigning a partner dance."
+      "review": "DJ review needed before assigning a partner dance.",
+      "image": "https://i.scdn.co/image/ab67616d0000b2738880d138abfcc7b930144305"
     }
   ]
 };

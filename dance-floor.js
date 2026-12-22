@@ -458,8 +458,9 @@
       : (a, b) => (b.votes || 0) - (a.votes || 0) || order(a) - order(b) || a.created - b.created);
   }
   function songInfo(song) {
+    const image = song.image || playlistEntry(song)?.image || "";
     const track = spotifyTrack(song.spotify);
-    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" / ") || "Not categorized"}</p>${track ? `<button type="button" class="dance-preview-button" data-preview-song="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
+    return `${image ? `<span class="dance-song-art"><img src="${escape(image)}" alt="Album artwork for ${escape(song.title)}" width="48" height="48" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p class="dance-song-style">${songStyles(song).map((style) => styles[style]).join(" / ") || "Not categorized"}</p>${track ? `<button type="button" class="dance-preview-button" data-preview-song="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
   function priorityBadge(song) {
     if (playlistEntry(song)) return '<span class="dance-priority">Bride’s must-play</span>';

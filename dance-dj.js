@@ -6,7 +6,8 @@
     return match ? match[1] : "";
   }
   function songInfo(song) {
-    return `${song.image ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p><p>${escape((song.categories || []).join(" / "))}</p>${playlistEntry(song)?.review ? `<p class="dance-fine">DJ review: ${escape(playlistEntry(song).review)}</p>` : ""}${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
+    const image = song.image || playlistEntry(song)?.image || "";
+    return `${image ? `<span class="dance-song-art"><img src="${escape(image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p><p>${escape((song.categories || []).join(" / "))}</p>${playlistEntry(song)?.review ? `<p class="dance-fine">DJ review: ${escape(playlistEntry(song).review)}</p>` : ""}${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
   const playlistEntry = (song) => globalThis.receptionPlaylist?.match(song);
   function priorityBadge(song) {

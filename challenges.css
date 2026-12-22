@@ -185,6 +185,8 @@
 .page-challenges .challenge-quick-links[hidden] { display: none; }
 .page-challenges .section-nav__identity { display: none; }
 .challenge-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-right: auto; min-width: 0; max-width: 100%; }
+.challenge-quick-links > .challenge-identity { background: transparent; border: 0; }
+.page-challenges .challenge-quick-links .section-nav__clear-identity { min-height: 28px; padding: 3px 7px; font-size: .7rem; line-height: 1.2; font-weight: 500; }
 .challenge-signed-in-name { align-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
 
 /* Clip horizontal overflow without creating a scroll container around the sticky toolbar. */
