@@ -170,9 +170,9 @@
 .page-challenges .challenge-quick-links :is(button, a):hover { color: #fff; background: rgba(255, 255, 255, .12); }
 .page-challenges .challenge-quick-links :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .challenge-tabs { display: flex; gap: 4px; padding-top: 0; padding-bottom: 0; background: #fff; border-bottom: 1px solid var(--line); }
-.challenge-tabs a { flex: 1; min-width: 0; min-height: 44px; padding: 16px 8px; text-align: center; color: var(--wine); background: #edf0e4; font: inherit; font-weight: 600; text-decoration: none; border: 1px solid var(--wine); border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; cursor: pointer; }
+.challenge-tabs a { flex: 1; min-width: 0; min-height: 44px; padding: 16px 8px; text-align: center; color: var(--wine); background: #edf0e4; font: inherit; font-weight: 600; text-decoration: none; border: 1px solid var(--wine); border-bottom: 3px solid var(--wine); border-radius: 8px 8px 0 0; cursor: pointer; }
 .challenge-tabs a:hover { background: #eee2de; }
-.challenge-tabs a[aria-selected="true"] { border-bottom-color: var(--wine); background: #eee2de; }
+.challenge-tabs a[aria-selected="true"] { border-bottom-color: transparent; background: #eee2de; }
 .challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: #fff; transition: transform 180ms ease; }
 .challenge-scroll-nav.is-scroll-hidden { transform: translateY(-100%); pointer-events: none; }
