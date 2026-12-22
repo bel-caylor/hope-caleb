@@ -7151,6 +7151,7 @@
     const selection = parseWorkspaceInvitationSelection(event.invitees);
     const groups = Array.isArray(cachedWorkspaceInvitees.groups) ? cachedWorkspaceInvitees.groups : [];
     const guests = getWorkspaceInviteeGuestChoices();
+    const attendingNames = new Set(getAttendingWorkspaceInviteeGuestChoices().map((guest) => guest.name.trim().toLowerCase()));
     const selectedGroups = new Set(selection.groups.map((group) => group.toLowerCase()));
     const selectedIndividuals = new Set(selection.individuals.map((name) => name.toLowerCase()));
     const invitedGuests = guests
@@ -7178,7 +7179,7 @@
         </div>
         ${invitedGuests.length ? `<details open><summary>View invited guests</summary><ul class="workspace-invitees__guest-list">${invitedGuests.map((guest) => {
             const name = String(guest.name || "").trim();
-            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable">${escapeHtml(name)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-event-invitee="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>`}</li>`;
+            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable ${attendingNames.has(name.toLowerCase()) ? "" : "workspace-invitees__guest--not-attending"}" title="${attendingNames.has(name.toLowerCase()) ? "Attending" : "Not marked as attending"}">${escapeHtml(name)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-event-invitee="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
       </div>
     `;
@@ -7308,6 +7309,7 @@
     if (workspaceManualToolsEl) workspaceManualToolsEl.hidden = true;
     const groupChoices = Array.isArray(cachedWorkspaceInvitees.groups) ? cachedWorkspaceInvitees.groups : [];
     const guestChoices = getWorkspaceInviteeGuestChoices();
+    const attendingNames = new Set(getAttendingWorkspaceInviteeGuestChoices().map((guest) => guest.name.trim().toLowerCase()));
     const invitationSelection = parseWorkspaceInvitationSelection(draft.invitees);
     draft.invitees = JSON.stringify(invitationSelection);
     const selectedGroups = new Set(invitationSelection.groups.map((item) => item.toLowerCase()));
@@ -7331,7 +7333,7 @@
           <div class="workspace-invitees__add"><label>Add an individual guest <select data-workspace-invitee-guest><option value="">Choose a guest…</option>${getAttendingWorkspaceInviteeGuestChoices().map((guest) => `<option value="${escapeHtml(guest.name)}">${escapeHtml(guest.name)}</option>`).join("")}</select></label><button class="button button--light" type="button" data-add-workspace-invitee>Add guest</button></div>
           ${invitedGuests.length ? `<details open><summary>View invited guests</summary><ul class="workspace-invitees__guest-list">${invitedGuests.map((guest) => {
             const guestName = String(guest.name || "").trim();
-            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable">${escapeHtml(guestName)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>`}</li>`;
+            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable ${attendingNames.has(guestName.toLowerCase()) ? "" : "workspace-invitees__guest--not-attending"}" title="${attendingNames.has(guestName.toLowerCase()) ? "Attending" : "Not marked as attending"}">${escapeHtml(guestName)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
         </div>
         <label>Notes <textarea name="notes" placeholder="Add any context for this event.">${escapeHtml(draft.notes || "")}</textarea></label>
