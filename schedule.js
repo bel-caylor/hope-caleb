@@ -17,6 +17,11 @@
   const dateKey = (value) => new Date(value).toLocaleDateString("en-CA", dateOptions);
   const dayLabel = (value) => new Date(value).toLocaleDateString("en-US", { ...dateOptions, weekday: "long", month: "long", day: "numeric" });
 
+  function displayName(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    return (parts[0] || "") + (parts.length > 1 ? ` ${Array.from(parts[parts.length - 1])[0]}.` : "");
+  }
+
   function showPerson(person) {
     choices.hidden = true;
     lookup.hidden = true;
@@ -52,7 +57,8 @@
       const location = String(event.location || "").trim();
       const notes = String(event.notes || "").trim();
       const assignees = Array.isArray(event.assignees) ? event.assignees.filter((name) => String(name || "").trim()) : [];
-      const hasDetails = Boolean(seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
+      const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(Boolean) : [];
+      const hasDetails = Boolean(invitedNames.length || seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
       if (!hasDetails) {
         return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
           <div class="personal-schedule-event-summary">
@@ -67,10 +73,11 @@
           <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
-          ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
+          ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
-          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
+          <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitedNames.length ? invitedNames.map(displayName).map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
+          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(displayName).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
     }).join("");
@@ -108,7 +115,7 @@
           const button = document.createElement("button");
           button.type = "button";
           button.className = "rsvp-group-button";
-          button.textContent = `${person.name} — ${person.group || "Invitation"}`;
+          button.textContent = `${displayName(person.name)} — Invitation ${people.indexOf(person) + 1}`;
           button.addEventListener("click", () => showPerson(person));
           choices.append(button);
         });

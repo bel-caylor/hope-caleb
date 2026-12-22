@@ -38,13 +38,17 @@ export function isCommonWeddingEvent(row: Record<string, unknown>) {
   ].includes(String(row.Id || ""));
 }
 
-export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false) {
+export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false, invitationGuests: { name: string; type: string }[] = []) {
   const rows = readRows(PLANNER_V2_EVENTS_SHEET)
     .filter((row) => String(row.Title || "").trim() && (seeAll || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest)));
   const assignments = seeAll ? getScheduleEventAssignees(rows.map((row) => row.AssignedUserIds)) : [];
   const events = rows
     .map((row, index) => ({
       ...(seeAll ? { assignees: assignments[index] } : {}),
+      invitedNames: [...new Set(invitationGuests.filter((person) => isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, person)).map((person) => {
+        const parts = person.name.trim().split(/\s+/);
+        return parts[0] + (parts.length > 1 ? ` ${Array.from(parts[parts.length - 1])[0]}.` : "");
+      }).filter(Boolean))],
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
       startsAt: eventDate(row.StartsAt), endsAt: eventDate(row.EndsAt),
       location: String(row.Location || "").trim(), notes: String(row.Notes || "").trim()

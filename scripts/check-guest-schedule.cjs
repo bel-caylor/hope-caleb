@@ -74,7 +74,9 @@ async function bundle(file, globals = {}) {
   for (const invitations of ["", "null", "[]", '{"groups":"Wedding Party"}', '{"individuals":["John Doe"]}', '{"groups":["Family"]}']) {
     assert.equal(api.isGuestInvited(invitations, jane), false, invitations);
   }
-  const events = api.getGuestSchedule(jane);
+  const events = api.getGuestSchedule(jane, false, [{ name: "Jane Doe", type: "Wedding Party" }, { name: "John Doe", type: "Wedding Party" }]);
+  assert.deepEqual(Array.from(events[0].invitedNames), ["Jane D."]);
+  assert.deepEqual(Array.from(events[1].invitedNames), ["Jane D.", "John D."]);
   const allEvents = api.getGuestSchedule(jane, true);
   assert(allEvents.some((event) => event.id === "other"));
   assert.deepEqual(Array.from(allEvents.find((event) => event.id === "other").assignees), ["John Doe"]);
@@ -143,7 +145,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane <Doe>", lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
+  let payload = { people: [{ name: "Jane <Doe>", lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
@@ -190,7 +192,9 @@ async function bundle(file, globals = {}) {
   assert.equal((html.match(/6:00 PM/g) || []).length, 1);
   assert(!html.includes("Central Time"));
   assert(html.includes("Place &lt;flowers&gt;"));
-  assert(html.includes(" — Jane Doe, John Doe"));
+  assert(html.includes(" — Jane D., John D."));
+  assert(html.indexOf("Who&#8217;s invited") < html.indexOf("<h4>To-dos</h4>"));
+  assert(!html.includes("Jane Doe"));
   assert(!html.includes("Assigned to:"));
   assert(!html.includes("Location to be confirmed"));
   assert(html.includes("<strong>Check chairs</strong></li>"));
@@ -257,7 +261,7 @@ async function bundle(file, globals = {}) {
   await settle();
   const allHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(allHtml.includes("Everyone event"));
-  assert(allHtml.includes("John &lt;Doe&gt;"));
+  assert(allHtml.includes("John &lt;."));
   assert(allHtml.includes("Not assigned yet"));
   assert.equal(elements.get("[data-schedule-name]").textContent, "Everyone’s schedule");
   assert(!allHtml.includes("personal-schedule-event--plain"));

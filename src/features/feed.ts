@@ -254,8 +254,8 @@ export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: s
     group: guest.group,
     lodging: getGuestLodging(guest),
     table: seating.find((row) => row.__rowNumber === guest.rowNumber)?.["Table Number"] || "",
-    allEvents: getGuestSchedule(guest, true),
-    events: getGuestSchedule(guest)
+    allEvents: getGuestSchedule(guest, true, readPublicGuestLookupRows()),
+    events: getGuestSchedule(guest, false, readPublicGuestLookupRows())
   })) };
 }
 
