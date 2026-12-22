@@ -7155,6 +7155,7 @@
     const selectedGroups = new Set(selection.groups.map((group) => group.toLowerCase()));
     const selectedIndividuals = new Set(selection.individuals.map((name) => name.toLowerCase()));
     const invitedGuests = guests
+      .filter((guest) => attendingNames.has(String(guest.name || "").trim().toLowerCase()))
       .filter((guest) => selectedIndividuals.has(String(guest.name || "").toLowerCase()) || (guest.types || []).some((type) => selectedGroups.has(String(type || "").toLowerCase())))
       .sort(compareGuestsByLastName);
 
@@ -7315,6 +7316,7 @@
     const selectedGroups = new Set(invitationSelection.groups.map((item) => item.toLowerCase()));
     const selectedIndividuals = new Set(invitationSelection.individuals.map((item) => item.toLowerCase()));
     const invitedGuests = guestChoices
+      .filter((guest) => attendingNames.has(String(guest.name || "").trim().toLowerCase()))
       .filter((guest) => selectedIndividuals.has(String(guest.name || "").toLowerCase()) || (guest.types || []).some((type) => selectedGroups.has(String(type || "").toLowerCase())))
       .sort(compareGuestsByLastName);
     workspaceDraftContentEl.innerHTML = `
