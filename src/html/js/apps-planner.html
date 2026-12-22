@@ -7172,15 +7172,13 @@
         </div>
         <div class="workspace-invitees__add">
           <label>Add an individual guest
-            <select data-workspace-event-invitee-guest><option value="">Choose a guest…</option>${guests.map((guest) => `<option value="${escapeHtml(guest.name)}">${escapeHtml(guest.name)}</option>`).join("")}</select>
+            <select data-workspace-event-invitee-guest><option value="">Choose a guest…</option>${getAttendingWorkspaceInviteeGuestChoices().map((guest) => `<option value="${escapeHtml(guest.name)}">${escapeHtml(guest.name)}</option>`).join("")}</select>
           </label>
           <button class="button button--light" type="button" data-add-workspace-event-invitee>Add guest</button>
         </div>
         ${invitedGuests.length ? `<details open><summary>View invited guests</summary><ul class="workspace-invitees__guest-list">${invitedGuests.map((guest) => {
             const name = String(guest.name || "").trim();
-            const includedByGroup = (guest.types || []).some((type) => selectedGroups.has(String(type || "").toLowerCase()));
-            const individuallyAdded = selectedIndividuals.has(name.toLowerCase());
-            return `<li class="workspace-invitees__guest ${individuallyAdded && !includedByGroup ? "workspace-invitees__guest--removable" : ""}">${escapeHtml(name)}${individuallyAdded && !includedByGroup ? `<button type="button" class="workspace-invitees__remove" data-remove-workspace-event-invitee="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>` : ""}</li>`;
+            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable">${escapeHtml(name)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-event-invitee="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
       </div>
     `;
@@ -7224,6 +7222,31 @@
       });
     });
     return [...guestsByName.values()].sort(compareGuestsByLastName);
+  }
+
+  function getAttendingWorkspaceInviteeGuestChoices() {
+    const attendingNames = new Set(cachedGuests
+      .filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes")
+      .map((guest) => getGuestDisplayName(guest).trim().toLowerCase()));
+    return getWorkspaceInviteeGuestChoices().filter((guest) => attendingNames.has(String(guest.name || "").trim().toLowerCase()));
+  }
+
+  function removeWorkspaceInvitationGuest(selection, guestName) {
+    const key = guestName.trim().toLowerCase();
+    const guests = getWorkspaceInviteeGuestChoices();
+    const guest = guests.find((item) => String(item.name || "").trim().toLowerCase() === key);
+    const removedGroups = new Set((guest?.types || []).map((type) => String(type).trim().toLowerCase()));
+    const expandedGroups = new Set(selection.groups.filter((group) => removedGroups.has(group.toLowerCase())).map((group) => group.toLowerCase()));
+    // Save remaining members explicitly, using the existing invitation format.
+    selection.groups = selection.groups.filter((group) => !expandedGroups.has(group.toLowerCase()));
+    const individuals = new Map(selection.individuals.map((name) => [name.toLowerCase(), name]));
+    guests.forEach((item) => {
+      if ((item.types || []).some((type) => expandedGroups.has(String(type).trim().toLowerCase()))) {
+        individuals.set(String(item.name).trim().toLowerCase(), item.name);
+      }
+    });
+    individuals.delete(key);
+    selection.individuals = [...individuals.values()];
   }
 
   function getPlannerUserGuestChoices() {
@@ -7305,13 +7328,10 @@
           <input type="hidden" name="invitees" value="${escapeHtml(draft.invitees)}">
           <div class="workspace-invitees__header"><h4>Who's invited?</h4><strong class="workspace-invitees__count">${invitedGuests.length} invited</strong></div>
           <div class="workspace-invitees__groups"><strong>Include guest groups</strong><div class="workspace-invitees__choices workspace-invitees__choices--groups">${groupChoices.length ? groupChoices.map((group) => `<label class="workspace-invitees__choice"><input type="checkbox" data-workspace-invitee-group value="${escapeHtml(group)}" ${selectedGroups.has(String(group).toLowerCase()) ? "checked" : ""}>${escapeHtml(group)}</label>`).join("") : '<span class="meta">Group choices will load from the guest Type column.</span>'}</div></div>
-          <div class="workspace-invitees__add"><label>Add an individual guest <select data-workspace-invitee-guest><option value="">Choose a guest…</option>${guestChoices.map((guest) => `<option value="${escapeHtml(guest.name)}">${escapeHtml(guest.name)}</option>`).join("")}</select></label><button class="button button--light" type="button" data-add-workspace-invitee>Add guest</button></div>
+          <div class="workspace-invitees__add"><label>Add an individual guest <select data-workspace-invitee-guest><option value="">Choose a guest…</option>${getAttendingWorkspaceInviteeGuestChoices().map((guest) => `<option value="${escapeHtml(guest.name)}">${escapeHtml(guest.name)}</option>`).join("")}</select></label><button class="button button--light" type="button" data-add-workspace-invitee>Add guest</button></div>
           ${invitedGuests.length ? `<details open><summary>View invited guests</summary><ul class="workspace-invitees__guest-list">${invitedGuests.map((guest) => {
             const guestName = String(guest.name || "").trim();
-            const guestKey = guestName.toLowerCase();
-            const includedByGroup = (guest.types || []).some((type) => selectedGroups.has(String(type || "").toLowerCase()));
-            const individuallyAdded = selectedIndividuals.has(guestKey);
-            return `<li class="workspace-invitees__guest ${individuallyAdded && !includedByGroup ? "workspace-invitees__guest--removable" : ""}">${escapeHtml(guestName)}${individuallyAdded && !includedByGroup ? `<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>` : ""}</li>`;
+            return `<li class="workspace-invitees__guest workspace-invitees__guest--removable">${escapeHtml(guestName)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
         </div>
         <label>Notes <textarea name="notes" placeholder="Add any context for this event.">${escapeHtml(draft.notes || "")}</textarea></label>
@@ -7353,7 +7373,7 @@
         if (!guestName || !workspaceDraftState) return;
         syncWorkspaceDraftTasksFromReview();
         const selection = parseWorkspaceInvitationSelection(workspaceDraftState.invitees);
-        selection.individuals = selection.individuals.filter((item) => item.toLowerCase() !== guestName.toLowerCase());
+        removeWorkspaceInvitationGuest(selection, guestName);
         workspaceDraftState.invitees = JSON.stringify(selection);
         renderWorkspaceDraft();
       });
@@ -8223,7 +8243,7 @@
       saveEventDetailsDraft();
       const guestName = String(button.dataset.removeWorkspaceEventInvitee || "").trim();
       const selection = parseWorkspaceInvitationSelection(event.invitees);
-      selection.individuals = selection.individuals.filter((item) => item.toLowerCase() !== guestName.toLowerCase());
+      removeWorkspaceInvitationGuest(selection, guestName);
       event.invitees = JSON.stringify(selection);
       renderWorkspaceEventPage();
     }));
