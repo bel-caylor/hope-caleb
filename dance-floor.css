@@ -229,7 +229,7 @@
 }
 
 /* Use bold type for dance floor and DJ headings, with cursive couple branding. */
-.page-dance :is(h1, h2, h3, .dance-sticky-mood label) {
+.page-dance :is(h2, h3, .dance-sticky-mood label) {
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
 }
