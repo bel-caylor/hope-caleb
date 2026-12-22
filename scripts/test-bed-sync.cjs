@@ -47,7 +47,7 @@ async function main() {
     plannerDataReady: true, plannerLoadingMessageEl: null,
     backendRequest: () => refresh.promise,
     applyPlannerBootstrap() { applied = true; },
-    bedsListEl: { contains: () => false }, document: { activeElement: null, querySelector: () => null }
+    bedsListEl: { contains: () => false, querySelectorAll: () => [] }, document: { activeElement: null, querySelector: () => null }
   });
   vm.runInContext(section('  function hasActiveBedEdit()', '  function renderBedsTable()'), context);
   vm.runInContext(section('  async function loadPlannerData()', '  function requirePlannerAccess()'), context);
@@ -61,29 +61,94 @@ async function main() {
   // IDs and existing links whose guests no longer RSVP as attending.
   Object.assign(context, {
     cachedGuests: [
-      { __rowNumber: 2, name: 'Zoe', rsvp: 'yes' },
-      { __rowNumber: 3, name: 'Amy', rsvp: 'yes' },
-      { __rowNumber: 4, name: 'Sam', rsvp: 'no' },
+      { __rowNumber: 2, name: 'Zoe Adams', rsvp: 'yes', type: 'Family' },
+      { __rowNumber: 3, name: 'Amy Young', rsvp: 'yes', type: 'Friends' },
+      { __rowNumber: 4, name: 'Sam Brown', rsvp: 'no', type: 'Family' },
       { __rowNumber: 5, name: 'Unselected nonattendee', rsvp: 'no' }
     ],
     getGuestRowNumber: guest => guest.__rowNumber,
     getGuestDisplayName: guest => guest.name,
     getGuestRsvpLabel: guest => guest.rsvp,
+    getGuestTypeValue: guest => guest.type || "",
     getRsvpGroup: value => value,
     escapeHtml: value => String(value)
   });
+  vm.runInContext(section('  function compareGuestsByLastName(', '  function renderWorkspaceEventInvitees('), context);
   const links = { id: 'bed1', thursdayGuests: '[2,"4","9",2]' };
   context.links = links;
   const ids = vm.runInContext('getBedLinkedGuestIds(links, "thursday")', context);
   assert.deepEqual(Array.from(ids), ['2', '4', '9']);
   context.selected = ids;
   const options = vm.runInContext('getBedGuestOptions(selected)', context);
-  assert.deepEqual(Array.from(options, guest => guest.id), ['4', '9', '2', '3'], 'selected guests precede other attendees');
+  assert.deepEqual(Array.from(options.slice(0, 3), guest => guest.id).sort(), ['2', '4', '9'], 'selected guests precede other attendees');
+  assert.deepEqual(Array.from(options.filter(guest => guest.id !== '9'), guest => guest.id), ['2', '4', '3'], 'sort by last name within each section');
   const summary = vm.runInContext('renderBedGuestPicker(links, "thursday")', context);
   assert.match(summary, /Linked guests \(3\)/);
   assert.match(summary, /Sam/);
   assert.match(summary, /Zoe/);
   assert.doesNotMatch(summary, /Amy|Unselected nonattendee|checkbox|<details>/);
+
+  // Filtering changes visibility only: checked guests outside the filter stay
+  // checked and remain part of the Save payload.
+  const filter = { addEventListener(type, callback) { this.change = callback; } };
+  const empty = { hidden: true };
+  const guestInputs = [
+    { value: '2', checked: true },
+    { value: '3', checked: true },
+    { value: '4', checked: false }
+  ];
+  const labels = ['Family', 'Friends', 'Family'].map(guestType => ({ dataset: { guestType }, hidden: false }));
+  const form = { addEventListener(type, callback) { this.submit = callback; } };
+  const dialog = {
+    setAttribute() {}, addEventListener() {}, showModal() {}, close() {},
+    querySelector(selector) {
+      if (selector === '[data-bed-guest-type]') return filter;
+      if (selector === '[data-bed-guest-filter-empty]') return empty;
+      if (selector === 'form') return form;
+      return {};
+    },
+    querySelectorAll(selector) {
+      if (selector === '[data-guest-type]') return labels;
+      if (selector.includes(':checked')) return guestInputs.filter(input => input.checked);
+      return [];
+    }
+  };
+  let savedLinks;
+  Object.assign(context, {
+    document: { createElement: () => dialog, body: { append() {} } },
+    requirePlannerAccess() {},
+    backendRequest: async (method, payload) => { savedLinks = payload; return { ...links, [payload.field]: payload.value }; }
+  });
+  context.openBedGuestDialog(links, 'thursday', {});
+  assert.ok(dialog.innerHTML.indexOf('Selected guests (3)') < dialog.innerHTML.indexOf('Other attending guests'));
+  // Types are ['', 'Family', 'Friends'] because the unavailable link has no type.
+  filter.change({ target: { value: '1' } });
+  assert.deepEqual(labels.map(label => label.hidden), [false, true, false]);
+  assert.equal(guestInputs[1].checked, true);
+  filter.change({ target: { value: '' } });
+  assert.ok(labels.every(label => !label.hidden));
+  filter.change({ target: { value: '1' } });
+  await form.submit({ preventDefault() {} });
+  assert.deepEqual(JSON.parse(savedLinks.value), ['2', '3'], 'save includes checked guests hidden by the filter');
+
+  // Updating the cache must refresh linked names even when table rendering is
+  // suppressed while a dialog or cell edit holds focus.
+  const linkedNames = { textContent: 'Stale name', hidden: false };
+  const picker = {
+    dataset: { bedGuestPicker: 'bed1', bedNight: 'thursday' },
+    textContent: 'Linked guests (3)',
+    closest: () => ({ querySelector: () => linkedNames })
+  };
+  context.bedsListEl = { querySelectorAll: () => [picker] };
+  vm.runInContext(section('  function upsertCachedBed(', '  function upsertCachedTodo('), context);
+  context.upsertCachedBed({ ...links, thursdayGuests: '["2","3"]' }, { render: false });
+  assert.equal(picker.textContent, 'Linked guests (2)');
+  assert.equal(linkedNames.textContent, 'Zoe Adams, Amy Young');
+  assert.equal(linkedNames.hidden, false);
+  context.upsertCachedBed({ ...links, thursdayGuests: '[]' }, { render: false });
+  assert.equal(picker.textContent, 'Linked guests (0)');
+  assert.equal(linkedNames.textContent, '');
+  assert.equal(linkedNames.hidden, true);
 
   // Verify only the selected spreadsheet cell and timestamp are written,
   // even with reordered columns, leaving other nights/formulas untouched.
