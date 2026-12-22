@@ -32,7 +32,10 @@
     const sticky = document.querySelector("#dance-sticky-next");
     const mobile = globalThis.matchMedia?.("(max-width: 900px)").matches;
     const navBottom = pageNav?.getBoundingClientRect().bottom || 0;
-    const top = mobile ? 64 : Math.max(0, navBottom);
+    const identityBar = document.querySelector(".dance-guest-identity");
+    const headerTop = mobile ? 64 : Math.max(0, navBottom);
+    identityBar.style.setProperty("--dance-identity-top", `${headerTop}px`);
+    const top = headerTop + (identityBar.hidden ? 0 : identityBar.getBoundingClientRect().height);
     sticky.style.setProperty("--dance-sticky-top", `${top}px`);
     sticky.hidden = !stickyNextSong || card.getBoundingClientRect().bottom > top;
     const mood = document.querySelector(".dance-mood");
@@ -68,6 +71,10 @@
     if (known) {
       document.querySelector("#dance-current-voter").innerHTML = `Voting as <strong>${escape(displayName(voter.firstName))} ${escape(displayName(voter.lastName))}</strong>`;
     }
+    document.querySelector(".dance-guest-identity").hidden = !known;
+    document.querySelector("#dance-signed-in-name").textContent = known ? `${displayName(voter.firstName)} ${displayName(voter.lastName)}` : "";
+    document.querySelector(".dance-voter-bar").hidden = Boolean(known);
+    scheduleStickyNext();
     changePersonButton.textContent = known ? "Change person" : "Enter your name";
     voterForm.elements.firstName.value = voter.firstName;
     voterForm.elements.lastName.value = voter.lastName;
