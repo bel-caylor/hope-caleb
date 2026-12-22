@@ -183,7 +183,9 @@
 @media (max-width: 900px) { .page-challenges .challenge-quick-links { top: var(--challenge-links-top, 64px); } }
 
 .page-challenges .challenge-quick-links[hidden] { display: none; }
-.challenge-signed-in-name { margin-right: auto; align-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
+.page-challenges .section-nav__identity { display: none; }
+.challenge-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-right: auto; min-width: 0; max-width: 100%; }
+.challenge-signed-in-name { align-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
 
 /* Clip horizontal overflow without creating a scroll container around the sticky toolbar. */
 body.page-challenges { overflow-x: clip; }
