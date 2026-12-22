@@ -7762,7 +7762,13 @@
               </div>
               <div class="text-recipient-list" id="textGuestList"><p class="meta">Select a group to see its guests.</p></div>
             </section>
+            <label class="checkbox-label"><input type="checkbox" id="includeScheduleLinks"> Include each guest’s schedule link</label>
+            <p class="meta">Schedule links open the guest’s own schedule. Use private texts to send a personalized link to each person in the selected groups.</p>
             <label>Message <textarea id="guestMessagingBody" placeholder="Example: We can’t wait to celebrate with you! Please arrive by 4:30 p.m."></textarea></label>
+            <section class="guest-messaging__section" id="scheduleTextPreview" hidden aria-live="polite">
+              <h4 class="guest-messaging__section-heading">Schedule message preview</h4>
+              <div id="scheduleTextPreviewBody"></div>
+            </section>
             <div class="guest-messaging__guidance meta">
               <p><strong>Group texts</strong> share recipients’ numbers and replies. <strong>Private texts</strong> open one draft at a time.</p>
               <p>Your phone sends the message from your own number after you review it.</p>

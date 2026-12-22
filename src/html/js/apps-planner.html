@@ -5610,7 +5610,55 @@
     renderGuestMessagingSummary();
   }
 
+  function getGuestScheduleTextLink(recipient) {
+    const row = cachedGuests.find((guest) => getGuestRowNumber(guest) === recipient.rowNumber);
+    const parts = recipient.name.trim().split(/\s+/);
+    const lastNameColumn = Object.keys(row || {}).find((key) => /^last[ _-]?name$/i.test(key.trim()));
+    const firstName = parts[0] || "";
+    const lastName = String(lastNameColumn ? row[lastNameColumn] || "" : parts[parts.length - 1] || "").trim();
+    if (!firstName || !lastName) throw new Error(`Add a first and last name for ${recipient.name} before sharing their schedule.`);
+    const url = new URL("https://hope-caleb.site/schedule.html");
+    url.searchParams.set("firstName", firstName);
+    url.searchParams.set("lastName", lastName);
+    return url.href;
+  }
+
+  function includesScheduleTextLink() {
+    return Boolean(document.querySelector("#includeScheduleLinks")?.checked);
+  }
+
+  function getPrivateTextMessage(recipient) {
+    if (!includesScheduleTextLink()) return getTextMessageBody();
+    return [String(guestMessagingBodyEl?.value || "").trim(), "Your wedding schedule:", getGuestScheduleTextLink(recipient)].filter(Boolean).join("\n\n");
+  }
+
+  function renderScheduleTextPreview() {
+    const enabled = includesScheduleTextLink();
+    const preview = document.querySelector("#scheduleTextPreview");
+    const body = document.querySelector("#scheduleTextPreviewBody");
+    if (preview) preview.hidden = !enabled;
+    if (startGroupTextButton) startGroupTextButton.disabled = enabled;
+    if (!enabled || !body) return;
+    const recipient = getSelectedTextGuests()[0];
+    body.replaceChildren();
+    const copy = document.createElement("p");
+    copy.style.whiteSpace = "pre-wrap";
+    try {
+      copy.textContent = recipient ? `${recipient.name}:\n\n${getPrivateTextMessage(recipient)}` : "Select a group with opted-in guests to preview a personalized schedule message.";
+    } catch (error) {
+      copy.textContent = error.message;
+    }
+    body.append(copy);
+  }
+
+  document.querySelector("#includeScheduleLinks")?.addEventListener("change", () => {
+    privateTextPosition = 0;
+    renderScheduleTextPreview();
+  });
+  guestMessagingBodyEl?.addEventListener("input", renderScheduleTextPreview);
+
   function renderGuestMessagingSummary() {
+    renderScheduleTextPreview();
     if (!guestMessagingSummaryEl) return;
     const selectedCount = getSelectedTextGuests().length;
     guestMessagingSummaryEl.textContent = selectedCount
@@ -11614,6 +11662,7 @@ function sortTables(items) {
 
   startGroupTextButton?.addEventListener("click", () => {
     try {
+      if (includesScheduleTextLink()) throw new Error("Use private texts to send each guest their own schedule link.");
       const recipients = getSelectedTextGuests();
       const message = getTextMessageBody();
       if (recipients.length < 2) {
@@ -11631,13 +11680,13 @@ function sortTables(items) {
   startPrivateTextButton?.addEventListener("click", () => {
     try {
       const recipients = getSelectedTextGuests();
-      const message = getTextMessageBody();
       if (!recipients.length) {
         throw new Error("Choose at least one opted-in guest with a usable mobile number.");
       }
       const recipient = recipients[privateTextPosition % recipients.length];
-      privateTextPosition = (privateTextPosition + 1) % recipients.length;
+      const message = getPrivateTextMessage(recipient);
       openSmsComposer([recipient], message);
+      privateTextPosition = (privateTextPosition + 1) % recipients.length;
       const nextName = recipients[privateTextPosition]?.name;
       setStatus(textsStatusEl, `Opened a private text for ${recipient.name}. ${nextName ? `Return here and tap again for ${nextName}.` : ""}`, "success");
     } catch (error) {
