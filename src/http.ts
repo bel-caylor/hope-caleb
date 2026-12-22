@@ -1,6 +1,6 @@
 import { getGoogleClientId } from "./auth";
 import { listPublicChallengeGuests, requireChallengeUploadGuest } from "./features/feed";
-import { lookupPublicGuestSchedulePhoto, lookupPublicGuestSchedule, getPublicRsvpLookupSnapshot, listPublicFeed, lookupPublicRsvpGroups, savePublicSubmission, syncGroupsSheet, syncGroupsSheetForEditor, syncGuestSummarySheets } from "./features/feed";
+import { savePublicScheduleTask, lookupPublicGuestSchedulePhoto, lookupPublicGuestSchedule, getPublicRsvpLookupSnapshot, listPublicFeed, lookupPublicRsvpGroups, savePublicSubmission, syncGroupsSheet, syncGroupsSheetForEditor, syncGuestSummarySheets } from "./features/feed";
 import { getPublicRehearsalSlideImage, initializeBedsSheet, listPublicRehearsalSlides } from "./features/planner";
 import { rpc } from "./rpc";
 import { completeWorkspaceTaskFromTextLink } from "./features/planner-v2";
@@ -117,6 +117,10 @@ function escapeHtml(value: unknown) {
 }
 
 export function doPost(e?: GoogleAppsScript.Events.DoPost) {
+  if (e?.parameter?.formType === "schedule-task") {
+    try { return jsonResponse(withSpreadsheetWriteLock(() => savePublicScheduleTask(e.parameter)), e); }
+    catch (error) { return jsonResponse({ ok: false, error: error instanceof Error ? error.message : "Unable to save task." }, e); }
+  }
   if (e?.parameter?.formType === "challenge-photo-tags") {
     try {
       requireChallengeUploadGuest(e.parameter.guestName);

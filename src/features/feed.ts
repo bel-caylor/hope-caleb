@@ -9,6 +9,8 @@ import {
   RSVP_NOTIFICATION_EMAILS_PROPERTY_KEY,
   RSVP_SHEET,
   RSVP_TAB_SHEET,
+  PLANNER_V2_TASKS_SHEET,
+  PLANNER_V2_TASK_HEADERS,
   TABLE_NUMBER_SHEET
 } from "../constants";
 import { TABLES_SHEET } from "../constants";
@@ -16,7 +18,7 @@ import { prepareChallengePhotoOwner, recordChallengePhotoOwner } from "./challen
 import { getGuestSchedulePhoto } from "./planner-v2";
 import { getGuestLodging, getGuestSchedule } from "./guest-schedule";
 import { requirePlannerAccess, requireScriptEditorAccess } from "../auth";
-import { ensureSheet, getCachedPublicRsvpLookupData, getSheetByName, invalidatePublicRsvpLookupCache, readDisplayRows, readRows, withSpreadsheetWriteLock } from "../util/sheets";
+import { ensureSheet, getCachedPublicRsvpLookupData, getSheetByName, invalidatePublicRsvpLookupCache, readDisplayRows, readRows, upsertRow, withSpreadsheetWriteLock } from "../util/sheets";
 
 type PublicSubmissionParams = Record<string, string | undefined>;
 
@@ -248,6 +250,7 @@ export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: s
   const seating = guests.length ? readPlannerGuestRows() : [];
   return { people: guests.map((guest) => ({
     name: guest.name,
+    canCompleteTasks: guest.type.split(",").some((type) => type.trim().toLowerCase() === "coordinator"),
     group: guest.group,
     lodging: getGuestLodging(guest),
     table: seating.find((row) => row.__rowNumber === guest.rowNumber)?.["Table Number"] || "",
@@ -1617,4 +1620,19 @@ export function lookupPublicGuestSchedulePhoto(firstName?: string, lastName?: st
   ));
   if (!allowed) throw new Error("This photo is not available on your schedule.");
   return getGuestSchedulePhoto(photoId!);
+}
+
+/** Resolve the coordinator from the guest sheet on every write. */
+export function savePublicScheduleTask(input: PublicSubmissionParams) {
+  const people = lookupPublicGuestSchedule(input.firstName, input.lastName).people;
+  if (people.length !== 1 || !people[0].canCompleteTasks) throw new Error("Only an identified coordinator can update schedule tasks.");
+  const id = String(input.taskId || "").trim();
+  if (!id || !people[0].allEvents.some((event) => event.tasks.some((task) => task.id === id))) throw new Error("Task not found on the schedule.");
+  if (input.completed !== "true" && input.completed !== "false") throw new Error("Invalid completion value.");
+  const now = new Date().toISOString();
+  const status = input.completed === "true" ? "Done" : "Not Started";
+  upsertRow(PLANNER_V2_TASKS_SHEET, PLANNER_V2_TASK_HEADERS, id, {
+    Status: status, UpdatedAt: now, CompletedAt: input.completed === "true" ? now : ""
+  });
+  return { ok: true, id, status };
 }

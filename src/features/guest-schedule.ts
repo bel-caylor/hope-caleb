@@ -53,7 +53,7 @@ export function getGuestSchedule(guest: { name: string; type: string }, seeAll =
   const tasks = getGuestScheduleTasksForEvents(events.map((event) => event.id));
   return events.map((event) => ({
     ...event,
-    tasks: tasks.filter((task) => task.eventId === event.id).map(({ title, status, assignees, photos }) => ({ title, status, assignees, photos }))
+    tasks: tasks.filter((task) => task.eventId === event.id).map(({ id, title, status, assignees, photos }) => ({ id, title, status, assignees, photos }))
   }));
 }
 

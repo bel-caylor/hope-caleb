@@ -460,6 +460,7 @@ export function getGuestScheduleTasksForEvents(eventIds: string[]) {
   const assets = readRows(PLANNER_V2_ASSETS_SHEET);
   const context = getTaskAssignmentContext();
   return rows.sort((a, b) => Number(a.SortOrder || 0) - Number(b.SortOrder || 0)).map((row) => ({
+    id: String(row.Id || "").trim(),
     eventId: String(row.EventId || "").trim(),
     title: String(row.Title || "").trim(),
     status: String(row.Status || "Not Started").trim(),

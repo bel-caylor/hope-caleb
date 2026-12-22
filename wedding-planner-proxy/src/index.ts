@@ -61,7 +61,7 @@ export default {
         return jsonResponse({ ok: false, error: error instanceof DanceError ? error.message : "Unable to save or load song votes. Please try again." }, allowedOrigin, error instanceof DanceError ? error.status : 502);
       }
     }
-    if (request.method === "POST" && url.pathname === "/rsvp-submit") {
+    if (request.method === "POST" && ["/rsvp-submit", "/schedule-task"].includes(url.pathname)) {
       return proxyPublicRsvpSubmission(request, env, allowedOrigin, ctx);
     }
     if (request.method === "GET") {
@@ -331,10 +331,11 @@ async function proxyPublicRsvpSubmission(request: Request, env: Env, origin: str
     return jsonResponse({ ok: false, error: message }, origin, 400);
   }
 
-  if (String(payload.formType || "").trim().toLowerCase() !== "group-rsvp") {
+  const scheduleTask = new URL(request.url).pathname === "/schedule-task";
+  if (String(payload.formType || "").trim().toLowerCase() !== (scheduleTask ? "schedule-task" : "group-rsvp")) {
     return jsonResponse({ ok: false, error: "Invalid RSVP submission." }, origin, 400);
   }
-  if (!String(payload.group || "").trim()) {
+  if (!scheduleTask && !String(payload.group || "").trim()) {
     return jsonResponse({ ok: false, error: "Missing group name." }, origin, 400);
   }
 
@@ -361,7 +362,7 @@ async function proxyPublicRsvpSubmission(request: Request, env: Env, origin: str
     } catch (_) {
       return jsonResponse({ ok: false, error: "The RSVP service returned an unreadable response." }, origin, 502);
     }
-    if ((responsePayload as { ok?: boolean } | null)?.ok) {
+    if (!scheduleTask && (responsePayload as { ok?: boolean } | null)?.ok) {
       ctx.waitUntil(refreshPublicRsvpLookupSnapshotIfDue(env));
     }
     return jsonResponse(responsePayload, origin);

@@ -131,7 +131,7 @@ async function bundle(file, globals = {}) {
   console.log("PASS: public Worker routing without Google sign-in, upstream parameters, no-store, missing-name validation");
 
   const elements = new Map();
-  function element() { return { hidden: false, innerHTML: "", textContent: "", listeners: {}, children: [],
+  function element() { return { dataset: {}, setAttribute() {}, hidden: false, innerHTML: "", textContent: "", listeners: {}, children: [],
     addEventListener(type, fn) { this.listeners[type] = fn; },
     replaceChildren() { this.children = []; this.innerHTML = ""; }, append(child) { this.children.push(child); }, focus() {} }; }
   const selectors = ["form", "lookup", "status", "choices", "person", "events", "lodging", "name", "refresh", "switch"];
@@ -155,7 +155,8 @@ async function bundle(file, globals = {}) {
     document: { querySelector: s => elements.get(s), createElement: element }, URL,
     HOME_RSVP: { lookupUrl: "https://proxy.test/rsvp-lookup" },
     getSavedRsvpLookupNames: () => ({ firstName: "Jane", lastName: "Doe" }),
-    saveRsvpLookupNames: (firstName, lastName) => { saved = { firstName, lastName }; },
+    readGuestNameFields: () => ({ firstName: "Jane", lastName: "Doe" }),
+    useGuestNames: (firstName, lastName) => { saved = { firstName, lastName }; },
     clearRsvpGuestContext: () => { cleared = true; }, clearTravelAccess: () => {},
     escapeHtml: value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"),
     fetch: async (url) => { assert.equal(url.pathname, "/guest-schedule"); return { ok: true, json: async () => payload }; }
@@ -211,6 +212,30 @@ async function bundle(file, globals = {}) {
 
   assert(!html.includes(" open"));
   assert(!elements.get("[data-schedule-person]").hidden);
+  assert(!html.includes("data-schedule-task="));
+  payload.people[0].canCompleteTasks = true;
+  payload.people[0].events[0].tasks[0].id = "task-flowers";
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  assert(elements.get("[data-schedule-events]").innerHTML.includes('data-schedule-task="task-flowers"'));
+  let feedback;
+  const row = { querySelector: () => null, append: value => { feedback = value; } };
+  const checkbox = { checked: true, dataset: { scheduleTask: "task-flowers" }, closest: () => row };
+  const lookupFetch = context.fetch;
+  context.fetch = async (url, options) => {
+    assert.equal(url.pathname, "/schedule-task");
+    assert.equal(JSON.parse(options.body).completed, "true");
+    return { ok: true, json: async () => ({ ok: true }) };
+  };
+  await elements.get("[data-schedule-events]").listeners.change({ target: { closest: () => checkbox } });
+  assert.equal(feedback.textContent, " Completed");
+  assert.equal(checkbox.disabled, false);
+  checkbox.checked = false;
+  context.fetch = async () => { throw new Error("Offline"); };
+  await elements.get("[data-schedule-events]").listeners.change({ target: { closest: () => checkbox } });
+  assert.equal(checkbox.checked, true);
+  assert(feedback.textContent.includes("Offline"));
+  context.fetch = lookupFetch;
+  console.log("PASS: coordinator-only controls, completion save, failed save rollback");
   payload = { people: [] };
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
   assert(elements.get("[data-schedule-status]").textContent.includes("couldn't find"));

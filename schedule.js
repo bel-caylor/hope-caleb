@@ -70,7 +70,7 @@
           ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
-          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta">Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
+          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
     }).join("");
@@ -123,6 +123,38 @@
       }
     }
   }
+
+  eventsPanel.addEventListener("change", async (event) => {
+    const checkbox = event.target.closest("[data-schedule-task]");
+    if (!checkbox || !currentNames) return;
+    const completed = checkbox.checked;
+    checkbox.disabled = true;
+    const row = checkbox.closest("li");
+    let feedback = row.querySelector("[data-task-feedback]");
+    if (!feedback) {
+      feedback = document.createElement("span");
+      feedback.dataset.taskFeedback = "";
+      feedback.setAttribute("role", "status");
+      row.append(feedback);
+    }
+    feedback.textContent = " Saving…";
+    try {
+      const response = await fetch(new URL("schedule-task", HOME_RSVP.lookupUrl), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formType: "schedule-task", ...currentNames, taskId: checkbox.dataset.scheduleTask, completed: String(completed) })
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Unable to save task. Please try again.");
+      row.querySelector("[data-task-completed]")?.remove();
+      feedback.textContent = completed ? " Completed" : " Saved";
+    } catch (error) {
+      checkbox.checked = !completed;
+      feedback.textContent = ` ${error.message || "Unable to save task. Please try again."}`;
+    } finally {
+      checkbox.disabled = false;
+    }
+  });
 
   let photoDialog;
   let photoOpener;
