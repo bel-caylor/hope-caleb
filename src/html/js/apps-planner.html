@@ -7009,7 +7009,7 @@
       const invitationSelection = parseWorkspaceInvitationSelection(event.invitees);
       const selectedGroups = new Set(invitationSelection.groups.map((group) => group.toLowerCase()));
       const selectedIndividuals = new Set(invitationSelection.individuals.map((name) => name.toLowerCase()));
-      const invitedGuests = getWorkspaceInviteeGuestChoices().filter((guest) => {
+      const invitedGuests = getAttendingWorkspaceInviteeGuestChoices().filter((guest) => {
         const guestName = String(guest.name || "").toLowerCase();
         return selectedIndividuals.has(guestName) || (guest.types || []).some((type) => selectedGroups.has(String(type || "").toLowerCase()));
       });
