@@ -4650,19 +4650,78 @@
   }
 
   function hasActiveBedEdit() {
-    return bedSaveChains.size > 0 || Boolean(bedsListEl?.querySelector("[data-bed-guest]:disabled")) || Boolean(bedsListEl?.contains(document.activeElement));
+    return bedSaveChains.size > 0 || Boolean(document.querySelector(".bed-guest-dialog[open]")) || Boolean(bedsListEl?.contains(document.activeElement));
+  }
+
+  function getBedLinkedGuestIds(bed, night) {
+    try {
+      const ids = JSON.parse(bed[`${night}Guests`] || "[]");
+      return Array.isArray(ids) ? [...new Set(ids.map(String))] : [];
+    } catch (_) { return []; }
+  }
+
+  function getBedGuestOptions(selected) {
+    const guests = cachedGuests.map((guest) => ({
+      id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest),
+      attending: getRsvpGroup(getGuestRsvpLabel(guest)) === "yes"
+    })).filter((guest) => guest.id !== "0" && guest.name && (guest.attending || selected.includes(guest.id)));
+    // Keep existing links visible even if a guest is no longer in the available list.
+    selected.forEach((id) => {
+      if (!guests.some((guest) => guest.id === id)) guests.push({ id, name: `Unavailable guest (row ${id})` });
+    });
+    return guests.sort((a, b) => Number(selected.includes(b.id)) - Number(selected.includes(a.id)) || a.name.localeCompare(b.name));
   }
 
   function renderBedGuestPicker(bed, night) {
-    let selected = [];
-    try { selected = JSON.parse(bed[`${night}Guests`] || "[]"); } catch (_) {}
-    if (!Array.isArray(selected)) selected = [];
-    const guests = cachedGuests.filter((guest) => getRsvpGroup(getGuestRsvpLabel(guest)) === "yes")
-      .map((guest) => ({ id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest) }))
-      .filter((guest) => guest.name && guest.id !== "0").sort((a, b) => a.name.localeCompare(b.name));
-    return `<details><summary>Linked guests (${selected.length})</summary><div style="max-height:220px;overflow:auto;min-width:180px">
-      ${guests.map((guest) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" data-bed-guest="${escapeHtml(guest.id)}" data-bed-link-id="${escapeHtml(bed.id)}" data-bed-night="${night}" ${selected.includes(guest.id) ? "checked" : ""}>${escapeHtml(guest.name)}</label>`).join("") || '<p>No guests have RSVP’d as attending yet.</p>'}
-    </div></details>`;
+    const selected = getBedLinkedGuestIds(bed, night);
+    const names = getBedGuestOptions(selected).filter((guest) => selected.includes(guest.id)).map((guest) => guest.name);
+    return `<div class="bed-linked-guests"><button type="button" class="bed-linked-guests__button" data-bed-guest-picker="${escapeHtml(bed.id)}" data-bed-night="${night}" aria-haspopup="dialog">Linked guests (${selected.length})</button>${names.length ? `<p class="meta">${names.map(escapeHtml).join(", ")}</p>` : ""}</div>`;
+  }
+
+  function openBedGuestDialog(bed, night, button) {
+    const selected = getBedLinkedGuestIds(bed, night);
+    const guests = getBedGuestOptions(selected);
+    const dialog = document.createElement("dialog");
+    dialog.className = "table-guest-dialog bed-guest-dialog";
+    dialog.setAttribute("aria-labelledby", "bedGuestDialogTitle");
+    const renderOptions = (items) => items.map((guest) => `<label class="bed-guest-dialog__option"><input type="checkbox" name="guest" value="${escapeHtml(guest.id)}" ${selected.includes(guest.id) ? "checked" : ""}><span>${escapeHtml(guest.name)}</span></label>`).join("");
+    dialog.innerHTML = `<h3 id="bedGuestDialogTitle">Linked guests</h3><p>${escapeHtml(`${bed.lodging} · ${bed.room} · ${bed.bedLabel} · ${night === "thursday" ? "Thursday" : "Friday"}`)}</p><p class="meta">Selected guests appear first. Changes apply when you save.</p><form><fieldset><legend>Selected guests (${selected.length})</legend>${renderOptions(guests.filter((guest) => selected.includes(guest.id))) || '<p class="meta">No guests selected.</p>'}</fieldset><fieldset><legend>Other attending guests</legend>${renderOptions(guests.filter((guest) => !selected.includes(guest.id))) || '<p class="meta">No other attending guests.</p>'}</fieldset><div class="toolbar"><button class="button" type="submit">Save linked guests</button><button class="button button--light" type="button" data-cancel>Cancel</button></div><p class="status" aria-live="polite"></p></form>`;
+    document.body.append(dialog);
+    let saving = false;
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      const currentBed = cachedBeds.find((item) => item.id === bed.id);
+      if (currentBed && button.isConnected) button.closest(".bed-linked-guests").outerHTML = renderBedGuestPicker(currentBed, night);
+      const replacement = [...bedsListEl.querySelectorAll("[data-bed-guest-picker]")].find((item) => item.dataset.bedGuestPicker === bed.id && item.dataset.bedNight === night);
+      replacement?.focus();
+    });
+    dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
+    dialog.querySelector("[data-cancel]").onclick = () => dialog.close();
+    dialog.querySelector("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (saving) return;
+      saving = true;
+      dialog.querySelectorAll("input, button").forEach((input) => { input.disabled = true; });
+      const value = JSON.stringify([...dialog.querySelectorAll('input[name="guest"]:checked')].map((input) => input.value));
+      bedEditRevision += 1;
+      setStatus(dialog.querySelector(".status"), "Saving linked guests…", "pending");
+      try {
+        requirePlannerAccess();
+        await bedSaveChains.get(bed.id);
+        const saved = await backendRequest("saveBedAssignment", { id: bed.id, field: `${night}Guests`, value });
+        upsertCachedBed(saved, { render: false });
+        savePlannerSessionCache();
+        setStatus(bedsInlineStatusEl, "Linked guests saved. Their schedules will show this cabin and bed.", "success");
+        saving = false;
+        dialog.close();
+      } catch (error) {
+        setStatus(dialog.querySelector(".status"), error.message || "Unable to save linked guests.", "error");
+      } finally {
+        saving = false;
+        dialog.querySelectorAll("input, button").forEach((input) => { input.disabled = false; });
+      }
+    });
+    dialog.showModal();
   }
 
   function renderBedsTable() {
@@ -12017,6 +12076,12 @@ function sortTables(items) {
   });
 
   bedsListEl.addEventListener("click", (event) => {
+    const picker = event.target.closest("[data-bed-guest-picker]");
+    if (picker) {
+      const bed = cachedBeds.find((item) => item.id === picker.dataset.bedGuestPicker);
+      if (bed) openBedGuestDialog(bed, picker.dataset.bedNight, picker);
+      return;
+    }
     const button = event.target.closest("[data-edit-bed]");
     if (!button) return;
     const bed = cachedBeds.find((item) => item.id === button.dataset.editBed);
@@ -12024,26 +12089,6 @@ function sortTables(items) {
     setActivePlannerPanel("beds");
     openBedModal("Edit Bed", bed);
     setStatus(bedStatusEl, `Editing ${bed.lodging} ${bed.room} ${bed.bedLabel}.`, "success");
-  });
-
-  bedsListEl.addEventListener("change", async (event) => {
-    const input = event.target.closest("[data-bed-guest]");
-    if (!input) return;
-    const container = input.closest("details");
-    const inputs = [...container.querySelectorAll("[data-bed-guest]")];
-    const value = JSON.stringify(inputs.filter((item) => item.checked).map((item) => item.dataset.bedGuest));
-    inputs.forEach((item) => { item.disabled = true; });
-    setStatus(bedsInlineStatusEl, "Saving linked guests…", "pending");
-    try {
-      const saved = await backendRequest("saveBedAssignment", { id: input.dataset.bedLinkId, field: `${input.dataset.bedNight}Guests`, value });
-      upsertCachedBed(saved, { render: false });
-      savePlannerSessionCache();
-      container.querySelector("summary").textContent = `Linked guests (${inputs.filter((item) => item.checked).length})`;
-      setStatus(bedsInlineStatusEl, "Linked guests saved. Their schedules will show this cabin and bed.", "success");
-    } catch (error) {
-      input.checked = !input.checked;
-      setStatus(bedsInlineStatusEl, error.message || "Unable to save linked guests.", "error");
-    } finally { inputs.forEach((item) => { item.disabled = false; }); }
   });
 
   bedsListEl.addEventListener("input", (event) => {

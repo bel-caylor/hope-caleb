@@ -47,7 +47,7 @@ async function main() {
     plannerDataReady: true, plannerLoadingMessageEl: null,
     backendRequest: () => refresh.promise,
     applyPlannerBootstrap() { applied = true; },
-    bedsListEl: { contains: () => false }, document: { activeElement: null }
+    bedsListEl: { contains: () => false }, document: { activeElement: null, querySelector: () => null }
   });
   vm.runInContext(section('  function hasActiveBedEdit()', '  function renderBedsTable()'), context);
   vm.runInContext(section('  async function loadPlannerData()', '  function requirePlannerAccess()'), context);
@@ -56,6 +56,34 @@ async function main() {
   refresh.resolve({ profile: { signedIn: true }, planner: { beds: [] } });
   await loading;
   assert.equal(applied, false, 'discard snapshots begun before the latest edit');
+
+  // Linked guest summaries and dialog options must agree, including numeric
+  // IDs and existing links whose guests no longer RSVP as attending.
+  Object.assign(context, {
+    cachedGuests: [
+      { __rowNumber: 2, name: 'Zoe', rsvp: 'yes' },
+      { __rowNumber: 3, name: 'Amy', rsvp: 'yes' },
+      { __rowNumber: 4, name: 'Sam', rsvp: 'no' },
+      { __rowNumber: 5, name: 'Unselected nonattendee', rsvp: 'no' }
+    ],
+    getGuestRowNumber: guest => guest.__rowNumber,
+    getGuestDisplayName: guest => guest.name,
+    getGuestRsvpLabel: guest => guest.rsvp,
+    getRsvpGroup: value => value,
+    escapeHtml: value => String(value)
+  });
+  const links = { id: 'bed1', thursdayGuests: '[2,"4","9",2]' };
+  context.links = links;
+  const ids = vm.runInContext('getBedLinkedGuestIds(links, "thursday")', context);
+  assert.deepEqual(Array.from(ids), ['2', '4', '9']);
+  context.selected = ids;
+  const options = vm.runInContext('getBedGuestOptions(selected)', context);
+  assert.deepEqual(Array.from(options, guest => guest.id), ['4', '9', '2', '3'], 'selected guests precede other attendees');
+  const summary = vm.runInContext('renderBedGuestPicker(links, "thursday")', context);
+  assert.match(summary, /Linked guests \(3\)/);
+  assert.match(summary, /Sam/);
+  assert.match(summary, /Zoe/);
+  assert.doesNotMatch(summary, /Amy|Unselected nonattendee|checkbox|<details>/);
 
   // Verify only the selected spreadsheet cell and timestamp are written,
   // even with reordered columns, leaving other nights/formulas untouched.
