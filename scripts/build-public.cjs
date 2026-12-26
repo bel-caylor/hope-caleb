@@ -11,6 +11,7 @@ const VERSION_FILE = path.join(ROOT, "src", "version.ts");
 const PUBLIC_VERSION_FILE = path.join(ROOT, "public-version.json");
 const SECTION_NAV_TEMPLATE = path.join(ROOT, "partials", "section-nav.html");
 const FILES = [
+  "reception.html", "reception.css", "reception.js",
   "index.html", "seating.html", "seating.js", "seating.css", "schedule.html", "schedule.js", "privacy-policy.html", "sms-opt-in-proof.html", "story.html",
   "terms-and-conditions.html", "travel.html", "site.css", "site.js",
   "slideshow.html", "rehearsal-slideshow-manager.html", "rehearsal-slideshow.html",
@@ -96,5 +97,14 @@ for (const file of ["seating.html", "index.html", "story.html", "travel.html", "
   fs.writeFileSync(destination, html);
 }
 fs.cpSync(path.join(ROOT, "images"), path.join(OUT_DIR, "images"), { recursive: true });
+// Use the same public seating feed as the guide, and include the site's photo albums.
+const receptionPhotos = ["colorado", "graduation", "gallery", "celebration", "portrait", "snow-angel"]
+  .flatMap(album => fs.readdirSync(path.join(ROOT, "images", album))
+    .filter(file => /\.(jpe?g|png|webp)$/i.test(file))
+    .map(file => `images/${album}/${file}`));
+const receptionFeed = fs.readFileSync(path.join(ROOT, "site.js"), "utf8")
+  .match(/const HOME_RSVP\s*=\s*\{\s*scriptUrl:\s*"([^"]+)"/)?.[1];
+if (!receptionFeed) throw new Error("Reception slideshow: public seating feed not found");
+fs.writeFileSync(path.join(OUT_DIR, "reception-data.json"), JSON.stringify({ photos: receptionPhotos, feedUrl: receptionFeed }));
 buildPlanner();
 console.log("Built public wedding site at dist-public/.");

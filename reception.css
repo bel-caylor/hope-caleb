@@ -1,0 +1,43 @@
+:root { color-scheme: light; --paper: #f6eee4; --wine: #590000; --ink: #3f3034; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden; }
+#screen { height: 100vh; height: 100dvh; }
+.slide { width: 100%; height: 100%; padding: 6vh 5vw 9vh; }
+.guide { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6vw; align-items: center; background: radial-gradient(ellipse at top left, #ead9ca, transparent 65%), var(--paper); }
+.eyebrow { font-size: clamp(14px, 1.55vw, 34px); text-transform: uppercase; letter-spacing: .15em; color: var(--wine); margin: 0 0 2vh; }
+h1 { font: normal 9vw/.98 Georgia, serif; color: var(--wine); margin: 0 0 3vh; }
+.invitation { font-size: 2.3vw; line-height: 1.45; margin: 0 0 3vh; }
+.address { font-size: 1.65vw; }
+.qr { display: block; color: var(--wine); text-decoration: none; text-align: center; font-size: 1.8vw; }
+.qr img { width: min(33vw, 62vh); display: block; margin: 0 auto 2vh; background: white; }
+.photo { padding: 0; position: relative; background: #201b1b; }
+.photo img { width: 100%; height: 100%; object-fit: contain; position: relative; }
+.photo .backdrop { position: absolute; object-fit: cover; filter: blur(30px) brightness(.42); transform: scale(1.08); }
+.tables header { display: flex; align-items: center; justify-content: space-between; gap: 3vw; margin-bottom: 3vh; }
+.tables h2 { font: normal 3.8vw/1.1 Georgia, serif; color: var(--wine); margin: 0; }
+.tables header p { margin: 0; font-size: 1.5vw; }
+.table-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw; }
+.table-card { border-top: 3px solid #995566; padding-top: 2vh; }
+.table-card h3 { color: var(--wine); font: normal 2.3vw/1.2 Georgia, serif; margin: 0 0 2vh; overflow-wrap: anywhere; }
+.table-card ul { list-style: none; padding: 0; margin: 0; }
+.table-card li { font-size: clamp(16px, 1.85vw, 60px); line-height: 1.25; margin-bottom: 1.05vh; overflow-wrap: anywhere; }
+.table-card li.long-name { font-size: 1.5vw; }
+footer { position: fixed; inset: auto 5vw 2.5vh; display: flex; justify-content: space-between; font-size: 1.25vw; color: var(--wine); pointer-events: none; }
+body.is-photo footer { color: white; text-shadow: 0 1px 6px black; }
+.controls { position: fixed; bottom: 7vh; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; display: flex; align-items: center; gap: 8px; background: #fffaf7f5; padding: 12px; border-radius: 12px; opacity: 0; transition: opacity .2s; box-shadow: 0 8px 36px #0003; }
+body.show-controls .controls, .controls:hover, .controls:focus-within { opacity: 1; }
+button { font: inherit; padding: 10px 14px; cursor: pointer; border: 1px solid #59000030; border-radius: 6px; background: white; color: var(--wine); }
+button:focus-visible, a:focus-visible { outline: 3px solid #995566; outline-offset: 4px; }
+#status { max-width: 260px; font-size: 13px; }
+.progress { position: fixed; bottom: 0; left: 0; height: 4px; background: #995566; width: 0; }
+noscript { position: fixed; bottom: 0; background: white; }
+@media (max-aspect-ratio: 1/1) {
+  .guide { grid-template-columns: 1fr; text-align: center; gap: 2vh; }
+  h1 { font-size: 12vw; } h1 br { display: none; }
+  .invitation { font-size: 4vw; } .address, .qr { font-size: 3vw; }
+  .qr img { width: 38vw; }
+  .table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .table-card h3 { font-size: 4vw; } .table-card li, .table-card li.long-name { font-size: 2.8vw; margin-bottom: .5vh; }
+  .controls { flex-wrap: wrap; width: 94vw; } footer { font-size: 2.5vw; }
+}
+@media (prefers-reduced-motion: reduce) { .controls { transition: none; } }
