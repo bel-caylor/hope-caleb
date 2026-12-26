@@ -33,6 +33,7 @@
   }
 
   function rebuild() {
+    const current = slides[index];
     const next = [];
     // Each group gets a photo and a QR slide, keeping the guide easy to find.
     const groups = Math.max(Math.ceil(photos.length / 2), tablePages.length, 1);
@@ -43,6 +44,11 @@
       if (photos.length > 1) next.push({ type: 'photo', src: photos[(group * 2 + 1) % photos.length], duration: 8000 });
     }
     slides = next;
+    // Keep the displayed slide and navigation in sync when seating arrives.
+    const currentIndex = slides.findIndex(slide => slide.type === current.type
+      && slide.src === current.src && slide.page === current.page);
+    index = currentIndex >= 0 ? currentIndex : Math.min(index, slides.length - 1);
+    document.querySelector('#position').textContent = `${index + 1} / ${slides.length}`;
   }
 
   function render() {
@@ -228,7 +234,7 @@
     return response.json();
   }).then(data => {
     photos = data.photos; feedUrl = data.feedUrl;
-    rebuild(); loadTables();
+    rebuild(); index = 0; render(); loadTables();
     setInterval(loadTables, 5 * 60 * 1000);
   }).catch(() => { status.textContent = 'Slideshow could not load. Reload this page to retry.'; showControls(); });
 })();
