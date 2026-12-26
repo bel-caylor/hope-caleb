@@ -655,7 +655,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   const favoritesContent = favoritesDialog.querySelector('[data-favorites-content]');
   favoritesDialog.querySelector('button').addEventListener('click', () => favoritesDialog.close());
   favoritesDialog.addEventListener('click', event => { if (event.target === favoritesDialog) favoritesDialog.close(); });
-  favorites.querySelector('button').addEventListener('click', () => { paint(); favoritesDialog.showModal(); });
+  favorites.querySelector('[aria-controls="guest-favorites-dialog"]').addEventListener('click', () => { paint(); favoritesDialog.showModal(); });
   favoritesSort.addEventListener('change', paint);
   const challengeLabels = { introduction: 'Group photo', hola: 'Language greeting', 'new-photo': 'New friends', 'best-photobomb': 'Best photobomb', 'live-music': 'Live music', clothespin: 'Pass the clothespin' };
   const uploadsDialog = document.createElement('dialog');
