@@ -61,6 +61,10 @@
     <section id="dinner" class="challenge-band" aria-labelledby="tab-dinner"><div class="dance-band-heading guide-tab-description"><p class="eyebrow">02 / Gather around</p></div>
       <details class="guide-menu guide-accordion"><summary><span class="guide-accordion-title">Dinner Menu</span><span class="guide-accordion-icon" aria-hidden="true">🍽️</span></summary><div class="guide-accordion-body"><h4>From the barbecue</h4><ul><li>Brisket</li><li>Chicken</li><li>Sausage</li></ul><h4>On the side</h4><ul><li>Mac and cheese</li><li>Potato salad</li><li>Beans</li></ul><h4>Desserts</h4><p>Cake, cheesecakes, mousse, cookies, and more.</p></div></details>
       <details class="guide-menu guide-accordion" id="dinner-seating"><summary><span class="guide-accordion-title">Find Your Table</span><span class="guide-accordion-icon" aria-hidden="true">🪑</span></summary><div class="guide-accordion-body">
+        <form id="seating-name-form" class="seating-name-form" aria-label="Find your table by name">
+          <p>Enter your name as it appears on your invitation to find your table.</p>
+          <div data-guest-name-fields></div><button class="dance-button" type="submit">Find my table</button>
+        </form>
         <p data-seating-personal role="status" aria-live="polite"></p>
         <figure class="seating-map"><a href="images/tables%20web.svg" target="_blank" rel="noopener"><img src="images/tables%20web.svg" alt="Reception floor plan showing the head table and numbered guest tables" width="1056" height="816" loading="lazy"></a><figcaption>Tap the map to open it full size.</figcaption></figure>
         <div class="seating-toolbar"><h3 id="table-list-title">Who’s at each table</h3><button class="dance-text-button" type="button" data-seating-refresh>Refresh tables</button></div>

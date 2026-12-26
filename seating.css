@@ -20,3 +20,7 @@
 .seating-table--yours { border: 2px solid var(--wine, #690000); background: #edf0e4; }
 .seating-guest--you { font-weight: 800; color: var(--wine, #690000); }
 [data-seating-personal]:not(:empty) { padding: 16px; border-radius: 8px; background: #edf0e4; font-weight: 600; }
+
+.seating-name-form { padding-block: 16px; }
+.seating-name-form[hidden] { display: none; }
+.seating-name-form .dance-button { margin-top: 16px; }

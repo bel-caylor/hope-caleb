@@ -8,6 +8,20 @@
 
   if (!list || !status || !refresh) return;
   const personal = document.querySelector('[data-seating-personal]');
+  const nameForm = document.querySelector('#seating-name-form');
+  if (nameForm) {
+    const identity = getSavedRsvpLookupNames();
+    nameForm.hidden = Boolean(identity.firstName && identity.lastName);
+    nameForm.elements.firstName.value = identity.firstName || '';
+    nameForm.elements.lastName.value = identity.lastName || '';
+    window.initChallengeIdentity({ form: nameForm, initialName: '', onVerified: guest => {
+      useGuestNames(guest.firstName, guest.lastName);
+      history.replaceState(null, '', location.pathname + location.search + '#dinner-seating');
+      window.location.reload();
+    } });
+    if (location.hash === '#dinner-seating') document.querySelector('#dinner-seating').open = true;
+  }
+
   let currentTables = [];
   const normalize = name => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
   function highlightGuest() {
