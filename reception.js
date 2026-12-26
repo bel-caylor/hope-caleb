@@ -2,6 +2,7 @@
   'use strict';
   const screen = document.querySelector('#screen');
   const guide = screen.firstElementChild.cloneNode(true);
+  const guideTitles = ['Find your table', 'Wedding Guide', 'Explore the Fun'];
   const status = document.querySelector('#status');
   const pauseButton = document.querySelector('#pause');
   let photos = [], tablePages = [], currentTables = [], slides = [{ type: 'guide', duration: 20000 }];
@@ -69,14 +70,14 @@
     const groups = Math.max(Math.ceil(photos.length / 2), tablePages.length, 1);
     for (let group = 0; group < groups; group++) {
       if (photos.length) next.push({ type: 'photo', src: photos[(group * 2) % photos.length], duration: 8000 });
-      next.push({ type: 'guide', duration: 20000 });
+      next.push({ type: 'guide', title: guideTitles[group % guideTitles.length], duration: 20000 });
       if (tablePages.length) next.push({ type: 'tables', page: group % tablePages.length, duration: 25000 });
       if (photos.length > 1) next.push({ type: 'photo', src: photos[(group * 2 + 1) % photos.length], duration: 8000 });
     }
     slides = next;
     // Keep the displayed slide and navigation in sync when seating arrives.
     const currentIndex = slides.findIndex(slide => slide.type === current.type
-      && slide.src === current.src && slide.page === current.page);
+      && slide.src === current.src && slide.page === current.page && slide.title === current.title);
     index = currentIndex >= 0 ? currentIndex : Math.min(index, slides.length - 1);
     document.querySelector('#position').textContent = `${index + 1} / ${slides.length}`;
   }
@@ -86,7 +87,10 @@
     const slide = slides[index];
     let content;
     document.body.classList.toggle('is-photo', slide.type === 'photo');
-    if (slide.type === 'guide') content = guide.cloneNode(true);
+    if (slide.type === 'guide') {
+      content = guide.cloneNode(true);
+      content.querySelector('h1').textContent = slide.title || guideTitles[0];
+    }
     if (slide.type === 'photo') {
       content = make('section', 'slide photo');
       const background = make('img', 'backdrop'); background.src = slide.src; background.alt = '';
