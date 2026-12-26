@@ -134,7 +134,19 @@
     }
     probe.remove();
     const pages = [];
-    for (let i = 0; i < cards.length; i += 4) pages.push(cards.slice(i, i + 4));
+    let page = [];
+    const pairedTables = cards.filter(card => /^Table [67](?:\s|$)/.test(card.name));
+    const keepPairTogether = pairedTables.some(card => /^Table 6(?:\s|$)/.test(card.name))
+      && pairedTables.some(card => /^Table 7(?:\s|$)/.test(card.name)) && pairedTables.length <= 4;
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i];
+      if (keepPairTogether && card === pairedTables[0] && page.length + pairedTables.length > 4) {
+        pages.push(page); page = [];
+      }
+      page.push(card);
+      if (page.length === 4) { pages.push(page); page = []; }
+    }
+    if (page.length) pages.push(page);
     return pages;
   }
   function loadTables() {
