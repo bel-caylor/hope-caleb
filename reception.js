@@ -130,6 +130,20 @@
         guests.push(name);
       }
       if (guests.length) parts.push(guests);
+      // Move names across adjacent boundaries until the columns are as even as
+      // the actual wrapped text allows, preserving the surname order.
+      let balanced = false;
+      while (!balanced) {
+        balanced = true;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const left = parts[i], right = parts[i + 1];
+          if (left.length > right.length + 1 && fits({ name: `${table.name} (99/99)`, guests: [left[left.length - 1], ...right] })) {
+            right.unshift(left.pop()); balanced = false;
+          } else if (right.length > left.length + 1 && fits({ name: `${table.name} (99/99)`, guests: [...left, right[0]] })) {
+            left.push(right.shift()); balanced = false;
+          }
+        }
+      }
       parts.forEach((part, i) => cards.push({ name: table.name + (parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''), guests: part }));
     }
     probe.remove();
@@ -140,6 +154,12 @@
       && pairedTables.some(card => /^Table 7(?:\s|$)/.test(card.name)) && pairedTables.length <= 4;
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
+      if (/^Head Table(?:\s|$)/.test(card.name)) {
+        if (page.length && !/^Head Table(?:\s|$)/.test(page[0].name)) { pages.push(page); page = []; }
+        page.push(card);
+        if (page.length === 4 || !/^Head Table(?:\s|$)/.test(cards[i + 1]?.name || '')) { pages.push(page); page = []; }
+        continue;
+      }
       if (keepPairTogether && card === pairedTables[0] && page.length + pairedTables.length > 4) {
         pages.push(page); page = [];
       }
