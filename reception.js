@@ -69,6 +69,15 @@
       const header = make('header');
       header.append(make('h2', '', 'Find your table'), make('p', '', `Seating ${slide.page + 1} / ${tablePages.length} · Full names listed below`));
       const grid = make('div', 'table-grid');
+      const headTable = tablePages[slide.page].every(table => /^Head Table(?:\s|$)/.test(table.name));
+      if (headTable) {
+        content.classList.add('tables--head');
+        grid.style.setProperty('--head-columns', tablePages[slide.page].length);
+        const flourish = make('img', 'head-flourish');
+        flourish.src = 'images/ornament-floral-right.png';
+        flourish.alt = ''; flourish.setAttribute('aria-hidden', 'true');
+        content.append(flourish);
+      }
       for (const table of tablePages[slide.page]) {
         grid.append(tableCard(table));
       }
