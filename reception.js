@@ -32,6 +32,27 @@
     return nameOrder.compare(surname(a), surname(b)) || nameOrder.compare(a, b);
   }
 
+  function fitGuideHeading() {
+    const heading = screen.querySelector('.guide h1');
+    if (!heading) return;
+    // Measure the actual script font instead of estimating from characters.
+    heading.style.fontSize = '100px';
+    const text = document.createRange();
+    text.selectNodeContents(heading);
+    const width = text.getBoundingClientRect().width;
+    if (!width) return;
+    const size = heading.parentElement.clientWidth * .96 / width * 100;
+    heading.style.fontSize = `${size}px`;
+    const slide = heading.closest('.guide');
+    const style = getComputedStyle(slide);
+    const availableHeight = slide.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const overflow = heading.parentElement.getBoundingClientRect().height - availableHeight;
+    if (overflow > 0) {
+      const height = heading.getBoundingClientRect().height;
+      heading.style.fontSize = `${Math.max(1, size * (height - overflow) / height)}px`;
+    }
+  }
+
   function rebuild() {
     const current = slides[index];
     const next = [];
@@ -84,6 +105,7 @@
       content.append(header, grid);
     }
     screen.replaceChildren(content);
+    fitGuideHeading();
     if (slide.type === 'photo' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const zoom = content.querySelector('img:not(.backdrop)').animate(
         [{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }],
@@ -231,6 +253,7 @@
   document.querySelector('#refresh').onclick = loadTables;
   let resizeTimer;
   function refreshLayout() {
+    fitGuideHeading();
     if (!currentTables.length) return;
     tablePages = paginate(currentTables); rebuild(); index %= slides.length; render();
   }
