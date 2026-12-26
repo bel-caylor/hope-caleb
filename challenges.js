@@ -47,7 +47,6 @@
   identitySection.hidden = Boolean(state.name);
   window.requireChallengeIdentity = () => {
     if (state.name) return true;
-    window.openGuideActivities?.();
     identitySection.hidden = false; nameForm.hidden = false;
     identitySection.scrollIntoView({ block: 'center', behavior: 'smooth' });
     nameInput.focus({ preventScroll: true });
