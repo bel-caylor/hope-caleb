@@ -24,3 +24,12 @@
 .seating-name-form { padding-block: 16px; }
 .seating-name-form[hidden] { display: none; }
 .seating-name-form .dance-button { margin-top: 16px; }
+
+@media (max-width: 540px) {
+ .seating-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+ .seating-table { padding: 12px 10px; }
+ .seating-table h3 { font-size: 1rem; margin-bottom: 12px; }
+ .seating-table ul { padding-left: 14px; }
+ .seating-table li { font-size: .85rem; line-height: 1.5; }
+ .seating-table--head { grid-column: 1 / -1; }
+}
