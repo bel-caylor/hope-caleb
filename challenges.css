@@ -252,7 +252,7 @@ body.page-challenges { overflow-x: clip; }
 .memory-gallery-heart:disabled { cursor: default; opacity: .6; }
 
 /* Wedding Guide: practical details first, optional activities beneath. */
-.guide-welcome { background: #edf0e4; padding-block: 24px; }
+.guide-welcome { background: #fff; padding-block: 24px; }
 .guide-welcome h2 { margin: 0 0 8px; font-size: 1.5rem; }
 .guide-welcome p { margin: 0; line-height: 1.6; }
 .guide-menu { padding: 24px; margin: 24px 0; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
