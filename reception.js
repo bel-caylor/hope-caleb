@@ -84,6 +84,9 @@
       const image = make('img'); image.src = slide.src; image.alt = 'Hope and Caleb, memories together';
       image.onerror = () => { if (screen.contains(image)) advance(1); };
       content.append(background, image);
+      const welcome = make('div', 'photo-welcome');
+      welcome.append(make('p', 'photo-welcome__names', 'Hope & Caleb'), make('p', 'photo-welcome__message', 'Welcome to our wedding'));
+      content.append(welcome);
     }
     if (slide.type === 'tables') {
       content = make('section', 'slide tables');
@@ -113,7 +116,7 @@
       );
       if (paused) zoom.pause();
     }
-    document.querySelector('#caption').textContent = slide.type === 'tables' ? 'Scan the QR slide for the wedding guide' : 'Hope & Caleb · Welcome to our wedding';
+    document.querySelector('#caption').textContent = slide.type === 'photo' ? '' : slide.type === 'tables' ? 'Scan the QR slide for the wedding guide' : 'Hope & Caleb · Welcome to our wedding';
     document.querySelector('#position').textContent = `${index + 1} / ${slides.length}`;
     const progress = document.querySelector('.progress');
     progress.getAnimations().forEach(animation => animation.cancel());
