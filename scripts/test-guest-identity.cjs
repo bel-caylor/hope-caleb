@@ -14,7 +14,7 @@ assert.deepEqual(resolve('?firstName=URL&lastName=Guest', guest, guest), { first
 assert.deepEqual(resolve('?firstName=URL', guest, guest), { firstName: 'url', lastName: '' });
 assert.deepEqual(resolve('', guest, '{}'), { firstName: 'saved', lastName: 'guest' });
 assert.deepEqual(resolve('', '{bad', guest), { firstName: 'saved', lastName: 'guest' });
-for (const file of ['index.html','schedule.html','dance-floor.html','challenges.html']) assert.match(fs.readFileSync(file,'utf8'), /data-guest-name-fields/);
+for (const file of ['index.html','schedule.html','dance-floor.html','wedding-guide.html']) assert.match(fs.readFileSync(file,'utf8'), /data-guest-name-fields/);
 console.log('Shared guest identity checks passed.');
 
 {
@@ -28,7 +28,7 @@ console.log('Shared guest identity checks passed.');
   const store = map => ({ getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) });
   const label = {}, button = { addEventListener(event, handler) { this[event] = handler; } };
   let reloads = 0;
-  const location = new URL('https://hope-caleb.site/challenges.html?firstName=URL&lastName=Guest#cocktail');
+  const location = new URL('https://hope-caleb.site/wedding-guide.html?firstName=URL&lastName=Guest#cocktail');
   location.reload = () => reloads++;
   const ctx = {
     URL, URLSearchParams, RSVP_LOOKUP_STORAGE_KEY: 'rsvp', TRAVEL_ACCESS_STORAGE_KEY: 'travel', travelAccessGranted: true,

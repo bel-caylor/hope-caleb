@@ -16,7 +16,7 @@ const FILES = [
   "slideshow.html", "rehearsal-slideshow-manager.html", "rehearsal-slideshow.html",
   "styles.css", "script.js", "slideshow.css", "rehearsal-slideshow-manager.css",
   "slideshow.js", "rehearsal-slideshow-manager.js", "rehearsal-slideshow.js",
-  "challenges.html", "challenges.css", "challenges.js", "challenges-identity.js", "challenges-photos.js", "challenges-video.js", "challenges-names.js", "challenge-guest-picker.js",
+  "wedding-guide.html", "challenges.css", "challenges.js", "challenges-identity.js", "challenges-photos.js", "challenges-video.js", "challenges-names.js", "challenge-guest-picker.js",
   "dance-playlist.js", "dance-dj.html", "dance-dj.js", "dance-floor.html", "dance-floor.css", "dance-floor.js",
   "favicon.svg", "manifest.webmanifest", "service-worker.js", "robots.txt", "CNAME"
 ];
@@ -74,7 +74,7 @@ const sectionNav = fs.readFileSync(SECTION_NAV_TEMPLATE, "utf8").trim();
 for (const file of FILES) {
   const source = path.join(ROOT, file);
   const destination = path.join(OUT_DIR, file);
-  if (["seating.html", "index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html", "dance-dj.html", "challenges.html"].includes(file)) {
+  if (["seating.html", "index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html", "dance-dj.html", "wedding-guide.html"].includes(file)) {
     let html = fs.readFileSync(source, "utf8").replace("<!-- SECTION_NAV -->", sectionNav);
     if (file === "dance-dj.html") {
       const local = readLocalEnv();
@@ -85,7 +85,7 @@ for (const file of FILES) {
     fs.copyFileSync(source, destination);
   }
 }
-for (const file of ["seating.html", "index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html", "dance-dj.html", "challenges.html"]) {
+for (const file of ["seating.html", "index.html", "story.html", "travel.html", "schedule.html", "dance-floor.html", "dance-dj.html", "wedding-guide.html"]) {
   const destination = path.join(OUT_DIR, file);
   let html = fs.readFileSync(destination, "utf8");
   html = html.replace(/site\.css\?v=[^"']+/g, `site.css?v=${publicVersion}`)
