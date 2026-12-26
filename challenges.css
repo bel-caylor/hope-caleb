@@ -304,3 +304,37 @@ body.page-challenges { overflow-x: clip; }
 #musician-bios article + article { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 
 .guide-beverages { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; line-height: 1.6; }
+
+/* Consistent compact headers with a dedicated icon column. */
+.page-challenges :is(.guide-accordion, .guide-activities) > summary {
+ display: grid;
+ grid-template-columns: 16px minmax(0, 1fr) 48px;
+ align-items: center;
+ column-gap: 10px;
+ padding: 0 16px;
+ min-height: 64px;
+ list-style: none;
+}
+.page-challenges :is(.guide-accordion, .guide-activities) > summary::-webkit-details-marker { display: none; }
+.page-challenges :is(.guide-accordion, .guide-activities) > summary::before { content: '▸'; grid-column: 1; grid-row: 1; font: 18px Georgia, serif; }
+.page-challenges :is(.guide-accordion, .guide-activities)[open] > summary::before { content: '▾'; }
+.page-challenges :is(.guide-accordion, .guide-activities) > summary .guide-accordion-title {
+ grid-column: 2;
+ grid-row: 1;
+ font-family: "Great Vibes", "Brush Script MT", cursive;
+ font-size: clamp(1.8rem, 5vw, 2.25rem);
+ font-weight: 400;
+ line-height: 1.25;
+ padding-block: 0;
+}
+.page-challenges :is(.guide-accordion, .guide-activities) > summary .guide-accordion-icon {
+ grid-column: 3;
+ grid-row: 1 / span 2;
+ justify-self: end;
+ align-self: center;
+ font-family: sans-serif;
+ font-size: 2rem;
+ line-height: 1;
+}
+.page-challenges .guide-activities > summary small { grid-column: 2; grid-row: 2; margin: 0; padding: 0; font-family: "Lora", Georgia, serif; font-size: .8rem; line-height: 1.5; }
+.page-challenges .signature-menu #signature-title { margin: 0; padding-block: 0; }
