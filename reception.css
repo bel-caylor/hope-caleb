@@ -16,6 +16,7 @@ h1 { font: normal 9vw/.98 Georgia, serif; color: var(--wine); margin: 0 0 3vh; }
 .tables header { display: flex; align-items: center; justify-content: space-between; gap: 3vw; margin-bottom: 3vh; }
 .tables h2 { font: normal 3.8vw/1.1 Georgia, serif; color: var(--wine); margin: 0; }
 h1, .tables h2 { font-family: 'Great Vibes', 'Brush Script MT', 'Lucida Handwriting', cursive; line-height: 1.15; }
+.guide h1 { font-size: 6.5vw; white-space: nowrap; }
 .tables header p { margin: 0; font-size: 1.5vw; }
 .tables { display: flex; flex-direction: column; }
 .table-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw; flex: 1; min-height: 0; align-content: start; align-items: start; }
