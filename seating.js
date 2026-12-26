@@ -6,6 +6,26 @@
 
   const refresh = document.querySelector('[data-seating-refresh]');
 
+  if (!list || !status || !refresh) return;
+  const personal = document.querySelector('[data-seating-personal]');
+  let currentTables = [];
+  const normalize = name => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  function highlightGuest() {
+    const identity = getSavedRsvpLookupNames();
+    const fullName = identity.firstName && identity.lastName ? normalize(identity.firstName + ' ' + identity.lastName) : '';
+    const matches = fullName ? currentTables.filter(table => table.guests.some(name => normalize(name) === fullName)) : [];
+    list.querySelectorAll('.seating-table').forEach((card, i) => {
+      const mine = matches.length === 1 && currentTables[i] === matches[0];
+      card.classList.toggle('seating-table--yours', mine);
+      card.querySelectorAll('li').forEach((guest, j) => {
+        const you = !!fullName && normalize(currentTables[i].guests[j]) === fullName;
+        guest.classList.toggle('seating-guest--you', you);
+        guest.textContent = displayName(currentTables[i].guests[j]) + (you ? ' (you)' : '');
+      });
+    });
+    if (personal) personal.textContent = matches.length === 1 ? 'Your table: ' + matches[0].name : !fullName ? 'Find your name in the tables below. If you’ve saved your guest identity, your table will appear here automatically.' : matches.length > 1 ? 'Your name appears more than once. Please check with the couple to confirm your table.' : 'Your table assignment is not available yet. Browse the tables below or check back soon.';
+  }
+
   const isHead = name => /\bhead\b/i.test(name);
 
   const number = name => Number(name.match(/\d+/)?.[0] ?? Infinity);
@@ -96,7 +116,9 @@
 
       });
 
+      currentTables = tables;
       list.replaceChildren(...cards);
+      highlightGuest();
 
       status.textContent = tables.length ? 'Head table first, followed by tables in number order.' : 'Table assignments have not been published yet. Please check back soon.';
 
@@ -107,6 +129,8 @@
   }
 
   refresh.addEventListener('click', load);
+  window.addEventListener('challenge-identity-ready', highlightGuest);
+  window.addEventListener('storage', highlightGuest);
 
   load();
 

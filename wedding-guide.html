@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css?v=challenges-1">
   <link rel="stylesheet" href="dance-floor.css?v=challenges-1">
+  <link rel="stylesheet" href="seating.css?v=guide-seating-1">
   <link rel="stylesheet" href="challenges.css?v=gallery-hearts-1">
 </head>
 <body class="page-dance page-dance-guest page-challenges">
@@ -58,7 +59,14 @@
       </details>
     </section>
     <section id="dinner" class="challenge-band" aria-labelledby="tab-dinner"><div class="dance-band-heading guide-tab-description"><p class="eyebrow">02 / Gather around</p></div>
-      <div class="guide-menu"><h3>On the menu</h3><h4>From the barbecue</h4><ul><li>Brisket</li><li>Chicken</li><li>Sausage</li></ul><h4>On the side</h4><ul><li>Mac and cheese</li><li>Potato salad</li><li>Beans</li></ul><h4>Desserts</h4><p>Cake, cheesecakes, mousse, cookies, and more.</p></div>
+      <details class="guide-menu guide-accordion"><summary><span class="guide-accordion-title">Dinner Menu</span><span class="guide-accordion-icon" aria-hidden="true">🍽️</span></summary><div class="guide-accordion-body"><h4>From the barbecue</h4><ul><li>Brisket</li><li>Chicken</li><li>Sausage</li></ul><h4>On the side</h4><ul><li>Mac and cheese</li><li>Potato salad</li><li>Beans</li></ul><h4>Desserts</h4><p>Cake, cheesecakes, mousse, cookies, and more.</p></div></details>
+      <details class="guide-menu guide-accordion" id="dinner-seating"><summary><span class="guide-accordion-title">Find Your Table</span><span class="guide-accordion-icon" aria-hidden="true">🪑</span></summary><div class="guide-accordion-body">
+        <p data-seating-personal role="status" aria-live="polite"></p>
+        <figure class="seating-map"><a href="images/tables%20web.svg" target="_blank" rel="noopener"><img src="images/tables%20web.svg" alt="Reception floor plan showing the head table and numbered guest tables" width="1056" height="816" loading="lazy"></a><figcaption>Tap the map to open it full size.</figcaption></figure>
+        <div class="seating-toolbar"><h3 id="table-list-title">Who’s at each table</h3><button class="dance-text-button" type="button" data-seating-refresh>Refresh tables</button></div>
+        <p role="status" aria-live="polite" data-seating-status>Loading table assignments…</p>
+        <div class="seating-tables" data-seating-tables aria-labelledby="table-list-title" aria-busy="true"></div>
+      </div></details>
       <details class="guide-activities" id="dinner-activities"><summary><span class="guide-accordion-title">At your table</span><span class="guide-accordion-icon" aria-hidden="true">💬</span><small>Get the conversation going, share some wisdom, or try a challenge.</small></summary><div class="guide-activities-body"><div data-activity-tools-slot></div>
       <div data-challenge-list="pins"></div>
       <details class="table-talk"><summary>Table Talk · Just for conversation</summary><p>No check-offs needed. Pick a prompt for the table.</p><ul><li>How did you first meet Hope or Caleb?</li><li>Share a favorite memory of Hope or Caleb.</li><li>What small thing always makes your day better?</li><li>What is your funniest celebration memory?</li><li>What adventure should the newlyweds try together?</li></ul></details>
@@ -99,5 +107,6 @@
   <script src="challenges-names.js?v=1"></script>
   <script src="challenges-identity.js?v=guest-confirm-1"></script>
   <script src="challenges.js?v=completion-titles-1"></script>
+  <script src="seating.js?v=guide-seating-1"></script>
 </body>
 </html>
