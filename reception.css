@@ -15,7 +15,7 @@ h1 { font: normal 9vw/.98 Georgia, serif; color: var(--wine); margin: 0 0 3vh; }
 .photo .backdrop { position: absolute; object-fit: cover; filter: blur(30px) brightness(.42); transform: scale(1.08); }
 .photo-welcome { position: absolute; top: 4vh; right: 4vw; z-index: 1; padding: 2vh 2vw; text-align: right; color: #fffaf7; text-shadow: 0 2px 5px #24000080; background: #590000; border: 1px solid #fffaf71f; border-radius: 6px; box-shadow: 0 12px 32px #0005, 0 3px 0 #360000; }
 .photo-welcome p { margin: 0; }
-.photo-welcome__names { color: #aeb081; font-family: 'Great Vibes', 'Brush Script MT', 'Lucida Handwriting', cursive; font-size: 4.5vw; line-height: 1.25; }
+.photo-welcome__names { color: #fffaf7; font-family: 'Great Vibes', 'Brush Script MT', 'Lucida Handwriting', cursive; font-size: 4.5vw; line-height: 1.25; }
 .photo-welcome .photo-welcome__message { margin-top: -.6vw; font-size: 1.45vw; line-height: 1.5; }
 .tables header { display: flex; align-items: center; justify-content: space-between; gap: 3vw; margin-bottom: 3vh; }
 .tables h2 { font: normal 3.8vw/1.1 Georgia, serif; color: var(--wine); margin: 0; }
