@@ -22,6 +22,16 @@
     return card;
   }
 
+  const nameOrder = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+  function surname(name) {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length > 2 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(parts[parts.length - 1])) parts.pop();
+    return parts[parts.length - 1].replace(/,$/, '');
+  }
+  function compareGuests(a, b) {
+    return nameOrder.compare(surname(a), surname(b)) || nameOrder.compare(a, b);
+  }
+
   function rebuild() {
     const next = [];
     // Each group gets a photo and a QR slide, keeping the guide easy to find.
@@ -92,7 +102,8 @@
   // Measure actual text wrapping at the TV's size before splitting a table.
   function paginate(tables) {
     const cards = [];
-    const sorted = [...tables].sort((a, b) => Number(/head/i.test(b.name)) - Number(/head/i.test(a.name)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const sorted = tables.map(table => ({ ...table, guests: [...table.guests].sort(compareGuests) }))
+      .sort((a, b) => Number(/head/i.test(b.name)) - Number(/head/i.test(a.name)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
     const probe = make('section', 'slide tables');
     probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;height:100dvh';
     probe.setAttribute('aria-hidden', 'true');
