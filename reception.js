@@ -102,7 +102,9 @@
   // Measure actual text wrapping at the TV's size before splitting a table.
   function paginate(tables) {
     const cards = [];
-    const sorted = tables.map(table => ({ ...table, guests: [...table.guests].sort(compareGuests) }))
+    const sorted = tables.map(table => ({ ...table,
+      name: /\bhead\b/i.test(table.name) ? 'Head Table' : `Table ${table.name.match(/\d+/)?.[0] || ''}`.trim(),
+      guests: [...table.guests].sort(compareGuests) }))
       .sort((a, b) => Number(/head/i.test(b.name)) - Number(/head/i.test(a.name)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
     const probe = make('section', 'slide tables');
     probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;height:100dvh';
