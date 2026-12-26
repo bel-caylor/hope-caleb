@@ -292,3 +292,13 @@ body.page-challenges { overflow-x: clip; }
  .signature-art { max-width: 210px; }
  .signature-menu { padding: 28px 20px; }
 }
+
+/* Native accordions keep the guide easy to browse with touch or keyboard. */
+.guide-accordion { padding: 0; text-align: left; overflow: clip; }
+.guide-accordion > summary { padding: 22px 24px; cursor: pointer; color: var(--wine); font-weight: 700; line-height: 1.5; }
+.guide-accordion > summary:focus-visible { outline: 3px solid var(--gold); outline-offset: -4px; }
+.guide-accordion-body { padding: 0 24px 24px; }
+.signature-menu #signature-title { margin: 0; font-family: "Lora", Georgia, serif; font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
+.signature-menu .guide-accordion-body { text-align: center; }
+.live-music h3 { margin-top: 0; }
+#musician-bios article + article { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
