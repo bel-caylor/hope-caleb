@@ -74,7 +74,7 @@
         content.classList.add('tables--head');
         grid.style.setProperty('--head-columns', tablePages[slide.page].length);
         const flourish = make('img', 'head-flourish');
-        flourish.src = 'images/ornament-floral-right.png';
+        flourish.src = 'images/ornament-floral-left.svg';
         flourish.alt = ''; flourish.setAttribute('aria-hidden', 'true');
         content.append(flourish);
       }
@@ -164,19 +164,27 @@
     probe.remove();
     const pages = [];
     let page = [];
-    const pairedTables = cards.filter(card => /^Table [67](?:\s|$)/.test(card.name));
-    const keepPairTogether = pairedTables.some(card => /^Table 6(?:\s|$)/.test(card.name))
-      && pairedTables.some(card => /^Table 7(?:\s|$)/.test(card.name)) && pairedTables.length <= 4;
+    const selectedGroups = [[5, 8, 9, 10], [6, 7]].map(numbers => {
+      const group = cards.filter(card => numbers.includes(Number(card.name.match(/^Table (\d+)/)?.[1])));
+      return numbers.every(number => group.some(card => new RegExp(`^Table ${number}(?:\\s|$)`).test(card.name)))
+        && group.length <= 4 ? group : [];
+    }).filter(group => group.length);
+    const placed = new Set();
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i];
+      if (placed.has(card)) continue;
+      const selectedGroup = selectedGroups.find(group => group.includes(card));
+      if (selectedGroup) {
+        if (page.length) { pages.push(page); page = []; }
+        pages.push(selectedGroup);
+        selectedGroup.forEach(member => placed.add(member));
+        continue;
+      }
       if (/^Head Table(?:\s|$)/.test(card.name)) {
         if (page.length && !/^Head Table(?:\s|$)/.test(page[0].name)) { pages.push(page); page = []; }
         page.push(card);
         if (page.length === 4 || !/^Head Table(?:\s|$)/.test(cards[i + 1]?.name || '')) { pages.push(page); page = []; }
         continue;
-      }
-      if (keepPairTogether && card === pairedTables[0] && page.length + pairedTables.length > 4) {
-        pages.push(page); page = [];
       }
       page.push(card);
       if (page.length === 4) { pages.push(page); page = []; }
