@@ -4,7 +4,7 @@
   const guide = screen.firstElementChild.cloneNode(true);
   const status = document.querySelector('#status');
   const pauseButton = document.querySelector('#pause');
-  let photos = [], tablePages = [], slides = [{ type: 'guide', duration: 20000 }];
+  let photos = [], tablePages = [], currentTables = [], slides = [{ type: 'guide', duration: 20000 }];
   let index = 0, timer, paused = false, controlsTimer, feedUrl, sequence = 0, loading = false;
   const make = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -12,6 +12,15 @@
     if (text !== undefined) element.textContent = text;
     return element;
   };
+
+  function tableCard(table) {
+    const card = make('article', 'table-card');
+    card.append(make('h3', '', table.name));
+    const list = make('ul');
+    table.guests.forEach(name => list.append(make('li', name.length > 24 ? 'long-name' : '', name)));
+    card.append(list);
+    return card;
+  }
 
   function rebuild() {
     const next = [];
@@ -45,11 +54,7 @@
       header.append(make('h2', '', 'Find your table'), make('p', '', `Seating ${slide.page + 1} / ${tablePages.length} · Full names listed below`));
       const grid = make('div', 'table-grid');
       for (const table of tablePages[slide.page]) {
-        const card = make('article', 'table-card');
-        card.append(make('h3', '', table.name));
-        const list = make('ul');
-        table.guests.forEach(name => list.append(make('li', name.length > 24 ? 'long-name' : '', name)));
-        card.append(list); grid.append(card);
+        grid.append(tableCard(table));
       }
       content.append(header, grid);
     }
@@ -84,20 +89,37 @@
       else await document.documentElement.requestFullscreen();
     } catch { status.textContent = 'Use your browser’s full-screen option.'; }
   }
-  // Split large tables too: no guest is dropped to make a page fit.
+  // Measure actual text wrapping at the TV's size before splitting a table.
   function paginate(tables) {
     const cards = [];
     const sorted = [...tables].sort((a, b) => Number(/head/i.test(b.name)) - Number(/head/i.test(a.name)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const probe = make('section', 'slide tables');
+    probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;height:100dvh';
+    probe.setAttribute('aria-hidden', 'true');
+    const header = make('header');
+    header.append(make('h2', '', 'Find your table'), make('p', '', 'Seating 1 / 1 · Full names listed below'));
+    const grid = make('div', 'table-grid');
+    probe.append(header, grid); document.body.append(probe);
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const rows = Math.ceil(4 / columns);
+    const height = (grid.clientHeight - (rows - 1) * parseFloat(getComputedStyle(grid).rowGap)) / rows;
+    function fits(table) {
+      const card = tableCard(table); grid.replaceChildren(card);
+      return card.getBoundingClientRect().height <= height;
+    }
     for (const table of sorted) {
-      let guests = [], lines = 0, parts = [];
+      if (fits(table)) { cards.push(table); continue; }
+      let guests = [], parts = [];
       for (const name of table.guests) {
-        const cost = Math.max(1, Math.ceil(name.length / 21));
-        if (lines + cost > 10 && guests.length) { parts.push(guests); guests = []; lines = 0; }
-        guests.push(name); lines += cost;
+        if (guests.length && !fits({ name: `${table.name} (99/99)`, guests: [...guests, name] })) {
+          parts.push(guests); guests = [];
+        }
+        guests.push(name);
       }
       if (guests.length) parts.push(guests);
       parts.forEach((part, i) => cards.push({ name: table.name + (parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''), guests: part }));
     }
+    probe.remove();
     const pages = [];
     for (let i = 0; i < cards.length; i += 4) pages.push(cards.slice(i, i + 4));
     return pages;
@@ -116,7 +138,8 @@
     window[callback] = data => {
       if (!data?.ok || !Array.isArray(data.tables) || !data.tables.every(table => typeof table.name === 'string' && Array.isArray(table.guests) && table.guests.every(name => typeof name === 'string'))) { fail(); return; }
       cleanup();
-      tablePages = paginate(data.tables);
+      currentTables = data.tables;
+      tablePages = paginate(currentTables);
       status.textContent = tablePages.length ? 'Tables updated. Refreshes every 5 minutes.' : 'Table assignments have not been published yet.';
       // Apply refreshed seating at the next transition without interrupting reading.
       rebuild(); index %= slides.length;
@@ -131,6 +154,14 @@
   pauseButton.onclick = togglePause;
   document.querySelector('#fullscreen').onclick = fullscreen;
   document.querySelector('#refresh').onclick = loadTables;
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!currentTables.length) return;
+      tablePages = paginate(currentTables); rebuild(); index %= slides.length; render();
+    }, 150);
+  });
   document.addEventListener('pointermove', showControls);
   document.addEventListener('pointerdown', showControls);
   document.addEventListener('keydown', event => {
