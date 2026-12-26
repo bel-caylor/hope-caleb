@@ -348,7 +348,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   }
   function render(notes) {
     lastNotes = notes;
-    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, voting, saveVote, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.(details.closest('section[id]')?.id || 'cocktail'); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
+    window.dispatchEvent(new CustomEvent("challenge-gallery-update", { detail: { challengeId, notes, votes, voting, saveVote, getName, ownership, deletionSupported, deletePhoto, openContent: id => grid.querySelector(`[data-upload-id="${id}"]`)?.click(), openMine: async () => { window.selectChallengeTab?.(details.closest('section[id]')?.id || 'cocktail'); details.closest(".guide-activities")?.setAttribute("open", ""); details.open = true; onlyMine = true; await loadGallery(); gallery.scrollIntoView({ block: "start", behavior: "smooth" }); grid.focus({ preventScroll: true }); } } }));
     voteStatus.textContent = votes ? `${Math.max(0, 3 - votes.selected.length)} of 3 votes left for this challenge. One vote per entry. Tap a voted entry’s button to undo.` : 'Voting will be available when the updated content service is connected.';
     const scrollPosition = grid.scrollLeft;
     const focusedVote = grid.contains(document.activeElement) ? document.activeElement?.dataset.photoId : null;

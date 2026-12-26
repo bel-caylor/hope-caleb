@@ -250,3 +250,25 @@ body.page-challenges { overflow-x: clip; }
 .memory-gallery-media .memory-gallery-heart { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--wine); border-radius: 50%; background: #fff; color: var(--wine); font-size: 1.8rem; line-height: 1; cursor: pointer; }
 .memory-gallery-heart[aria-pressed="true"] { background: var(--wine); color: #fff; }
 .memory-gallery-heart:disabled { cursor: default; opacity: .6; }
+
+/* Wedding Guide: practical details first, optional activities beneath. */
+.guide-welcome { background: #edf0e4; padding-block: 24px; }
+.guide-welcome h2 { margin: 0 0 8px; font-size: 1.5rem; }
+.guide-welcome p { margin: 0; line-height: 1.6; }
+.guide-menu { padding: 24px; margin: 24px 0; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
+.guide-menu h3 { margin-top: 0; }
+.guide-menu p { line-height: 1.65; }
+.guide-activities { margin-top: 24px; border: 1px solid var(--line); border-radius: 10px; background: #edf0e4; }
+.guide-activities > summary { padding: 20px; cursor: pointer; font-weight: 700; }
+.guide-activities > summary small { display: block; margin-top: 8px; font-weight: 400; line-height: 1.6; }
+.guide-activities-body { padding: 0 16px 16px; }
+#guide-activity-tools[hidden] { display: none; }
+#guide-activity-tools .challenge-band { padding: 20px 16px; }
+.page-challenges #guide-activity-tools .challenge-quick-links { position: static; padding: 8px 12px; gap: 12px; border-radius: 8px; }
+.page-challenges .challenge-scroll-nav { top: var(--challenge-links-top, 0px); }
+#guide-activity-tools .challenge-identity { border: 0; border-radius: 8px; }
+#guide-activity-tools .challenge-progress { margin-block: 16px; border-radius: 8px; }
+#memory-favorites p { margin-bottom: 0; font-size: .95rem; }
+@media (max-width: 900px) {
+  .page-challenges.challenge-header-hidden #guide-activity-tools .challenge-quick-links { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
+}

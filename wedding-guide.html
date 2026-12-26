@@ -19,36 +19,20 @@
   <div class="dance-mobile-header-backdrop" aria-hidden="true"></div>
   <main class="dance-shell">
     <h2 class="dance-nav-title" id="challenges-page-title">Wedding Guide</h2>
-      <nav class="challenge-quick-links" aria-label="Your shared memories" hidden><span class="challenge-identity"><span id="challenge-signed-in-name" class="challenge-signed-in-name"></span><button type="button" class="section-nav__clear-identity" data-clear-identity hidden>Clear identity</button></span><button type="button" class="dance-text-button" data-memory-panel="uploads">My uploads</button><button type="button" class="dance-text-button" data-memory-panel="leaders">Leaderboard</button><button type="button" class="dance-text-button" id="challenge-refresh-content" aria-label="Refresh galleries and leaderboard" title="Refresh galleries and leaderboard"><span aria-hidden="true">↻</span></button></nav>
-    <section class="challenge-intro challenge-band" aria-labelledby="welcome-title">
-      <h2 id="welcome-title">Capture the moment!</h2>
-      <ul class="challenge-intro-moments" role="list">
-        <li><span aria-hidden="true">👋</span> Meet someone new.</li>
-        <li><span aria-hidden="true">✨</span> Share a little joy.</li>
-        <li><span aria-hidden="true">📸</span> Make a memory.</li>
-      </ul>
-    </section>
-    <section id="memory-panel" hidden tabindex="-1" aria-live="polite"></section>
-    <section id="challenge-identity" class="challenge-band challenge-identity" aria-labelledby="identity-title">
-      <h3 id="identity-title">Step 0 · Identify yourself</h3>
-      <p>Enter your first and last name as they appear on the invitation. We’ll check the guest list and help you confirm any close matches before you share photos or videos.</p>
-      <form id="challenge-name-form"><div data-guest-name-fields></div><button class="dance-button" type="submit">Find my name</button></form>
+    <section class="guide-welcome challenge-band" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">Enjoy the evening</h2>
+      <p>Your guide to drinks, dinner, and a little fun along the way.</p>
     </section>
     <div class="challenge-scroll-nav">
-    <section class="challenge-band challenge-progress" aria-labelledby="progress-title">
-      <details class="challenge-progress-details"><summary><span id="progress-title">Your progress</span><strong id="progress-count">0 completed</strong></summary>
-      <p id="challenge-naming-total" class="dance-fine"></p>
-      <p id="challenge-person" class="dance-fine"></p>
-      <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
-      <p id="challenge-status" role="status" aria-live="polite"></p></details>
-    </section>
-    <nav class="challenge-tabs challenge-band" aria-label="Activities by part of the evening">
+    <nav class="challenge-tabs challenge-band" aria-label="Your evening">
       <a id="tab-cocktail" href="#cocktail">Cocktails</a>
       <a id="tab-dinner" href="#dinner">Dinner</a>
       <a id="tab-after-dinner" href="#after-dinner">Dancing</a>
     </nav>
     </div>
-    <section id="cocktail" class="challenge-band" aria-labelledby="cocktail-title"><div class="dance-band-heading"><h2 id="cocktail-title">Cocktails</h2><p class="eyebrow">01 / Connect &amp; capture</p></div><p>Right after the ceremony, before dinner. Start with a hello.</p><div data-challenge-list="cocktail"></div>
+    <section id="cocktail" class="challenge-band" aria-labelledby="cocktail-title"><div class="dance-band-heading"><h2 id="cocktail-title">Cocktails</h2><p class="eyebrow">01 / Drinks &amp; mingling</p></div><p>Enjoy a drink and catch up after the ceremony.</p>
+      <div class="guide-menu"><h3>Signature cocktails</h3><ul class="guide-drinks"><li>Old Fashioned</li><li>Cinnamon &amp; Oak Cocktail</li></ul><h4>Also available</h4><p>Wine, beer, and sodas.</p></div>
+      <details class="guide-activities" id="cocktail-activities"><summary><span>Join the fun · 5 activities</span><small>Meet someone new, capture the band, or find the best photobomb.</small></summary><div class="guide-activities-body"><div data-activity-tools-slot></div><div data-challenge-list="cocktail"></div></div></details>
       <aside class="challenge-volunteer-card" aria-labelledby="volunteer-tips-title">
         <h3 id="volunteer-tips-title"><span aria-hidden="true">❤️</span> Show Our Volunteers Some Love</h3>
         <p>Our wonderful bartenders and musicians have generously volunteered their time and talents to make our celebration extra special!</p>
@@ -61,13 +45,38 @@
         <p class="challenge-volunteer-thanks">Tips are never expected, but always appreciated!</p>
       </aside>
     </section>
-    <section id="dinner" class="challenge-band" aria-labelledby="dinner-title"><div class="dance-band-heading"><h2 id="dinner-title">Dinner</h2><p class="eyebrow">02 / Stay &amp; share</p></div><p>Settle in with your table and let the stories flow.</p>
+    <section id="dinner" class="challenge-band" aria-labelledby="dinner-title"><div class="dance-band-heading"><h2 id="dinner-title">Dinner</h2><p class="eyebrow">02 / Gather around</p></div><p>Settle in and enjoy dinner with your table.</p>
+      <div class="guide-menu"><h3>On the menu</h3><p>The dinner menu and food details are coming soon.</p></div>
+      <details class="guide-activities" id="dinner-activities"><summary><span>At your table</span><small>Get the conversation going, share some wisdom, or try a challenge.</small></summary><div class="guide-activities-body"><div data-activity-tools-slot></div>
       <div data-challenge-list="pins"></div>
       <details class="table-talk"><summary>Table Talk · Just for conversation</summary><p>No check-offs needed. Pick a prompt for the table.</p><ul><li>How did you first meet Hope or Caleb?</li><li>Share a favorite memory of Hope or Caleb.</li><li>What small thing always makes your day better?</li><li>What is your funniest celebration memory?</li><li>What adventure should the newlyweds try together?</li></ul></details>
-      <div data-challenge-list="dinner"></div></section>
-    <section id="after-dinner" class="challenge-band" aria-labelledby="after-title"><div class="dance-band-heading"><h2 id="after-title">Dancing</h2><p class="eyebrow">03 / Mix &amp; celebrate</p></div><details class="table-talk challenge-media"><summary>First dance · Capture the moment</summary><p>Capture your best photo or a ten-second video of Hope and Caleb’s first dance—a smile, a twirl, or a moment you’ll want to remember.</p></details><p>Once food service is finished, visit another table and make room for a little fun.</p><div data-challenge-list="after"></div><a class="dance-button" href="dance-floor.html" data-wedding-week-link hidden>Visit the Dance Floor <span aria-hidden="true">↗</span></a></section>
+      <div data-challenge-list="dinner"></div></div></details></section>
+    <section id="after-dinner" class="challenge-band" aria-labelledby="after-title">
+      <div class="dance-band-heading"><h2 id="after-title">Dancing</h2><p class="eyebrow">03 / Music &amp; celebration</p></div>
+      <p>Make room for a little fun on the dance floor.</p>
+      <div class="guide-menu"><h3>Let’s dance</h3><p>Visit the Dance Floor for the music and to join in.</p><a class="dance-button" href="dance-floor.html" data-wedding-week-link hidden>Visit the Dance Floor <span aria-hidden="true">↗</span></a></div>
+      <details class="guide-activities" id="dancing-activities"><summary><span>Capture the celebration</span><small>Capture the first dance, share a dance, or meet another table.</small></summary><div class="guide-activities-body"><div data-activity-tools-slot></div>
+      <details class="table-talk challenge-media"><summary>First dance · Capture the moment</summary><p>Capture your best photo or a ten-second video of Hope and Caleb’s first dance—a smile, a twirl, or a moment you’ll want to remember.</p></details>
+      <div data-challenge-list="after"></div></div></details>
+    </section>
+<div id="guide-activity-tools" hidden>
+      <nav class="challenge-quick-links" aria-label="Your shared memories" hidden><span class="challenge-identity"><span id="challenge-signed-in-name" class="challenge-signed-in-name"></span><button type="button" class="section-nav__clear-identity" data-clear-identity hidden>Clear identity</button></span><button type="button" class="dance-text-button" data-memory-panel="uploads">My uploads</button><button type="button" class="dance-text-button" data-memory-panel="leaders">Leaderboard</button><button type="button" class="dance-text-button" id="challenge-refresh-content" aria-label="Refresh galleries and leaderboard" title="Refresh galleries and leaderboard"><span aria-hidden="true">↻</span></button></nav>
+    <section id="memory-panel" hidden tabindex="-1" aria-live="polite"></section>
+    <section id="challenge-identity" class="challenge-band challenge-identity" aria-labelledby="identity-title">
+      <h3 id="identity-title">Join the activities</h3>
+      <p>Enter your first and last name as they appear on the invitation. We’ll check the guest list and help you confirm any close matches when you’re ready to take part.</p>
+      <form id="challenge-name-form"><div data-guest-name-fields></div><button class="dance-button" type="submit">Find my name</button></form>
+    </section>
+    <section class="challenge-band challenge-progress" aria-labelledby="progress-title">
+      <details class="challenge-progress-details"><summary><span id="progress-title">Your progress</span><strong id="progress-count">0 completed</strong></summary>
+      <p id="challenge-naming-total" class="dance-fine"></p>
+      <p id="challenge-person" class="dance-fine"></p>
+      <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
+      <p id="challenge-status" role="status" aria-live="polite"></p></details>
+    </section>
+</div>
     <noscript><p class="challenge-band">Enable JavaScript to view activities and save progress. The Table Talk questions above are available anytime.</p></noscript>
-    <div id="memory-favorites" class="challenge-band"><button type="button" class="dance-text-button" aria-haspopup="dialog" aria-controls="guest-favorites-dialog">Gallery</button></div>
+    <div id="memory-favorites" class="challenge-band"><button type="button" class="dance-text-button" aria-haspopup="dialog" aria-controls="guest-favorites-dialog">Gallery</button><p>Browse everyone’s memories from the celebration.</p></div>
   </main>
   <footer class="dance-footer">Thanks for being part of our story.<br><a href="index.html">Hope &amp; Caleb</a></footer>
   <script src="site.js?v=challenges-1"></script>
