@@ -357,3 +357,6 @@ body.page-challenges { overflow-x: clip; }
  font-size: 30px;
  line-height: 1;
 }
+
+.page-challenges .guide-tab-description { justify-content: flex-end; margin-bottom: 0; }
+.page-challenges .guide-tab-description .eyebrow { max-width: 100%; text-align: right; }
