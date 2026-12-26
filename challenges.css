@@ -367,3 +367,21 @@ body.page-challenges { overflow-x: clip; }
 .page-challenges #memory-favorites .challenge-quick-links { position: static; padding: 12px 16px; margin-bottom: 20px; gap: 12px 20px; border-radius: 8px; }
 .page-challenges.challenge-header-hidden #memory-favorites .challenge-quick-links { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
 #memory-favorites #memory-panel { margin-bottom: 20px; }
+
+/* Script navigation paired with plain, readable accordion labels. */
+.page-challenges .challenge-tabs a {
+ font-family: "Great Vibes", "Brush Script MT", cursive;
+ font-size: clamp(1.8rem, 5vw, 2.25rem);
+ font-weight: 400;
+ line-height: 1.25;
+}
+.page-challenges :is(.guide-accordion, .guide-activities) > summary .guide-accordion-title,
+.page-challenges .signature-menu #signature-title > .guide-accordion-title {
+ font-family: inherit;
+ font-size: 1rem;
+ font-weight: 600;
+ line-height: 1.5;
+ letter-spacing: normal;
+ text-transform: none;
+}
+.page-challenges .signature-menu #signature-title { font-family: inherit; }
