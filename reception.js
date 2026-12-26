@@ -6,6 +6,15 @@
   const pauseButton = document.querySelector('#pause');
   let photos = [], tablePages = [], currentTables = [], slides = [{ type: 'guide', duration: 20000 }];
   let index = 0, timer, paused = false, controlsTimer, feedUrl, sequence = 0, loading = false;
+  const transitions = [
+    [{ opacity: 0 }, { opacity: 1 }],
+    [{ opacity: 0, transform: 'translateX(3vw)' }, { opacity: 1, transform: 'translateX(0)' }],
+    [{ opacity: 0, transform: 'translateX(-3vw)' }, { opacity: 1, transform: 'translateX(0)' }],
+    [{ opacity: 0, transform: 'translateY(3vh)' }, { opacity: 1, transform: 'translateY(0)' }],
+    [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1)' }],
+    [{ opacity: .4, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }]
+  ];
+  let lastTransition = -1;
   const make = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -72,7 +81,7 @@
     document.querySelector('#position').textContent = `${index + 1} / ${slides.length}`;
   }
 
-  function render() {
+  function render(transition = false) {
     clearTimeout(timer);
     const slide = slides[index];
     let content;
@@ -109,6 +118,11 @@
     }
     screen.replaceChildren(content);
     fitGuideHeading();
+    if (transition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const choices = transitions.map((_, i) => i).filter(i => i !== lastTransition);
+      lastTransition = choices[Math.floor(Math.random() * choices.length)];
+      content.animate(transitions[lastTransition], { duration: 700, easing: 'ease-out' });
+    }
     if (slide.type === 'photo' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const zoom = content.querySelector('img:not(.backdrop)').animate(
         [{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }],
@@ -128,7 +142,7 @@
     const nextPhoto = slides.slice(index + 1).find(item => item.type === 'photo');
     if (nextPhoto) { const image = new Image(); image.src = nextPhoto.src; }
   }
-  function advance(direction) { index = (index + direction + slides.length) % slides.length; render(); }
+  function advance(direction) { index = (index + direction + slides.length) % slides.length; render(true); }
   function togglePause() {
     paused = !paused;
     pauseButton.textContent = paused ? 'Play' : 'Pause';
