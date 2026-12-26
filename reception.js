@@ -73,17 +73,24 @@
       if (headTable) {
         content.classList.add('tables--head');
         grid.style.setProperty('--head-columns', tablePages[slide.page].length);
-        const flourish = make('img', 'head-flourish');
-        flourish.src = 'images/ornament-floral-left.svg';
-        flourish.alt = ''; flourish.setAttribute('aria-hidden', 'true');
-        content.append(flourish);
       }
+      const flourish = make('img', 'head-flourish');
+      flourish.src = 'images/ornament-floral-left.svg';
+      flourish.alt = ''; flourish.setAttribute('aria-hidden', 'true');
+      content.append(flourish);
       for (const table of tablePages[slide.page]) {
         grid.append(tableCard(table));
       }
       content.append(header, grid);
     }
     screen.replaceChildren(content);
+    if (slide.type === 'photo' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const zoom = content.querySelector('img:not(.backdrop)').animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }],
+        { duration: slide.duration, easing: 'linear', fill: 'forwards' }
+      );
+      if (paused) zoom.pause();
+    }
     document.querySelector('#caption').textContent = slide.type === 'tables' ? 'Scan the QR slide for the wedding guide' : 'Hope & Caleb · Welcome to our wedding';
     document.querySelector('#position').textContent = `${index + 1} / ${slides.length}`;
     const progress = document.querySelector('.progress');
@@ -223,12 +230,14 @@
   document.querySelector('#fullscreen').onclick = fullscreen;
   document.querySelector('#refresh').onclick = loadTables;
   let resizeTimer;
+  function refreshLayout() {
+    if (!currentTables.length) return;
+    tablePages = paginate(currentTables); rebuild(); index %= slides.length; render();
+  }
+  document.fonts?.ready.then(refreshLayout);
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (!currentTables.length) return;
-      tablePages = paginate(currentTables); rebuild(); index %= slides.length; render();
-    }, 150);
+    resizeTimer = setTimeout(refreshLayout, 150);
   });
   document.addEventListener('pointermove', showControls);
   document.addEventListener('pointerdown', showControls);

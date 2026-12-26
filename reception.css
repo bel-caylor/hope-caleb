@@ -10,11 +10,12 @@ h1 { font: normal 9vw/.98 Georgia, serif; color: var(--wine); margin: 0 0 3vh; }
 .address { font-size: 1.65vw; }
 .qr { display: block; color: var(--wine); text-decoration: none; text-align: center; font-size: 1.8vw; }
 .qr img { width: min(33vw, 62vh); display: block; margin: 0 auto 2vh; background: white; }
-.photo { padding: 0; position: relative; background: #201b1b; }
+.photo { padding: 0; position: relative; background: #201b1b; overflow: hidden; }
 .photo img { width: 100%; height: 100%; object-fit: contain; position: relative; }
 .photo .backdrop { position: absolute; object-fit: cover; filter: blur(30px) brightness(.42); transform: scale(1.08); }
 .tables header { display: flex; align-items: center; justify-content: space-between; gap: 3vw; margin-bottom: 3vh; }
 .tables h2 { font: normal 3.8vw/1.1 Georgia, serif; color: var(--wine); margin: 0; }
+h1, .tables h2 { font-family: 'Great Vibes', 'Brush Script MT', 'Lucida Handwriting', cursive; line-height: 1.15; }
 .tables header p { margin: 0; font-size: 1.5vw; }
 .tables { display: flex; flex-direction: column; }
 .table-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw; flex: 1; min-height: 0; align-content: start; align-items: start; }
@@ -23,9 +24,11 @@ h1 { font: normal 9vw/.98 Georgia, serif; color: var(--wine); margin: 0 0 3vh; }
 .table-card ul { list-style: none; padding: 0; margin: 0; }
 .table-card li { font-size: clamp(16px, 1.85vw, 60px); line-height: 1.25; margin-bottom: 1.05vh; overflow-wrap: anywhere; }
 .table-card li.long-name { font-size: 1.5vw; }
-.tables--head { position: relative; }
+.tables, .guide { position: relative; }
+.tables header, .table-grid, .guide > div, .guide > .qr { position: relative; z-index: 1; }
 .tables--head .table-grid { grid-template-columns: repeat(var(--head-columns), minmax(0, 1fr)); width: calc(var(--head-columns) * 23vw - 2vw); max-width: 100%; align-self: center; position: relative; z-index: 1; text-align: center; }
 .head-flourish { position: absolute; right: 3vw; bottom: 8vh; width: min(15vw, 27vh); height: auto; pointer-events: none; }
+.tables:not(.tables--head) .head-flourish, .guide > .head-flourish { right: 1vw; bottom: 5vh; width: min(9vw, 16vh); opacity: .65; }
 footer { position: fixed; inset: auto 5vw 2.5vh; display: flex; justify-content: space-between; font-size: 1.25vw; color: var(--wine); pointer-events: none; }
 body.is-photo footer { color: white; text-shadow: 0 1px 6px black; }
 .controls { position: fixed; bottom: 7vh; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; display: flex; align-items: center; gap: 8px; background: #fffaf7f5; padding: 12px; border-radius: 12px; opacity: 0; transition: opacity .2s; box-shadow: 0 8px 36px #0003; }
