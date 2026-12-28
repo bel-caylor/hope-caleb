@@ -231,6 +231,26 @@
     if (focus) tabs[index].focus();
   }
   window.selectChallengeTab = select;
+  // Wait for sibling accordions to close before positioning the newly opened one.
+  // Otherwise browser scroll anchoring can retain a position in the old content.
+  document.addEventListener('toggle', event => {
+    const opened = event.target;
+    if (!opened.matches('details') || !opened.open ||
+        !opened.closest('[role="tabpanel"]')) return;
+    requestAnimationFrame(() => {
+      if (!opened.open || opened.closest('[hidden]')) return;
+      const summary = opened.querySelector(':scope > summary');
+      if (!summary) return;
+      document.body.classList.remove('challenge-header-hidden');
+      const navHeight = navigation.getBoundingClientRect().height;
+      const headerHeight = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--challenge-links-top')) || 0;
+      window.scrollTo({
+        top: Math.max(0, window.scrollY + summary.getBoundingClientRect().top - headerHeight - navHeight - 8),
+        behavior: 'instant'
+      });
+    });
+  }, true);
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', event => {
       event.preventDefault(); select(panels[index].id);
