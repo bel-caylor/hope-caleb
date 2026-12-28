@@ -4,6 +4,8 @@
   const list = document.querySelector("#guide-song-list");
   const status = document.querySelector("#guide-dance-status");
   const form = document.querySelector("#guide-dance-name");
+  const signInDialog = document.querySelector("#guide-dance-sign-in-dialog");
+  const signInButton = document.querySelector("#guide-dance-sign-in");
   const search = document.querySelector("#guide-song-search");
   const style = document.querySelector("#guide-song-style");
   const sort = document.querySelector("#guide-song-sort");
@@ -27,8 +29,17 @@
       for (const key of ["firstName", "lastName"]) form.elements[key].value = identity[key] || "";
     }
     document.querySelector("#guide-dance-voter").textContent = identity.firstName && identity.lastName
-      ? `Voting as ${identity.firstName} ${identity.lastName}.` : "Enter your name before voting.";
+      ? `Voting as ${identity.firstName} ${identity.lastName}.` : "";
+    signInButton.textContent = identity.firstName && identity.lastName ? "Change voting name" : "Sign in to vote";
   }
+  function openSignIn() {
+    syncIdentity();
+    if (!signInDialog.open) signInDialog.showModal();
+    form.elements.firstName.focus();
+  }
+  signInButton.addEventListener("click", openSignIn);
+  document.querySelector("#guide-dance-sign-in-close").addEventListener("click", () => signInDialog.close());
+  signInDialog.addEventListener("close", () => { pendingSong = null; });
   function render() {
     const query = normalize(search.value);
     const visible = songs.filter(song => (!query || normalize(`${song.title} ${song.artist}`).includes(query)) && (style.value === "all" || song.styles.includes(style.value)));
@@ -58,8 +69,8 @@
     syncIdentity();
     if (songId && (!identity.firstName || !identity.lastName)) {
       pendingSong = songId;
-      status.textContent = "Enter your name above, then choose Use this name for voting to save your vote.";
-      form.elements.firstName.focus();
+      status.textContent = "Sign in to save your vote.";
+      openSignIn();
       return;
     }
     const song = songs.find(item => item.id === songId);
@@ -87,12 +98,15 @@
     event.preventDefault();
     if (busy) return;
     const name = readGuestNameFields(form);
+    if (!name.firstName || !name.lastName) return;
+    const requestedSong = pendingSong;
+    pendingSong = null;
+    signInDialog.close();
     useGuestNames(name.firstName, name.lastName);
     syncIdentity();
     await update();
-    if (pendingSong && loaded) {
-      const id = pendingSong;
-      pendingSong = null;
+    if (requestedSong && loaded) {
+      const id = requestedSong;
       // A vote initiated before entering a name should never remove an existing vote.
       if (songs.some(song => song.id === id && !song.voted)) await update(id);
     }
