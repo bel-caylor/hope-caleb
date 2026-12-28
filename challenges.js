@@ -51,11 +51,11 @@
   };
   if (guestName) {
     const danceLink = document.querySelector('.challenge-band a[href="dance-floor.html"]');
-    const destination = new URL(danceLink.href);
+    const destination = danceLink ? new URL(danceLink.href) : null;
     for (const part of ['firstName', 'lastName']) {
-      if (guest[part]) destination.searchParams.set(part, guest[part]);
+      if (guest[part] && destination) destination.searchParams.set(part, guest[part]);
     }
-    danceLink.href = destination.toString();
+    if (danceLink && destination) danceLink.href = destination.toString();
   }
   function persist(message) {
     try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = message + ' Saved on this device.'; }
