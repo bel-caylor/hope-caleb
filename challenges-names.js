@@ -40,8 +40,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   });
   const totals = document.createElement('p'); totals.className = 'challenge-name-total'; form.append(totals);
   form.append(toolbar, leaders);
-  const save = document.createElement('button'); save.type = 'submit'; save.className = 'dance-button'; save.textContent = 'Save my lists'; form.append(save);
-  const status = document.createElement('p'); status.className = 'dance-fine'; status.setAttribute('role', 'status'); form.append(status);
+  const status = document.createElement('p'); status.className = 'dance-fine'; status.setAttribute('role', 'status'); status.textContent = 'Selections save automatically on this device. Tap Done in the guest picker to share your totals.'; form.append(status);
   const note = document.createElement('p'); note.className = 'dance-fine';
   form.append(note);
   // Guest names identify progress, as elsewhere on the wedding site; they are not authentication.
@@ -114,7 +113,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     if (Object.values(lists).some(names => names.length > 150 || names.some(name => name.length > 120))) { status.textContent = 'Please keep each category to 150 names and each name to 120 characters.'; return; }
     if (JSON.stringify(lists).length > 45000) { status.textContent = 'Your lists are too large to share. Please shorten them before saving.'; return; }
     saveEntry({ lists, complete: total > 0 }, 'Name lists saved on this device.');
-    busy = true; save.disabled = true;
+    busy = true;
     pickers.forEach(picker => picker.disabled = true);
     status.textContent = 'Sharing your totals…';
     try {
@@ -130,10 +129,10 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
         if (data.own?.revision === revision) { confirmed = true; break; }
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-      if (!confirmed) throw new Error('Your shared totals could not be confirmed. Your lists remain saved here; try Save my lists again.');
-      dirty = false; update(); status.textContent = 'Lists saved and shared totals updated. Keep adding names throughout the evening!';
-    } catch (error) { status.textContent = error.message; }
-    finally { busy = false; save.disabled = false; pickers.forEach(picker => picker.disabled = false); }
+      if (!confirmed) throw new Error('Your shared totals could not be confirmed. Your lists remain saved on this device.');
+      dirty = false; update(); status.textContent = 'Lists saved automatically and shared totals updated. Keep adding names throughout the evening!';
+    } catch (error) { status.textContent = error.message + ' To retry sharing, open Choose guests and tap Done.'; }
+    finally { busy = false; pickers.forEach(picker => picker.disabled = false); }
   }
   form.addEventListener('submit', shareLists);
   const guestPicker = window.createChallengeGuestPicker();
