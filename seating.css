@@ -5,17 +5,15 @@
 .seating-map figcaption { text-align: center; font-size: .85rem; padding: .75rem .25rem .25rem; }
 .seating-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .seating-toolbar h3 { margin: 0; }
-.seating-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.seating-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; }
 .seating-table { padding: 1.5rem; border: 1px solid rgba(128,105,70,.25); border-radius: .75rem; background: rgba(255,255,255,.75); min-width: 0; }
 .seating-table--head { grid-column: 1 / -1; border-color: var(--gold, #b68b45); }
 .seating-table h3 { font-family: inherit; font-weight: 800; margin: 0 0 1rem; overflow-wrap: anywhere; }
-.seating-table ul { margin: 0; padding-left: 1.2rem; }
-.seating-table li { padding-block: .2rem; overflow-wrap: anywhere; }
+.seating-table ul { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; }
+.seating-table li { padding-block: .2rem; overflow-wrap: anywhere; break-inside: avoid; }
 @media (max-width: 540px) { .seating-map { margin-inline: -.5rem; padding: .3rem; } .seating-table { padding: 1.1rem; } }
 
-.seating-table--head ul { columns: 3 12rem; column-gap: 2rem; }
-.seating-table--head li { break-inside: avoid; }
-@media (max-width: 540px) { .seating-table--head ul { columns: 2; column-gap: 1.5rem; } }
+@media (max-width: 540px) { .seating-table ul { column-gap: 1.5rem; } }
 
 .seating-table--yours { border: 2px solid var(--wine, #690000); background: #edf0e4; }
 .seating-guest--you { font-weight: 800; color: var(--wine, #690000); }
@@ -26,7 +24,7 @@
 .seating-name-form .dance-button { margin-top: 16px; }
 
 @media (max-width: 540px) {
- .seating-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+ .seating-tables { gap: 10px; }
  .seating-table { padding: 12px 10px; }
  .seating-table h3 { font-size: 1rem; margin-bottom: 12px; }
  .seating-table ul { padding-left: 14px; }
