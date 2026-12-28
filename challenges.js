@@ -268,7 +268,7 @@
 
 // Dismiss the introduction for this page load once it is entirely above the viewport.
 (() => {
-  const intro = document.querySelector('.challenge-intro');
+  const intro = document.querySelector('.guide-welcome, .challenge-intro');
   if (!intro) return;
   function dismissIntro() {
     if (intro.getBoundingClientRect().bottom > 0) return;
