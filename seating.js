@@ -37,12 +37,14 @@
         guest.textContent = displayName(currentTables[i].guests[j]) + (you ? ' (you)' : '');
       });
     });
-    if (personal) personal.textContent = matches.length === 1 ? 'Your table: ' + matches[0].name : !fullName ? 'Find your name in the tables below. If you’ve saved your guest identity, your table will appear here automatically.' : matches.length > 1 ? 'Your name appears more than once. Please check with the couple to confirm your table.' : 'Your table assignment is not available yet. Browse the tables below or check back soon.';
+    if (personal) personal.textContent = matches.length === 1 ? 'Your table: ' + tableLabel(matches[0].name) : !fullName ? 'Find your name in the tables below. If you’ve saved your guest identity, your table will appear here automatically.' : matches.length > 1 ? 'Your name appears more than once. Please check with the couple to confirm your table.' : 'Your table assignment is not available yet. Browse the tables below or check back soon.';
   }
 
   const isHead = name => /\bhead\b/i.test(name);
 
   const number = name => Number(name.match(/\d+/)?.[0] ?? Infinity);
+
+  const tableLabel = name => isHead(name) ? 'Head Table' : Number.isFinite(number(name)) ? `Table ${number(name)}` : name;
 
   const compare = (a, b) => Number(isHead(b.name)) - Number(isHead(a.name)) || number(a.name) - number(b.name) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
@@ -110,7 +112,7 @@
 
         card.className = 'seating-table' + (isHead(table.name) ? ' seating-table--head' : '');
 
-        const heading = document.createElement('h3'); heading.textContent = table.name; card.append(heading);
+        const heading = document.createElement('h3'); heading.textContent = tableLabel(table.name); card.append(heading);
 
         if (table.guests.length) {
 
