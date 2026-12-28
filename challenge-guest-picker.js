@@ -3,6 +3,10 @@
   window.createChallengeGuestPicker = () => {
     const id = 'guest-picker-' + ++sequence;
     const normalize = name => name.normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+    const isHead = name => /\bhead\b/i.test(name);
+    const tableNumber = name => Number(name.match(/\d+/)?.[0] ?? Infinity);
+    const formatTableLabel = name => isHead(name) ? 'Head Table' : Number.isFinite(tableNumber(name)) ? `Table ${tableNumber(name)}` : name;
+    const compareTables = (a, b) => Number(isHead(b)) - Number(isHead(a)) || tableNumber(a) - tableNumber(b) || a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
     const dialog = document.createElement('dialog'); dialog.className = 'challenge-seating-dialog';
     dialog.setAttribute('aria-labelledby', id);
     dialog.innerHTML = `<div class="challenge-heading"><h2 id="${id}">Choose guests</h2><button type="button" class="dance-text-button">Done</button></div><div class="challenge-dialog-body"><p class="dance-fine challenge-picker-help"></p><label class="challenge-picker-sort" for="${id}-sort">Sort guests by<select id="${id}-sort"><option value="name">First name</option><option value="table">Table</option></select></label><p class="dance-fine" role="status"></p><p class="challenge-picker-selected" aria-live="polite"></p><ul class="challenge-guest-list"></ul></div>`;
@@ -28,7 +32,7 @@
         if (!rows.some(guest => normalize(guest.name) === normalize(name))) rows.push({ name, table: 'Previously saved' });
       }
       const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
-      rows.sort((a, b) => sort.value === 'table' ? a.table.localeCompare(b.table, undefined, { numeric: true, sensitivity: 'base' }) || byName(a, b) : byName(a, b));
+      rows.sort((a, b) => sort.value === 'table' ? compareTables(a.table, b.table) || byName(a, b) : byName(a, b));
       const selected = new Set(options.getSelected().map(normalize));
       const groups = new Map();
       if (sort.value === 'table') {
@@ -36,7 +40,7 @@
           if (groups.has(table)) continue;
           const item = document.createElement('li'); item.className = 'challenge-table-group';
           const accordion = document.createElement('details');
-          const summary = document.createElement('summary'); summary.textContent = table || 'No table assigned';
+          const summary = document.createElement('summary'); summary.textContent = formatTableLabel(table) || 'No table assigned';
           const guests = document.createElement('ul'); guests.className = 'challenge-table-guests';
           accordion.append(summary, guests); item.append(accordion); list.append(item);
           groups.set(table, guests);
@@ -55,7 +59,7 @@
           label.append(checkbox);
         }
         const text = document.createElement('span'); text.className = 'challenge-guest-name'; text.textContent = name;
-        const tableLabel = document.createElement('small'); tableLabel.textContent = table;
+        const tableLabel = document.createElement('small'); tableLabel.textContent = formatTableLabel(table);
         label.append(text); if (sort.value !== 'table') label.append(tableLabel);
         item.append(label); (groups.get(table) || list).append(item);
       });
