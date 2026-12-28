@@ -108,7 +108,24 @@
       <div class="dance-band-heading guide-tab-description"><p class="eyebrow">03 / Music &amp; celebration</p></div>
 
       <div class="guide-menu"><h3>Snack bar</h3><p>Grab a snack between dances.</p></div>
-      <div class="guide-menu"><h3>Let’s dance</h3><p>Visit the Dance Floor for the music and to join in.</p><a class="dance-button" href="dance-floor.html" data-wedding-week-link hidden>Visit the Dance Floor <span aria-hidden="true">↗</span></a></div>
+      <details class="guide-activities guide-accordion" id="dance-floor"><summary><span class="guide-accordion-title">Dance Floor</span><span class="guide-accordion-icon" aria-hidden="true">🎵</span></summary>
+        <div class="guide-accordion-body">
+          <p>Which of the bride’s favorites will get you dancing? Vote for songs you’d love to hear. These are must-plays; votes help the DJ plan the evening.</p>
+          <p><a href="https://open.spotify.com/playlist/5Ha9fcFDrgec9aDVFg0AVT" target="_blank" rel="noopener noreferrer">Open the bride’s Spotify playlist ↗</a></p>
+          <form id="guide-dance-name"><div data-guest-name-fields></div><button class="dance-button" type="submit">Use this name for voting</button></form>
+          <p id="guide-dance-voter"></p>
+          <div class="guide-dance-filters">
+            <label>Find a song or artist<input id="guide-song-search" type="search" placeholder="Song title or artist…"></label>
+            <label>Dance style<select id="guide-song-style"><option value="all">All dance styles</option></select></label>
+            <label>Sort<select id="guide-song-sort"><option value="playlist">Playlist order</option><option value="votes">Most votes</option><option value="title">Song title</option></select></label>
+          </div>
+          <p class="dance-fine">Dance styles are suggestions. Playlist saved December 15, 2026. Your name counts once per song; tap again to remove your vote.</p>
+          <p id="guide-dance-status" role="status" aria-live="polite"></p>
+          <button id="guide-dance-refresh" class="dance-text-button" type="button">Refresh votes</button>
+          <p id="guide-song-count" role="status" aria-live="polite"></p>
+          <div id="guide-song-list" aria-label="Bride’s playlist songs"></div>
+        </div>
+      </details>
       <details class="guide-activities" id="dancing-activities"><summary><span class="guide-accordion-title">Capture the celebration</span><span class="guide-accordion-icon" aria-hidden="true">✨</span></summary><div class="guide-activities-body">
       <div data-challenge-list="after"></div></div></details>
     </section>
@@ -141,5 +158,7 @@
   <script src="challenges-identity.js?v=guest-confirm-1"></script>
   <script src="challenges.js?v=introduction-3"></script>
   <script src="seating.js?v=table-numbers-1"></script>
+  <script src="dance-playlist.js?v=guide-dance-1"></script>
+  <script src="guide-dance.js?v=1"></script>
 </body>
 </html>
