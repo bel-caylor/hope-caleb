@@ -51,8 +51,8 @@
         <summary><span class="guide-accordion-title">Guest Sign-In</span><span class="guide-accordion-icon" aria-hidden="true">📖</span></summary>
         <div class="guide-accordion-body"><p>Sign the Bible in the entryway. Pick a favorite scripture and leave a short message for the bride and groom.</p></div>
       </details>
-      <details class="guide-menu guide-accordion guide-activities live-music"><summary><span class="guide-accordion-title">Live Music</span><span class="guide-accordion-icon" aria-hidden="true">🎶</span></summary><div class="guide-accordion-body"><h3>Meet the musicians</h3><p>Get to know the musicians bringing our celebration to life. Bios coming soon.</p><div data-activity-tools-slot></div><div data-challenge-list="music"></div><div id="musician-bios"><!-- Add musician bios here as article elements with a name heading and biography. --></div></div></details>
-      <details class="guide-activities" id="cocktail-activities"><summary><span class="guide-accordion-title">Meet &amp; mingle</span><span class="guide-accordion-icon" aria-hidden="true">📸</span></summary><div class="guide-activities-body"><div data-activity-tools-slot></div><div data-challenge-list="cocktail"></div></div></details>
+      <details class="guide-menu guide-accordion guide-activities live-music"><summary><span class="guide-accordion-title">Live Music</span><span class="guide-accordion-icon" aria-hidden="true">🎶</span></summary><div class="guide-accordion-body"><h3>Meet the musicians</h3><p>Get to know the musicians bringing our celebration to life. Bios coming soon.</p><div data-challenge-list="music"></div><div id="musician-bios"><!-- Add musician bios here as article elements with a name heading and biography. --></div></div></details>
+      <details class="guide-activities" id="cocktail-activities"><summary><span class="guide-accordion-title">Meet &amp; mingle</span><span class="guide-accordion-icon" aria-hidden="true">📸</span></summary><div class="guide-activities-body"><div data-challenge-list="cocktail"></div></div></details>
       <details class="challenge-volunteer-card guide-accordion">
         <summary id="volunteer-tips-title"><span class="guide-accordion-title">Show Our Volunteers Some Love</span><span class="guide-accordion-icon" aria-hidden="true">❤️</span></summary>
         <div class="guide-accordion-body">
@@ -89,7 +89,7 @@
           <h4>Desserts</h4><p>Cake, cheesecakes, mousse, cookies, and more.</p>
         </div>
       </details>
-      <details class="guide-activities" id="dinner-activities"><summary><span class="guide-accordion-title">At your table</span><span class="guide-accordion-icon" aria-hidden="true">💬</span></summary><div class="guide-activities-body"><div data-activity-tools-slot></div>
+      <details class="guide-activities" id="dinner-activities"><summary><span class="guide-accordion-title">At your table</span><span class="guide-accordion-icon" aria-hidden="true">💬</span></summary><div class="guide-activities-body">
 
       <details class="table-talk"><summary>Table Talk · Just for conversation</summary><p>No check-offs needed. Pick a prompt for the table.</p><ul><li>How did you first meet Hope or Caleb?</li><li>Share a favorite memory of Hope or Caleb.</li><li>What small thing always makes your day better?</li><li>What is your funniest celebration memory?</li><li>What adventure should the newlyweds try together?</li></ul></details>
       <div data-challenge-list="dinner"></div>
@@ -100,21 +100,9 @@
 
       <div class="guide-menu"><h3>Snack bar</h3><p>Grab a snack between dances.</p></div>
       <div class="guide-menu"><h3>Let’s dance</h3><p>Visit the Dance Floor for the music and to join in.</p><a class="dance-button" href="dance-floor.html" data-wedding-week-link hidden>Visit the Dance Floor <span aria-hidden="true">↗</span></a></div>
-      <details class="guide-activities" id="dancing-activities"><summary><span class="guide-accordion-title">Capture the celebration</span><span class="guide-accordion-icon" aria-hidden="true">✨</span></summary><div class="guide-activities-body"><div data-activity-tools-slot></div>
+      <details class="guide-activities" id="dancing-activities"><summary><span class="guide-accordion-title">Capture the celebration</span><span class="guide-accordion-icon" aria-hidden="true">✨</span></summary><div class="guide-activities-body">
       <div data-challenge-list="after"></div></div></details>
     </section>
-<div id="guide-activity-tools" hidden>
-
-
-
-    <section class="challenge-band challenge-progress" aria-labelledby="progress-title">
-      <details class="challenge-progress-details"><summary><span id="progress-title">Your activities</span><strong id="progress-count">0 completed</strong></summary>
-      <p id="challenge-naming-total" class="dance-fine"></p>
-      <p id="challenge-person" class="dance-fine"></p>
-      <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
-      <p id="challenge-status" role="status" aria-live="polite"></p></details>
-    </section>
-</div>
     <noscript><p class="challenge-band">Enable JavaScript to view activities and save progress. The Table Talk questions above are available anytime.</p></noscript>
     <section id="memory-favorites" class="challenge-band" aria-label="Shared memories">
       <section id="challenge-identity" class="challenge-band challenge-identity" aria-labelledby="identity-title">
@@ -124,6 +112,15 @@
     </section>
       <nav class="challenge-quick-links" aria-label="Your shared memories" hidden><span class="challenge-identity"><span id="challenge-signed-in-name" class="challenge-signed-in-name"></span><button type="button" class="section-nav__clear-identity" data-clear-identity hidden>Clear identity</button></span><button type="button" class="dance-text-button" data-memory-panel="uploads">My uploads</button><button type="button" class="dance-text-button" data-memory-panel="leaders">Leaderboard</button><button type="button" class="dance-text-button" id="challenge-refresh-content" aria-label="Refresh galleries and leaderboard" title="Refresh galleries and leaderboard"><span aria-hidden="true">↻</span></button></nav>
       <section id="memory-panel" hidden tabindex="-1" aria-live="polite"></section>
+      <div id="guide-activity-tools">
+    <section class="challenge-band challenge-progress" aria-labelledby="progress-title">
+      <details class="challenge-progress-details"><summary><span id="progress-title">Your activities</span><strong id="progress-count">0 completed</strong></summary>
+      <p id="challenge-naming-total" class="dance-fine"></p>
+      <p id="challenge-person" class="dance-fine"></p>
+      <p class="dance-fine">Your answers and progress stay on this device. Shared photos and videos appear in the challenge galleries. Manage your uploads using the link above.</p>
+      <p id="challenge-status" role="status" aria-live="polite"></p></details>
+    </section>
+      </div>
       <button type="button" class="dance-text-button" aria-haspopup="dialog" aria-controls="guest-favorites-dialog">Gallery</button><p>Browse everyone’s memories from the celebration.</p></section>
   </main>
   <footer class="dance-footer">Thanks for being part of our story.<br><a href="index.html">Hope &amp; Caleb</a></footer>

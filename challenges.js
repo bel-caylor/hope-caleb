@@ -305,25 +305,3 @@
   memories?.addEventListener('focusin', reveal);
   if (nav) new MutationObserver(() => { if (nav.classList.contains('is-menu-open')) reveal(); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
 })();
-
-// Share one set of participation controls between the evening's activity groups.
-(() => {
-  const tools = document.querySelector('#guide-activity-tools');
-  if (!tools) return;
-  const groups = [...document.querySelectorAll('.guide-activities')];
-  function attach(group) {
-    group.querySelector('[data-activity-tools-slot]').append(tools);
-    tools.hidden = false;
-  }
-  groups.forEach(group => group.addEventListener('toggle', () => {
-    if (group.open) attach(group);
-  }));
-  window.addEventListener('guide-tab-change', () => {
-    const group = groups.find(item => item.open && !item.closest('[role="tabpanel"]').hidden);
-    if (group) attach(group);
-  });
-  window.openGuideActivities = () => {
-    const group = groups.find(item => !item.closest('[role="tabpanel"]').hidden);
-    if (group) { group.open = true; attach(group); }
-  };
-})();
