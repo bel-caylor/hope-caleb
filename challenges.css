@@ -174,10 +174,7 @@
 .challenge-tabs a:hover { background: #eee2de; }
 .challenge-tabs a[aria-selected="true"] { border-bottom-color: transparent; background: #eee2de; }
 .challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: #fff; transition: transform 180ms ease; }
-.challenge-scroll-nav.is-scroll-hidden { transform: translateY(-100%); pointer-events: none; }
-.challenge-scroll-nav:has(:focus-visible) { transform: none; pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) { .challenge-scroll-nav { transition: none; } }
+.challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: #fff; }
 .page-challenges [role="tabpanel"][hidden] { display: none; }
 .page-challenges [role="tabpanel"], .challenge-photo-gallery-section { scroll-margin-top: calc(var(--challenge-links-top, 64px) + 76px); }
 @media (max-width: 900px) { .page-challenges .challenge-quick-links { top: var(--challenge-links-top, 64px); } }
@@ -227,7 +224,7 @@ body.page-challenges { overflow-x: clip; }
   .page-challenges :is(.dance-mobile-header-backdrop, .dance-nav-title, .section-nav__schedule-brand, .section-nav__menu-toggle, .challenge-quick-links) { transition: transform 180ms ease, opacity 180ms ease; }
   .page-challenges.challenge-header-hidden :is(.dance-mobile-header-backdrop, .dance-nav-title, .section-nav__schedule-brand, .section-nav__menu-toggle) { transform: translateY(-80px); opacity: 0; visibility: hidden; pointer-events: none; }
   .page-challenges.challenge-header-hidden .challenge-quick-links { transform: translateY(calc(-100% - 64px)); opacity: 0; visibility: hidden; pointer-events: none; }
-  .page-challenges.challenge-header-hidden .challenge-scroll-nav.is-scroll-hidden { transform: translateY(calc(-100% - 64px - var(--challenge-quick-links-height, 0px))); opacity: 0; visibility: hidden; pointer-events: none; }
+  .page-challenges.challenge-header-hidden .challenge-scroll-nav { top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-challenges :is(.dance-mobile-header-backdrop, .dance-nav-title, .section-nav__schedule-brand, .section-nav__menu-toggle, .challenge-quick-links) { transition: none; }

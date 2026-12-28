@@ -278,50 +278,16 @@
   window.addEventListener('scroll', dismissIntro, { passive: true });
 })();
 
-// Keep progress and activity tabs within reach when the guest scrolls back up.
-(() => {
-  const toolbar = document.querySelector('.challenge-scroll-nav');
-  const memories = document.querySelector('.challenge-quick-links');
-  if (!toolbar) return;
-  const measure = () => document.documentElement.style.setProperty(
-    '--challenge-quick-links-height', '0px'
-  );
-  if (memories) new ResizeObserver(measure).observe(memories);
-  measure();
-  let previousY = Math.max(0, window.scrollY);
-  let pending = false;
-  window.addEventListener('scroll', () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => {
-      pending = false;
-      const y = Math.max(0, window.scrollY);
-      const delta = y - previousY;
-      previousY = y;
-      // The mobile header controller owns all three rows together.
-      if (matchMedia('(max-width: 900px)').matches) return;
-      // offsetTop is independent of the toolbar's hiding transform.
-      const top = parseFloat(getComputedStyle(toolbar).top) || 0;
-      const stuck = toolbar.offsetTop - y <= top + 1;
-      if (delta < 0 || !stuck || y === 0) toolbar.classList.remove('is-scroll-hidden');
-      else if (delta > 0 && !toolbar.querySelector(':focus-visible')) toolbar.classList.add('is-scroll-hidden');
-    });
-  }, { passive: true });
-  toolbar.addEventListener('focusin', () => toolbar.classList.remove('is-scroll-hidden'));
-})();
-
 // On phones, hide both header rows on downward scroll and restore them on upward scroll.
 (() => {
   const mobile = matchMedia('(max-width: 900px)');
   const body = document.body;
   const nav = document.querySelector('.section-nav');
   const memories = document.querySelector('.challenge-quick-links');
-  const toolbar = document.querySelector('.challenge-scroll-nav');
   let anchor = Math.max(0, window.scrollY);
   let previousY = anchor;
   function reveal() {
     body.classList.remove('challenge-header-hidden');
-    if (mobile.matches) toolbar?.classList.remove('is-scroll-hidden');
   }
   function scroll() {
     const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
@@ -334,10 +300,6 @@
     const delta = y - anchor;
     if (Math.abs(delta) < 10) return;
     body.classList.toggle('challenge-header-hidden', delta > 0);
-    // Leave the progress and tabs visible in their original place until sticky.
-    const top = toolbar ? parseFloat(getComputedStyle(toolbar).top) || 0 : 0;
-    const stuck = toolbar && toolbar.offsetTop - y <= top + 1;
-    toolbar?.classList.toggle('is-scroll-hidden', delta > 0 && !!stuck);
     anchor = y;
   }
   window.addEventListener('scroll', scroll, { passive: true });
