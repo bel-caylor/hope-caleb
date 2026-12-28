@@ -36,7 +36,10 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     const picker = document.createElement('button'); picker.type = 'button'; picker.className = 'dance-button'; picker.textContent = 'Choose guests';
     picker.setAttribute('aria-label', `Choose guests: ${title}`); picker.setAttribute('aria-haspopup', 'dialog');
     pickers.set(id, picker);
-    section.append(label, display, count, lead, picker); form.append(section);
+    const footer = document.createElement('div'); footer.className = 'challenge-name-footer';
+    const stats = document.createElement('div'); stats.className = 'challenge-name-stats';
+    stats.append(count, lead); footer.append(stats, picker);
+    section.append(label, display, footer); form.append(section);
   });
   const totals = document.createElement('p'); totals.className = 'challenge-name-total'; form.append(totals);
   form.append(toolbar, leaders);

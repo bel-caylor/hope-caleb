@@ -96,7 +96,9 @@
 .challenge-guest-list small { max-width: 35%; text-align: right; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .challenge-seating-dialog .challenge-guest-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; cursor: pointer; }
 .challenge-seating-dialog .challenge-guest-choice input { width: 22px; height: 22px; padding: 0; margin: 0; flex-shrink: 0; accent-color: var(--wine); }
-.challenge-name-category > button { grid-column: 1 / -1; justify-self: end; margin: 12px 0 0; min-height: 44px; padding: 12px 16px; font-size: .85rem; white-space: nowrap; }
+.challenge-name-footer { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.challenge-name-stats { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.challenge-name-footer > button { flex-shrink: 0; margin: 0; min-height: 44px; padding: 12px 16px; font-size: .85rem; white-space: nowrap; }
 @media (max-width: 480px) { .challenge-timings { gap: 6px; } .challenge-timings a { flex: 1; text-align: center; padding: 12px 8px; font-size: .8rem; } .challenge-heading h2 { font-size: 1.8rem; } }
 
 /* A single visible step keeps the photo workflow compact. */
