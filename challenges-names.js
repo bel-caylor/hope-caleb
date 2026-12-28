@@ -19,11 +19,10 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   form.replaceChildren();
   const toolbar = document.createElement('div');
   toolbar.className = 'challenge-actions';
-  toolbar.innerHTML = '<button type="button" class="dance-button">Who’s at each table?</button><button type="button" class="dance-text-button">Refresh leaders</button>';
-  form.append(toolbar);
+  toolbar.innerHTML = '<button type="button" class="dance-text-button">Refresh leaders</button>';
   const leaders = document.createElement('p');
   leaders.className = 'challenge-name-leaders'; leaders.setAttribute('role', 'status');
-  leaders.textContent = 'Loading the largest number listed…'; form.append(leaders);
+  leaders.textContent = 'Loading the largest number listed…';
   const selections = new Map(), displays = new Map(), counts = new Map(), categoryLeaders = new Map(), pickers = new Map();
   categories.forEach(([id, title]) => {
     const section = document.createElement('div'); section.className = 'challenge-name-category';
@@ -40,6 +39,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     section.append(label, display, picker, count, lead); form.append(section);
   });
   const totals = document.createElement('p'); totals.className = 'challenge-name-total'; form.append(totals);
+  form.append(toolbar, leaders);
   const save = document.createElement('button'); save.type = 'submit'; save.className = 'dance-button'; save.textContent = 'Save my lists'; form.append(save);
   const status = document.createElement('p'); status.className = 'dance-fine'; status.setAttribute('role', 'status'); form.append(status);
   const note = document.createElement('p'); note.className = 'dance-fine';
@@ -63,7 +63,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     });
     totals.textContent = `Your running total: ${total} names across all ${categories.length} lists`;
     const global = document.querySelector('#challenge-naming-total');
-    global.textContent = `How Many Can You Name? Your total: ${total} · Largest total: ${Math.max(total, shared?.leader.total || 0)}${total > (shared?.leader.total || 0) ? ' (your list, not shared yet)' : ''}`;
+    global.textContent = `Guest Connections · Your total: ${total} · Largest total: ${Math.max(total, shared?.leader.total || 0)}${total > (shared?.leader.total || 0) ? ' (your list, not shared yet)' : ''}`;
     leaders.textContent = 'Largest combined total: ' + largestLabel(shared?.leader, total);
     return { lists, total };
   }
@@ -104,7 +104,7 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
     })();
     return loading;
   }
-  toolbar.children[1].addEventListener('click', refresh);
+  toolbar.children[0].addEventListener('click', refresh);
   details.addEventListener('toggle', () => { if (details.open) void refresh(); });
   setInterval(() => { if (!document.hidden && !busy) void refresh(); }, 30000);
   async function shareLists(event) {
@@ -137,7 +137,6 @@ window.initChallengeNames = ({ details, form, getName, getEntry, saveEntry }) =>
   }
   form.addEventListener('submit', shareLists);
   const guestPicker = window.createChallengeGuestPicker();
-  toolbar.children[0].addEventListener('click', () => guestPicker.open({ title: 'Who’s at each table?', help: 'Sort guests by first name or table.' }));
   pickers.forEach((picker, id) => picker.addEventListener('click', () => {
     if (busy) return;
     return guestPicker.open({
