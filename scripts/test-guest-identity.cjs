@@ -14,7 +14,7 @@ assert.deepEqual(resolve('?firstName=URL&lastName=Guest', guest, guest), { first
 assert.deepEqual(resolve('?firstName=URL', guest, guest), { firstName: 'url', lastName: '' });
 assert.deepEqual(resolve('', guest, '{}'), { firstName: 'saved', lastName: 'guest' });
 assert.deepEqual(resolve('', '{bad', guest), { firstName: 'saved', lastName: 'guest' });
-for (const file of ['index.html','schedule.html','dance-floor.html','wedding-guide.html']) assert.match(fs.readFileSync(file,'utf8'), /data-guest-name-fields/);
+for (const file of ['index.html','schedule.html','partials/section-nav.html','wedding-guide.html']) assert.match(fs.readFileSync(file,'utf8'), /data-guest-name-fields/);
 console.log('Shared guest identity checks passed.');
 
 {
@@ -39,7 +39,7 @@ console.log('Shared guest identity checks passed.');
   vm.createContext(ctx);
   vm.runInContext(block + source.slice(source.indexOf('function clearRsvpGuestContext()'), source.indexOf('function preserveRsvpLookupInMenuLinks()')) + source.slice(source.indexOf('function clearTravelAccess()'), source.indexOf('function revealTravelNavIfAllowed')) + source.slice(source.indexOf('function menuGuestIdentity()'), source.indexOf('function syncMobileMenuToggleVisibility()')), ctx);
   ctx.renderMenuGuestIdentity();
-  assert.equal(label.textContent, 'Identified as URL Guest'); assert.equal(button.hidden, false);
+  assert.equal(label.textContent, 'Voting as URL Guest'); assert.equal(button.hidden, false);
   button.click();
   assert.equal(reloads, 1); assert.equal(location.search, ''); assert.equal(location.hash, '#cocktail');
   assert.equal(session.has('rsvp'), false); assert.equal(local.has('rsvp'), false); assert.equal(local.has('travel'), false);
@@ -49,6 +49,6 @@ console.log('Shared guest identity checks passed.');
   assert.equal(local.get('hope-caleb-photo-ownership-v1'), 'upload credentials');
   assert.equal(label.textContent, 'No identity set'); assert.equal(button.hidden, true);
   session.set('rsvp', guest); ctx.renderMenuGuestIdentity();
-  assert.equal(label.textContent, 'Identified as Saved Guest', 'preserves display-name capitalization from storage');
+  assert.equal(label.textContent, 'Voting as Saved Guest', 'preserves display-name capitalization from storage');
   console.log('Menu identity checks passed: URL precedence, displayed guest, clearing all fallback identities, reload, and retained uploads/progress.');
 }

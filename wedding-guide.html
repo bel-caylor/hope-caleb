@@ -111,15 +111,12 @@
       <details class="guide-activities guide-accordion" id="dance-floor"><summary><span class="guide-accordion-title">Dance Floor</span><span class="guide-accordion-icon" aria-hidden="true">🎵</span></summary>
         <div class="guide-accordion-body">
           <p>Which of the bride’s favorites will get you dancing? Vote for songs you’d love to hear. These are must-plays; votes help the DJ plan the evening.</p>
-          <button id="guide-dance-sign-in" class="dance-text-button" type="button" aria-haspopup="dialog" aria-controls="guide-dance-sign-in-dialog">Sign in to vote</button>
           <dialog id="guide-dance-sign-in-dialog" class="challenge-upload-dialog" aria-labelledby="guide-dance-sign-in-title">
             <div class="challenge-heading"><h3 id="guide-dance-sign-in-title">Sign in to vote</h3><button id="guide-dance-sign-in-close" class="dance-text-button" type="button">Close</button></div>
             <p>Enter your first and last name as they appear on your invitation.</p>
             <form id="guide-dance-name"><div data-guest-name-fields></div><button class="dance-button" type="submit">Use this name for voting</button></form>
           </dialog>
-          <p id="guide-dance-voter"></p>
           <div class="guide-dance-filters">
-            <label>Find a song or artist<input id="guide-song-search" type="search" placeholder="Song title or artist…"></label>
             <label>Dance style<select id="guide-song-style"><option value="all">All dance styles</option></select></label>
             <label>Sort<select id="guide-song-sort"><option value="playlist">Playlist order</option><option value="votes">Most votes</option><option value="title">Song title</option></select></label>
           </div>

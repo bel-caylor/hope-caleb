@@ -4220,3 +4220,7 @@ h4#rsvp-volunteer-heading {
   .section-nav .section-nav__inner { flex-wrap: wrap; }
   .section-nav__identity { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: center; gap: 1rem; padding: 0 0 .6rem; margin: 0; }
 }
+
+.menu-identity-dialog { width: min(32rem, calc(100% - 2rem)); box-sizing: border-box; max-height: 85dvh; overflow: auto; padding: 1.5rem; border: 1px solid var(--gold); border-radius: 1rem; background: #fff8f0; color: #4e302b; }
+.menu-identity-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.menu-identity-dialog .section-nav__clear-identity { margin-top: 1rem; color: #fff; background: #54332e; }

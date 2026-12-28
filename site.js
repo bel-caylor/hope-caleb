@@ -413,8 +413,9 @@ function menuGuestIdentity() {
 
 function renderMenuGuestIdentity() {
   const name = menuGuestIdentity();
-  document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Identified as ${name}` : 'No identity set'; });
+  document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Voting as ${name}` : 'No identity set'; });
   document.querySelectorAll('[data-clear-identity]').forEach(button => { button.hidden = !name; });
+  document.querySelectorAll('[data-change-identity]').forEach(button => { button.textContent = name ? 'Change identity' : 'Choose identity'; });
 }
 
 function clearMenuGuestIdentity() {
@@ -433,6 +434,25 @@ function clearMenuGuestIdentity() {
 }
 
 document.querySelectorAll('[data-clear-identity]').forEach(button => button.addEventListener('click', clearMenuGuestIdentity));
+
+const menuIdentityDialog = document.querySelector('#menu-identity-dialog');
+const menuIdentityForm = document.querySelector('#menu-identity-form');
+document.querySelectorAll('[data-change-identity]').forEach(button => button.addEventListener('click', () => {
+  const names = getSavedRsvpLookupNames();
+  for (const part of ['firstName', 'lastName']) menuIdentityForm.elements[part].value = names[part] || '';
+  menuIdentityDialog.showModal();
+  menuIdentityForm.elements.firstName.focus();
+}));
+document.querySelector('[data-close-menu-identity]')?.addEventListener('click', () => menuIdentityDialog.close());
+menuIdentityForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const names = readGuestNameFields(menuIdentityForm);
+  if (!names.firstName || !names.lastName) return;
+  clearRsvpGuestContext();
+  clearTravelAccess();
+  useGuestNames(names.firstName, names.lastName);
+  window.location.reload();
+});
 
 function syncMobileMenuToggleVisibility() {
   if (!sectionNav) {

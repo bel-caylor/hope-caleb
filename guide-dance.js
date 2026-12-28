@@ -5,8 +5,6 @@
   const status = document.querySelector("#guide-dance-status");
   const form = document.querySelector("#guide-dance-name");
   const signInDialog = document.querySelector("#guide-dance-sign-in-dialog");
-  const signInButton = document.querySelector("#guide-dance-sign-in");
-  const search = document.querySelector("#guide-song-search");
   const style = document.querySelector("#guide-song-style");
   const sort = document.querySelector("#guide-song-sort");
   const playlist = globalThis.receptionPlaylist;
@@ -28,24 +26,20 @@
     if (!form.contains(document.activeElement)) {
       for (const key of ["firstName", "lastName"]) form.elements[key].value = identity[key] || "";
     }
-    document.querySelector("#guide-dance-voter").textContent = identity.firstName && identity.lastName
-      ? `Voting as ${identity.firstName} ${identity.lastName}.` : "";
-    signInButton.textContent = identity.firstName && identity.lastName ? "Change voting name" : "Sign in to vote";
+
   }
   function openSignIn() {
     syncIdentity();
     if (!signInDialog.open) signInDialog.showModal();
     form.elements.firstName.focus();
   }
-  signInButton.addEventListener("click", openSignIn);
   document.querySelector("#guide-dance-sign-in-close").addEventListener("click", () => signInDialog.close());
   signInDialog.addEventListener("close", () => { pendingSong = null; });
   function render() {
-    const query = normalize(search.value);
-    const visible = songs.filter(song => (!query || normalize(`${song.title} ${song.artist}`).includes(query)) && (style.value === "all" || song.styles.includes(style.value)));
+    const visible = songs.filter(song => (style.value === "all" || song.styles.includes(style.value)));
     visible.sort(sort.value === "votes" ? (a, b) => b.votes - a.votes || a.position - b.position : sort.value === "title" ? (a, b) => a.title.localeCompare(b.title) : (a, b) => a.position - b.position);
     document.querySelector("#guide-song-count").textContent = loaded ? `${visible.length} of ${songs.length} songs` : "";
-    list.innerHTML = visible.map(song => `<article class="dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><a href="https://open.spotify.com/track/${escape(song.spotifyIds[0])}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a></div><button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another title, artist, or dance style.</p>' : "");
+    list.innerHTML = visible.map(song => `<article class="dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><a href="https://open.spotify.com/track/${escape(song.spotifyIds[0])}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a></div><button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another dance style.</p>' : "");
   }
   function apply(body) {
     // Keep only saved bride-playlist entries, using the server song IDs for votes.
@@ -115,7 +109,6 @@
     const button = event.target.closest("[data-guide-vote]");
     if (button) update(button.dataset.guideVote);
   });
-  search.addEventListener("input", render);
   style.addEventListener("change", render);
   sort.addEventListener("change", render);
   document.querySelector("#guide-dance-refresh").addEventListener("click", () => update());
