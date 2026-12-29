@@ -163,6 +163,7 @@
         document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
         previewTrigger = preview;
         player.showModal();
+        globalThis.autoplaySpotifyPreview?.(player, document.querySelector("#spotify-player-frame"), trackId(song));
       }
       return;
     }

@@ -131,6 +131,7 @@
       // Mount only after the dialog has a visible layout for Spotify to measure.
       iframe.src = `https://open.spotify.com/embed/track/${trackId}`;
       playerFrame.replaceChildren(iframe);
+      globalThis.autoplaySpotifyPreview?.(player, playerFrame, trackId);
       document.querySelector("#spotify-player-close").focus({ preventScroll: true });
       return;
     }
