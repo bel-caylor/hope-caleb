@@ -57,8 +57,8 @@
       const location = String(event.location || "").trim();
       const notes = String(event.notes || "").trim();
       const assignees = Array.isArray(event.assignees) ? event.assignees.filter((name) => String(name || "").trim()) : [];
-      const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(Boolean) : [];
-      const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(Boolean) : [];
+      const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(name => String(name || "").trim()) : [];
+      const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(name => String(name || "").trim()) : [];
       const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
       const responsibility = event.isResponsible === true;
       const cardClass = seeAll ? "" : responsibility ? " personal-schedule-event--responsible" : " personal-schedule-event--invited";
@@ -69,8 +69,8 @@
           <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
-          <section class="personal-schedule-todos" aria-label="Event responsibilities"><h4>Who&#8217;s responsible</h4><p>${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p></section>
-          <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.length ? invitationLabels.map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
+          ${assignees.length ? `<section class="personal-schedule-todos" aria-label="Event responsibilities"><h4>Who&#8217;s responsible</h4><p>${assignees.map(displayName).map(escapeHtml).join(", ")}</p></section>` : ""}
+          ${invitationLabels.length ? `<section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.map(escapeHtml).join(", ")}</p></section>` : ""}
           ${tasks.length ? `<section class="personal-schedule-todos" aria-label="Event tasks"><h4>Tasks</h4><ul>${tasks.map(task => `<li>${escapeHtml(task.title)}</li>`).join("")}</ul></section>` : ""}
           ${location || notes ? `<section class="personal-schedule-todos" aria-label="Event details"><h4>Details</h4>${location ? `<p>${escapeHtml(location)}</p>` : ""}${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}</section>` : ""}
 

@@ -168,7 +168,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane Doe", canViewTasks: true, lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
+  let payload = { people: [{ name: "Jane Doe", canViewTasks: true, lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", assignees: ["Jane Doe"], invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
@@ -229,7 +229,7 @@ async function bundle(file, globals = {}) {
   assert(html.includes("<li>Check chairs</li>"));
   assert(html.includes("<li>Place &lt;flowers&gt;</li>"));
   assert(!html.includes("<span>Done</span>"));
-  assert(html.includes("Not assigned yet"));
+  assert(!html.includes("Not assigned yet"));
   assert(!html.includes("Completed"));
   assert(!html.includes("data-schedule-photos="));
   assert(!html.includes("View photos for Place &lt;flowers&gt;"));
@@ -307,7 +307,10 @@ async function bundle(file, globals = {}) {
   const allHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(allHtml.includes("Everyone event"));
   assert(allHtml.includes("John &lt;."));
-  assert(allHtml.includes("Not assigned yet"));
+  assert(!allHtml.includes("Not assigned yet"));
+  assert(!allHtml.includes("Invitation list not available yet"));
+  assert(!allHtml.includes('aria-label="Event invitees"'));
+  assert.equal((allHtml.match(/aria-label="Event responsibilities"/g) || []).length, 1);
   assert.equal(elements.get("[data-schedule-name]").textContent, "Everyone’s schedule");
   assert(!allHtml.includes("personal-schedule-event--plain"));
   assert(elements.get("[data-schedule-lodging]").hidden);
