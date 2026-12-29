@@ -7139,15 +7139,19 @@
     const choices = new Map();
     const add = (id, label) => { if (!choices.has(id.toLowerCase())) choices.set(id.toLowerCase(), { id, label }); };
     (cachedWorkspaceInvitees.groups || []).forEach(group => add(`guest-type:${group}`, group));
-    getWorkspaceInviteeGuestChoices().forEach(guest => add(`guest:${guest.id || guest.name}`, guest.name));
-    selected.forEach(id => add(id, getWorkspaceTaskAssigneeLabel([id])));
+    getWorkspaceInviteeGuestChoices().filter(guest => (guest.types || []).some(type =>
+      /^(vendors?|wedding party|bridesmaids|groomsmen|parents|famil(?:y|ies)(?:\s+.*)?|coordinators?)$/i.test(String(type).trim())
+    )).forEach(guest => add(`guest:${guest.id || guest.name}`, guest.name));
+    const previousSelections = selected.filter(id => !choices.has(id.toLowerCase()))
+      .map(id => ({ id, label: getWorkspaceTaskAssigneeLabel([id]) }));
     const selectedKeys = new Set(selected.map(id => id.toLowerCase()));
     const checkbox = ({ id, label }) => `<label class="workspace-invitees__choice"><input type="checkbox" name="eventResponsibleIds" value="${escapeHtml(id)}" ${selectedKeys.has(id.toLowerCase()) ? "checked" : ""}>${escapeHtml(label)}</label>`;
     const values = [...choices.values()];
     return `<section class="workspace-invitees-card"><fieldset class="workspace-invitees"><legend>Who's responsible?</legend>
       <p class="meta">Choose the people or teams responsible for making this event happen.</p>
       <div class="workspace-invitees__choices workspace-invitees__choices--groups">${values.filter(item => item.id.startsWith("guest-type:")).map(checkbox).join("")}</div>
-      <details><summary>Choose people</summary><div class="workspace-invitees__choices">${values.filter(item => !item.id.startsWith("guest-type:")).map(checkbox).join("") || '<p class="meta">No people available yet.</p>'}</div></details>
+      <details><summary>Choose people</summary><p class="meta">Vendors, wedding party, family, and coordinators.</p><div class="workspace-invitees__choices">${values.filter(item => !item.id.startsWith("guest-type:")).map(checkbox).join("") || '<p class="meta">No matching people available yet.</p>'}</div></details>
+      ${previousSelections.length ? `<div><p class="meta">Previously assigned outside this list. Uncheck to remove.</p><div class="workspace-invitees__choices">${previousSelections.map(checkbox).join("")}</div></div>` : ""}
     </fieldset></section>`;
   }
 
