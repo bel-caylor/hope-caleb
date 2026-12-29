@@ -38,6 +38,34 @@ export function isCommonWeddingEvent(row: Record<string, unknown>) {
   ].includes(String(row.Id || ""));
 }
 
+/** Preserve selected groups instead of expanding their membership for display. */
+export function scheduleInvitationLabels(value: unknown, commonEvent = false, guests: { name: string; type: string }[] = []) {
+  const raw = String(value || "").trim();
+  let groups: string[] = [];
+  let individuals: string[] = [];
+  const labels = (items: unknown) => Array.isArray(items)
+    ? items.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean)
+    : [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      groups = labels(parsed.groups);
+      individuals = labels(parsed.individuals);
+    }
+  } catch (_) {
+    individuals = raw.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
+  }
+  const unique = (items: string[]) => items.filter((item, index) => items.findIndex((other) => normalized(other) === normalized(item)) === index);
+  return {
+    invitedGroups: unique(groups.length || individuals.length || !commonEvent ? groups : ["All wedding guests"]),
+    invitedNames: unique(individuals).map((name) => {
+      const person = guests.find((guest) => normalized(guest.name) === normalized(name));
+      const parts = (person?.name || name).trim().split(/\s+/);
+      return parts[0] + (parts.length > 1 ? ` ${Array.from(parts[parts.length - 1])[0]}.` : "");
+    })
+  };
+}
+
 export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false, invitationGuests: { name: string; type: string }[] = []) {
   const rows = readRows(PLANNER_V2_EVENTS_SHEET)
     .filter((row) => String(row.Title || "").trim() && (seeAll || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest)));
@@ -45,10 +73,7 @@ export function getGuestSchedule(guest: { name: string; type: string }, seeAll =
   const events = rows
     .map((row, index) => ({
       ...(seeAll ? { assignees: assignments[index] } : {}),
-      invitedNames: [...new Set(invitationGuests.filter((person) => isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, person)).map((person) => {
-        const parts = person.name.trim().split(/\s+/);
-        return parts[0] + (parts.length > 1 ? ` ${Array.from(parts[parts.length - 1])[0]}.` : "");
-      }).filter(Boolean))],
+      ...scheduleInvitationLabels(row.Invitees, isCommonWeddingEvent(row), invitationGuests),
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
       startsAt: eventDate(row.StartsAt), endsAt: eventDate(row.EndsAt),
       location: String(row.Location || "").trim(), notes: String(row.Notes || "").trim()

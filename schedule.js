@@ -58,7 +58,9 @@
       const notes = String(event.notes || "").trim();
       const assignees = Array.isArray(event.assignees) ? event.assignees.filter((name) => String(name || "").trim()) : [];
       const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(Boolean) : [];
-      const hasDetails = Boolean(invitedNames.length || seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
+      const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(Boolean) : [];
+      const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
+      const hasDetails = Boolean(invitationLabels.length || seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
       if (!hasDetails) {
         return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
           <div class="personal-schedule-event-summary">
@@ -76,7 +78,7 @@
           ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
-          <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitedNames.length ? invitedNames.map(displayName).map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
+          <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.length ? invitationLabels.map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
           ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(displayName).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
         </div>
       </details>`;
