@@ -813,6 +813,12 @@ if (rsvpLookupForm && rsvpResponseForm) {
       payload.set("lookupFirstName", rsvpState.lookupFirstName);
       payload.set("lookupLastName", rsvpState.lookupLastName);
       payload.set("weddingSelections", JSON.stringify(weddingSelections));
+      // Dinner counts and names are read-only, so disabled fields must be
+      // restored explicitly when saving other invitation details.
+      payload.set("plusOneCount", String(selectedGroup.savedPlusOneCount || 0));
+      payload.set("plusOneName", selectedGroup.savedPlusOneName || "");
+      payload.set("childrenCount", String(selectedGroup.savedChildrenCount || 0));
+      payload.set("childrenNote", selectedGroup.savedChildrenNote || "");
       payload.set("volunteerRoles", JSON.stringify(Array.from(rsvpResponseForm.querySelectorAll("[data-rsvp-volunteer-help]:checked"))
         .map((input) => String(input.value || "").trim())
         .filter(Boolean)));
@@ -1331,8 +1337,7 @@ function renderRsvpEditor(group) {
   }
 
   const expired = isRsvpExpired(group);
-  rsvpMembers.hidden = expired;
-  if (expired && rsvpPlusOneSection) rsvpPlusOneSection.hidden = true;
+  rsvpMembers.hidden = false;
   if (expired && rsvpVolunteerSection) rsvpVolunteerSection.hidden = true;
   const contactSection = rsvpEditor.querySelector(".rsvp-contact-section");
   if (contactSection) contactSection.hidden = expired;
@@ -1342,11 +1347,15 @@ function renderRsvpEditor(group) {
   if (dinnerMessage) dinnerMessage.hidden = expired;
   const deadlineNotice = rsvpEditor.querySelector("[data-rsvp-deadline-notice]");
   if (deadlineNotice) {
-    deadlineNotice.textContent = expired ? RSVP_EXPIRED_MESSAGE : "";
-    deadlineNotice.hidden = !expired;
+    deadlineNotice.textContent = "If you’re unable to attend, please contact Hope, Caleb, or Belinda as soon as possible.";
+    deadlineNotice.hidden = false;
   }
   rsvpResponseForm.querySelectorAll("input, select, textarea, button").forEach((control) => {
     if (control !== rsvpChangePartyButton) control.disabled = expired;
+  });
+
+  rsvpResponseForm.querySelectorAll("[data-rsvp-member-select], [data-rsvp-plus-one-section] input, [data-rsvp-plus-one-section] select, [data-rsvp-children-section] input, [data-rsvp-children-section] select").forEach((control) => {
+    control.disabled = true;
   });
 
   setRsvpStatus(rsvpSubmitStatus, "", "");
