@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css?v=dance-floor-1">
-  <link rel="stylesheet" href="dance-floor.css?v=1">
+  <link rel="stylesheet" href="dance-floor.css?v=style-editor-1">
 </head>
 <body class="page-dance">
   <header class="site-header" id="top">
@@ -35,9 +35,19 @@
     </section>
         <dialog id="spotify-player" aria-labelledby="spotify-player-title"><h3 id="spotify-player-title">Song preview</h3><button type="button" class="dance-text-button" id="spotify-player-close" aria-label="Close preview" autofocus><span aria-hidden="true">&times;</span></button><div id="spotify-player-frame"></div></dialog>
   </main>
+  <dialog id="dj-style-editor" aria-labelledby="dj-style-title">
+    <form id="dj-style-form">
+      <h3 id="dj-style-title">Dance styles</h3>
+      <p>Select every style that fits. Clear all selections for Not categorized.</p>
+      <fieldset id="dj-style-options" aria-label="Dance styles"></fieldset>
+      <p id="dj-style-status" role="status" aria-live="polite"></p>
+      <button class="dance-button" id="dj-style-save" type="submit">Save styles</button>
+      <button class="dance-text-button" id="dj-style-cancel" type="button">Cancel</button>
+    </form>
+  </dialog>
   <script src="site.js?v=1"></script>
   <script src="dance-playlist.js?v=1"></script>
-  <script src="dance-dj.js?v=1"></script>
+  <script src="dance-dj.js?v=style-editor-1"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="initializeDjSignIn()"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@
     // Keep only saved bride-playlist entries, using the server song IDs for votes.
     songs = body.songs.flatMap(song => {
       const entry = playlist.match(song);
-      return entry ? [{ ...entry, id: song.id, votes: Number(song.votes) || 0, voted: Boolean(song.voted), styles: entry.styles || [] }] : [];
+      return entry ? [{ ...entry, id: song.id, votes: Number(song.votes) || 0, voted: Boolean(song.voted), styles: Array.isArray(song.categories) ? song.categories.filter(value => labels[value]) : entry.styles || [] }] : [];
     });
     loaded = true;
   }

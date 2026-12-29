@@ -103,6 +103,20 @@ export async function manageDanceQueue(input: Input, env: Env) {
   }
   return danceState(input, env);
 }
+export async function editDanceStyles(input: Input, env: Env) {
+  const db = database(env);
+  const id = String(input.songId || "");
+  if (!/^[a-f0-9]{64}$/.test(id)) throw new DanceError("Choose a song to edit.");
+  if (!Array.isArray(input.styles) || input.styles.length > styles.size || input.styles.some((style) => typeof style !== "string" || !styles.has(style) || style === "uncategorized")) {
+    throw new DanceError("Choose valid dance styles, or clear all styles for Not categorized.");
+  }
+  if (!await db.prepare("SELECT id FROM dance_songs WHERE id=?").bind(id).first()) throw new DanceError("Song not found.", 404);
+  await db.batch([
+    db.prepare("DELETE FROM dance_song_styles WHERE song_id=?").bind(id),
+    ...[...new Set(input.styles)].map((style) => db.prepare("INSERT INTO dance_song_styles(song_id,style) VALUES(?,?)").bind(id, style))
+  ]);
+  return danceState(input, env);
+}
 export async function danceVoterRecords(env: Env) {
   const result = await database(env).prepare(`SELECT v.song_id AS songId,g.first_name AS firstName,g.last_name AS lastName
     FROM dance_votes v JOIN dance_guests g ON g.id=v.guest_id WHERE v.active=1 ORDER BY g.last_name,g.first_name LIMIT 10000`).all();
