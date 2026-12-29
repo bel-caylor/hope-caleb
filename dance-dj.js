@@ -24,6 +24,7 @@
   });
   let state = { songs: [], queue: [], voters: [] };
   let enabled = false;
+  let activeTab = "queue";
   let busy = false;
   let revision = 0;
   const styles = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
@@ -109,17 +110,48 @@
     const voters = state.voters.filter((vote) => vote.songId === song.id);
     const actions = queued
       ? button(song, "up", "Earlier", index === 0) + button(song, "down", "Later", index === state.queue.length - 1) + button(song, "played", "Mark played") + button(song, "remove", "Remove from queue")
-      : button(song, "enqueue", state.queue.includes(song.id) ? "Already queued" : "Add to upcoming", state.queue.includes(song.id));
+      : button(song, "enqueue", state.queue.includes(song.id) ? "Already queued" : song.status === "played" ? "Play again" : "Add to upcoming", state.queue.includes(song.id));
     return `<article class="dance-song dance-dj-song${song.priority ? " dance-song--priority" : ""}">${songInfo(song)}<span class="dance-dj-votes">${song.votes || 0} ${(song.votes || 0) === 1 ? "vote" : "votes"}</span><div class="dance-dj-actions">${actions}${button(song, "styles", "Edit styles")}</div><details class="dance-dj-voters"><summary>Who voted (${voters.length})</summary><ul>${voters.map((vote) => `<li>${escape(vote.firstName)} ${escape(vote.lastName)}</li>`).join("")}</ul></details></article>`;
   }
   function render() {
+    document.querySelector("#dj-tabs").hidden = !enabled;
+    for (const name of ["queue", "requests", "played"]) {
+      const selected = name === activeTab;
+      const tab = document.querySelector("#dj-tab-" + name);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      document.querySelector("#dj-" + name).hidden = !enabled || !selected;
+    }
+    document.querySelector("#dj-played").innerHTML = enabled ? '<h3>Songs played</h3>' + (sortedSongs().filter((song) => song.status === "played").map((song, index) => row(song, index, false)).join("") || '<p>No songs played yet.</p>') : "";
     document.querySelector("#dj-sign-in").hidden = enabled;
     document.querySelector("#export-requests").hidden = !enabled;
     document.querySelector("#dj-summary").textContent = enabled ? `${state.songs.length} shared song requests / ${state.songs.reduce((n, song) => n + song.votes, 0)} votes` : "";
     const queue = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
-    document.querySelector("#dj-queue").innerHTML = enabled ? `<h3>Upcoming order</h3>${queue.map((song, index) => row(song, index, true)).join("") || "<p>Add a request below to set the next song.</p>"}` : "";
-    document.querySelector("#dj-requests").innerHTML = enabled ? `<h3>Song requests</h3>${sortedSongs().map((song, index) => row(song, index, false)).join("") || "<p>No song requests yet.</p>"}` : "";
+    document.querySelector("#dj-queue").innerHTML = enabled ? `<h3>Upcoming order</h3>${queue.map((song, index) => row(song, index, true)).join("") || "<p>Choose a song in Song requests to add it to the upcoming order.</p>"}` : "";
+    document.querySelector("#dj-requests").innerHTML = enabled ? `<h3>Song requests</h3>${sortedSongs().filter((song) => song.status !== "played").map((song, index) => row(song, index, false)).join("") || "<p>No unplayed song requests.</p>"}` : "";
   }
+  const tabNames = ["queue", "requests", "played"];
+  document.querySelector("#dj-tabs").addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-dj-tab]");
+    if (!tab || !tabNames.includes(tab.dataset.djTab)) return;
+    activeTab = tab.dataset.djTab;
+    render();
+  });
+  document.querySelector("#dj-tabs").addEventListener("keydown", (event) => {
+    const tab = event.target.closest("[data-dj-tab]");
+    if (!tab) return;
+    const index = tabNames.indexOf(tab.dataset.djTab);
+    let next;
+    if (event.key === "ArrowRight") next = (index + 1) % tabNames.length;
+    else if (event.key === "ArrowLeft") next = (index + tabNames.length - 1) % tabNames.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabNames.length - 1;
+    else return;
+    event.preventDefault();
+    activeTab = tabNames[next];
+    render();
+    document.querySelector("#dj-tab-" + activeTab).focus();
+  });
   function clearAccess() {
     if (editingSong) editor.close();
     enabled = false;

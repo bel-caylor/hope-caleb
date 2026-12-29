@@ -1,0 +1,6 @@
+.dj-tabs { display: flex; gap: 4px; margin: 20px 0; border-bottom: 1px solid var(--olive); }
+.dj-tabs[hidden] { display: none; }
+.dj-tabs [role="tab"] { flex: 1; padding: 12px 8px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--wine); font: inherit; font-size: .9rem; cursor: pointer; }
+.dj-tabs [aria-selected="true"] { border-bottom-color: var(--wine); background: rgba(174, 176, 129, .18); font-weight: 700; }
+.dj-tabs [role="tab"]:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
+#dj-panel [role="tabpanel"][hidden] { display: none; }

@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css?v=dance-floor-1">
   <link rel="stylesheet" href="dance-floor.css?v=style-editor-1">
+  <link rel="stylesheet" href="dance-dj.css?v=tabs-1">
 </head>
 <body class="page-dance">
   <header class="site-header" id="top">
@@ -27,7 +28,15 @@
       <div id="dj-sign-in"><p>Sign in with your approved DJ Google account to manage songs here.</p><div id="dj-google-sign-in"></div></div>
       <p id="dj-sync-status" class="dance-fine" role="status" aria-live="polite"></p>
       <p id="dj-status" role="status" aria-live="polite"></p>
-      <div id="dj-summary"></div><div id="dj-queue"></div><div id="dj-requests"></div>
+      <div id="dj-summary"></div>
+      <div id="dj-tabs" class="dj-tabs" role="tablist" aria-label="Song lists" hidden>
+        <button type="button" id="dj-tab-queue" role="tab" aria-controls="dj-queue" aria-selected="true" tabindex="0" data-dj-tab="queue">Upcoming order</button>
+        <button type="button" id="dj-tab-requests" role="tab" aria-controls="dj-requests" aria-selected="false" tabindex="-1" data-dj-tab="requests">Song requests</button>
+        <button type="button" id="dj-tab-played" role="tab" aria-controls="dj-played" aria-selected="false" tabindex="-1" data-dj-tab="played">Songs played</button>
+      </div>
+      <div id="dj-queue" role="tabpanel" aria-labelledby="dj-tab-queue" tabindex="0"></div>
+      <div id="dj-requests" role="tabpanel" aria-labelledby="dj-tab-requests" tabindex="0" hidden></div>
+      <div id="dj-played" role="tabpanel" aria-labelledby="dj-tab-played" tabindex="0" hidden></div>
       <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
     </section>
         <dialog id="spotify-player" aria-labelledby="spotify-player-title"><h3 id="spotify-player-title">Song preview</h3><button type="button" class="dance-text-button" id="spotify-player-close" aria-label="Close preview" autofocus><span aria-hidden="true">&times;</span></button><div id="spotify-player-frame"></div></dialog>
@@ -46,7 +55,7 @@
   <script src="dance-playlist.js?v=1"></script>
   <script src="spotify-preview.js?v=1"></script>
   <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-  <script src="dance-dj.js?v=request-badges-1"></script>
+  <script src="dance-dj.js?v=tabs-1"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="initializeDjSignIn()"></script>
 </body>
 </html>

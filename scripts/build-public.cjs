@@ -18,7 +18,7 @@ const FILES = [
   "styles.css", "script.js", "slideshow.css", "rehearsal-slideshow-manager.css",
   "slideshow.js", "rehearsal-slideshow-manager.js", "rehearsal-slideshow.js",
   "wedding-guide.html", "challenges.css", "challenges.js", "challenges-identity.js", "challenges-photos.js", "challenges-video.js", "challenges-names.js", "challenge-guest-picker.js",
-  "spotify-preview.js", "guide-dance.js", "dance-playlist.js", "dance-dj.html", "dance-dj.js", "dance-floor.html", "dance-floor.css", "dance-floor.js",
+  "spotify-preview.js", "guide-dance.js", "dance-playlist.js", "dance-dj.html", "dance-dj.js", "dance-dj.css", "dance-floor.html", "dance-floor.css", "dance-floor.js",
   "favicon.svg", "manifest.webmanifest", "service-worker.js", "robots.txt", "CNAME"
 ];
 
