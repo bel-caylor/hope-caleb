@@ -38,6 +38,7 @@
       const url = /^https?:\/\//i.test(String(stay.url || "")) ? stay.url : "";
       return `<p><strong>${escapeHtml(stay.night)}</strong>: ${escapeHtml(stay.lodging)} · ${escapeHtml(stay.bed)}${stay.room ? ` (${escapeHtml(stay.room)})` : ""}${url ? ` <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">View lodging</a>` : ""}</p>`;
     }).join("")}</article>` : "") + `<article class="content-block"><h3>Your dinner table</h3><p>${table ? escapeHtml(table) : "Not assigned yet"}</p></article>`;
+    const personalEventIds = new Set((Array.isArray(person.events) ? person.events : []).map(event => event.id));
     const scheduleEvents = seeAll ? person.allEvents : person.events;
     const events = (Array.isArray(scheduleEvents) ? scheduleEvents : [])
       .filter((event) => {
@@ -61,7 +62,7 @@
       const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(name => String(name || "").trim()) : [];
       const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
       const responsibility = event.isResponsible === true;
-      const cardClass = seeAll ? "" : responsibility ? " personal-schedule-event--responsible" : " personal-schedule-event--invited";
+      const cardClass = responsibility ? " personal-schedule-event--responsible" : !seeAll || personalEventIds.has(event.id) ? " personal-schedule-event--invited" : " personal-schedule-event--extra";
       const tasks = Array.isArray(event.tasks) ? event.tasks : [];
       return `${heading}<details class="content-block personal-schedule-event${cardClass}" name="wedding-events">
         <summary class="personal-schedule-event-summary">

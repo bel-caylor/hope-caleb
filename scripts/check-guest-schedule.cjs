@@ -298,14 +298,19 @@ async function bundle(file, globals = {}) {
   assert(elements.get("[data-schedule-person]").hidden);
   assert.equal(elements.get("[data-schedule-events]").innerHTML, "");
   context.document.URL = "https://example.com/schedule.html?view=all";
-  payload = { people: [{ name: "Jane", events: [], allEvents: [
-    { title: "Everyone event", startsAt: "2027-01-08T00:00:00Z", assignees: ["John <Doe>"], tasks: [] },
-    { title: "Unassigned event", startsAt: "2027-01-08T01:00:00Z", assignees: [], tasks: [] }
+  payload = { people: [{ name: "Jane", events: [{ id: "invited" }, { id: "responsible" }], allEvents: [
+    { id: "extra", title: "Everyone event", startsAt: "2027-01-08T00:00:00Z", assignees: ["John <Doe>"], tasks: [] },
+    { id: "invited", title: "Unassigned event", startsAt: "2027-01-08T01:00:00Z", assignees: [], tasks: [] },
+    { id: "responsible", title: "Assigned event", startsAt: "2027-01-08T02:00:00Z", isResponsible: true, tasks: [] }
   ] }] };
   vm.runInNewContext(fs.readFileSync("schedule.js", "utf8"), context);
   await settle();
   const allHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(allHtml.includes("Everyone event"));
+  const cards = [...allHtml.matchAll(/<details class="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)];
+  assert(cards.find(card => card[2].includes("Everyone event"))[1].includes("personal-schedule-event--extra"));
+  assert(cards.find(card => card[2].includes("Unassigned event"))[1].includes("personal-schedule-event--invited"));
+  assert(cards.find(card => card[2].includes("Assigned event"))[1].includes("personal-schedule-event--responsible"));
   assert(allHtml.includes("John &lt;."));
   assert(!allHtml.includes("Not assigned yet"));
   assert(!allHtml.includes("Invitation list not available yet"));

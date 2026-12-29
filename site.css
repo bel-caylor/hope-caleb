@@ -4240,6 +4240,7 @@ h4#rsvp-volunteer-heading {
 .schedule-tabs button[aria-selected="true"] { border-bottom-color: transparent; }
 .schedule-tabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
+.page-schedule .personal-schedule-event--extra { background: #ededed; }
 .page-schedule .personal-schedule-event--invited { background: #edf0e4; }
 .page-schedule .personal-schedule-event--responsible { background: #eee2de; }
 .personal-schedule-responsibility { display: block; margin-top: .3rem; font: 700 .8rem/1.4 "Segoe UI", system-ui, sans-serif; color: var(--wine); }
