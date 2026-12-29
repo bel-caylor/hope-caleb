@@ -7332,6 +7332,7 @@
           <label class="workspace-draft__inline-field"><span>Starts</span><input name="startsAt" type="datetime-local" required value="${escapeHtml(draft.startsAt || "")}"></label>
           <label class="workspace-draft__inline-field"><span>Location</span><span class="workspace-voice-field"><input name="location" data-title-case data-voice-no-period value="${escapeHtml(draft.location || "")}" placeholder="Venue">${workspaceInlineVoiceButton("new-event-location", "location")}</span></label>
         </div>
+        ${renderWorkspaceEventResponsibility(draft)}
         <div class="workspace-invitees">
           <input type="hidden" name="invitees" value="${escapeHtml(draft.invitees)}">
           <div class="workspace-invitees__header"><h4>Who's invited?</h4><strong class="workspace-invitees__count">${invitedGuests.length} invited</strong></div>
@@ -7342,7 +7343,6 @@
             return `<li class="workspace-invitees__guest workspace-invitees__guest--removable ${attendingNames.has(guestName.toLowerCase()) ? "" : "workspace-invitees__guest--not-attending"}" title="${attendingNames.has(guestName.toLowerCase()) ? "Attending" : "Not marked as attending"}">${escapeHtml(guestName)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
         </div>
-        ${renderWorkspaceEventResponsibility(draft)}
         <label>Notes <textarea name="notes" placeholder="Add any context for this event.">${escapeHtml(draft.notes || "")}</textarea></label>
         <div class="toolbar">
           <button class="button" type="submit">${draft.isManual ? "Create event" : "Create event page"}</button>
@@ -8026,10 +8026,10 @@
         ${canManageEvent ? `<form id="workspaceEventEditForm">
           ${isPlanningProject ? `<label>Project name <input name="title" value="${escapeHtml(event.title || "")}" required></label>` : `<div class="workspace-event-details-fields"><label><span>Date</span><input name="eventDate" type="date" value="${escapeHtml(eventDateTime.date)}"></label><label><span>Time</span><input name="eventTime" type="time" value="${escapeHtml(eventDateTime.time)}"></label><label><span>Location</span><input name="location" value="${escapeHtml(event.location || "")}" placeholder="Where will this happen?"></label></div>`}
           <label class="workspace-event-details-notes"><span>Notes</span><textarea name="notes" placeholder="Plans, decisions, or helpful context.">${escapeHtml(event.notes || "")}</textarea></label>
+          ${isPlanningProject ? "" : renderWorkspaceEventResponsibility(event)}
           <section class="workspace-invitees-card">
             ${renderWorkspaceEventInvitees(event)}
           </section>
-          ${isPlanningProject ? "" : renderWorkspaceEventResponsibility(event)}
           <button class="button button--light" type="submit">Save ${isPlanningProject ? "project" : "event"} details</button>
         </form>` : `<div class="workspace-event-readonly-details">
           ${isPlanningProject ? "" : `<div class="workspace-event-details-fields"><div><span>Date</span><strong>${escapeHtml(formatWorkspaceEventDate(event))}</strong></div><div><span>Time</span><strong>${escapeHtml(formatWorkspaceEventTime(event))}</strong></div><div><span>Location</span><strong>${escapeHtml(event.location || "Location not set")}</strong></div></div>`}
