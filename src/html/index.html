@@ -5941,6 +5941,30 @@
         min-width: 0;
       }
 
+      .workspace-event-directory__details-grid h4 {
+        margin: 0 0 0.35rem;
+        font-size: 0.94rem;
+      }
+
+      .workspace-event-directory__details-grid p {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .workspace-event-directory__responsibility {
+        grid-column: 1 / -1;
+      }
+
+      .workspace-event-directory__task {
+        flex-wrap: wrap;
+      }
+
+      .workspace-event-directory__task.is-complete > strong {
+        text-decoration: line-through;
+        opacity: 0.65;
+      }
+
       .workspace-event-directory__details-grid strong {
         display: block;
         font-size: 0.94rem;
