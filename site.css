@@ -4224,3 +4224,6 @@ h4#rsvp-volunteer-heading {
 .menu-identity-dialog { width: min(32rem, calc(100% - 2rem)); box-sizing: border-box; max-height: 85dvh; overflow: auto; padding: 1.5rem; border: 1px solid var(--gold); border-radius: 1rem; background: #fff8f0; color: #4e302b; }
 .menu-identity-dialog::backdrop { background: rgba(0, 0, 0, .5); }
 .menu-identity-dialog .section-nav__clear-identity { margin-top: 1rem; color: #fff; background: #54332e; }
+
+/* Keep fixed mobile branding from overlapping the open menu guest name. */
+.section-nav.is-menu-open .section-nav__schedule-brand { display: none; }

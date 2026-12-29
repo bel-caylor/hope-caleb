@@ -57,7 +57,10 @@ for (const page of pages) {
   const html = fs.readFileSync(`dist-public/${page}.html`, 'utf8');
   assert.match(html, /data-menu-identity/);
   assert.match(html, /data-change-identity/);
-  assert.match(html, /data-clear-identity/);
+  const identity = html.match(/<div class="section-nav__identity"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(identity);
+  assert.doesNotMatch(identity, /data-clear-identity/);
+  assert.equal((identity.match(/<button\b/g) || []).length, 1);
   assert.match(html, /id="menu-identity-dialog"/);
 }
 for (const file of ['challenges.css', 'dance-floor.css']) {
