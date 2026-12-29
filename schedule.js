@@ -49,21 +49,7 @@
       eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed for wedding week</h3><p>No events are currently listed in this view for January 4–10. Please check back.</p></article>';
       return;
     }
-    const canViewTodos = person.canViewTasks === true || person.canCompleteTasks === true;
     let lastDay = "";
-    const renderTasks = (event, heading = "To-dos") => Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>${escapeHtml(heading)}</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(displayName).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}${task.eventContext ? `<p class="meta">${escapeHtml(task.eventContext)}</p>` : ""}</li>`).join("")}</ul></section>` : "";
-    const normalizeName = name => String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
-    const personName = normalizeName(person.name || `${currentNames.firstName} ${currentNames.lastName}`);
-    const renderTodos = items => {
-      const tasks = items.flatMap(event => event.tasks.map(task => ({ ...task,
-        eventContext: `${event.title} / ${dayLabel(event.startsAt)} / ${time(event.startsAt)}`
-      })));
-      const isAssigned = task => Array.isArray(task.assignees) && task.assignees.some(name => normalizeName(name) === personName);
-      const assigned = tasks.filter(isAssigned);
-      const other = tasks.filter(task => !isAssigned(task));
-      return `<article class="content-block personal-schedule-event"><h3>Your to-dos</h3>${assigned.length ? renderTasks({ tasks: assigned }, "Assigned to you") : '<p class="meta">No to-dos are assigned to you.</p>'}</article>`
-        + (other.length ? `<details class="content-block personal-schedule-event"><summary>Other to-dos (${other.length})</summary>${renderTasks({ tasks: other }, "Other to-dos")}</details>` : "");
-    };
     const renderEvents = (items) => items.map((event) => {
       const day = dateKey(event.startsAt);
       const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${escapeHtml(dayLabel(event.startsAt))}</h3>` : "";
@@ -101,15 +87,14 @@
       { key: "thursday", label: "Thursday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-07") },
       { key: "friday", label: "Friday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-08") }
     ];
-    if (canViewTodos) tabs.unshift({ key: "todos", label: "To-dos", events: events.filter(event => Array.isArray(event.tasks) && event.tasks.length) });
     tabs = tabs.filter(tab => tab.events.length);
     if (!tabs.length) {
-      eventsPanel.innerHTML = '<p class="meta">No events or to-dos listed for this view.</p>';
+      eventsPanel.innerHTML = '<p class="meta">No events listed for this view.</p>';
       return;
     }
     eventsPanel.innerHTML = `<div class="schedule-tabs" role="tablist" aria-label="Wedding week">${tabs.map((tab, index) => `<button type="button" role="tab" id="schedule-tab-${tab.key}" aria-controls="schedule-panel-${tab.key}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-schedule-tab="${tab.key}">${tab.label}</button>`).join("")}</div>` + tabs.map((tab, index) => {
       lastDay = "";
-      return `<section role="tabpanel" id="schedule-panel-${tab.key}" aria-labelledby="schedule-tab-${tab.key}" tabindex="0" ${index ? "hidden" : ""}>${(tab.key === "todos" ? renderTodos(tab.events) : renderEvents(tab.events)) || '<p class="meta">Nothing listed here yet.</p>'}</section>`;
+      return `<section role="tabpanel" id="schedule-panel-${tab.key}" aria-labelledby="schedule-tab-${tab.key}" tabindex="0" ${index ? "hidden" : ""}>${renderEvents(tab.events) || '<p class="meta">Nothing listed here yet.</p>'}</section>`;
     }).join("");
   }
 
