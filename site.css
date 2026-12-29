@@ -4235,10 +4235,14 @@ h4#rsvp-volunteer-heading {
 
 .schedule-tabs { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid var(--line); }
 .schedule-tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 16px 8px; color: var(--wine); background: #edf0e4; font: inherit; font-weight: 600; border: 1px solid var(--wine); border-bottom: 3px solid var(--wine); border-radius: 8px 8px 0 0; cursor: pointer; }
-.schedule-tabs button:hover, .schedule-tabs button[aria-selected="true"] { background: #eee2de; }
+.schedule-tabs button:hover { background: #eee2de; }
+.schedule-tabs button[aria-selected="true"] { background: #fff; }
 .schedule-tabs button[aria-selected="true"] { border-bottom-color: transparent; }
 .schedule-tabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-.page-schedule .personal-schedule-event--invited { background: #eee2de; }
-.page-schedule .personal-schedule-event--responsible { background: #fff; }
+.page-schedule .personal-schedule-event--invited { background: #edf0e4; }
+.page-schedule .personal-schedule-event--responsible { background: #eee2de; }
 .personal-schedule-responsibility { display: block; margin-top: .3rem; font: 700 .8rem/1.4 "Segoe UI", system-ui, sans-serif; color: var(--wine); }
+
+.page-schedule [data-schedule-events] [role="tabpanel"] { background: #fff; padding: 1rem; }
+.page-schedule [data-schedule-events] [role="tabpanel"] > .personal-schedule-day:first-child { margin-top: 0; }
