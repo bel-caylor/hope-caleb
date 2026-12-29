@@ -4227,3 +4227,8 @@ h4#rsvp-volunteer-heading {
 
 /* Keep fixed mobile branding from overlapping the open menu guest name. */
 .section-nav.is-menu-open .section-nav__schedule-brand { display: none; }
+
+@media (max-width: 900px) {
+  /* Place the entire open menu above fixed page headings (z-index: 29). */
+  .section-nav.section-nav.is-menu-open { z-index: 30; }
+}

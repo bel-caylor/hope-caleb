@@ -411,11 +411,18 @@ function menuGuestIdentity() {
   return '';
 }
 
+function formatMenuGuestName(name) {
+  return name.replace(/\p{L}[\p{L}\p{M}]*/gu, word => {
+    if (word !== word.toLocaleLowerCase() && word !== word.toLocaleUpperCase()) return word;
+    return word[0].toLocaleUpperCase() + word.slice(1).toLocaleLowerCase();
+  });
+}
+
 function renderMenuGuestIdentity() {
-  const name = menuGuestIdentity();
+  const name = formatMenuGuestName(menuGuestIdentity());
   document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Signed in as ${name}` : 'No person selected'; });
   document.querySelectorAll('[data-clear-identity]').forEach(button => { button.hidden = !name; });
-  document.querySelectorAll('[data-change-identity]').forEach(button => { button.textContent = name ? 'Select a new person' : 'Select a person'; });
+  document.querySelectorAll('[data-change-identity]').forEach(button => { button.textContent = 'New Person'; });
 }
 
 function clearMenuGuestIdentity() {

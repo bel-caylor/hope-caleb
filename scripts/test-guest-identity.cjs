@@ -39,7 +39,7 @@ console.log('Shared guest identity checks passed.');
   vm.createContext(ctx);
   vm.runInContext(block + source.slice(source.indexOf('function clearRsvpGuestContext()'), source.indexOf('function preserveRsvpLookupInMenuLinks()')) + source.slice(source.indexOf('function clearTravelAccess()'), source.indexOf('function revealTravelNavIfAllowed')) + source.slice(source.indexOf('function menuGuestIdentity()'), source.indexOf('function syncMobileMenuToggleVisibility()')), ctx);
   ctx.renderMenuGuestIdentity();
-  assert.equal(label.textContent, 'Signed in as URL Guest'); assert.equal(button.hidden, false);
+  assert.equal(label.textContent, 'Signed in as Url Guest'); assert.equal(button.hidden, false);
   button.click();
   assert.equal(reloads, 1); assert.equal(location.search, ''); assert.equal(location.hash, '#cocktail');
   assert.equal(session.has('rsvp'), false); assert.equal(local.has('rsvp'), false); assert.equal(local.has('travel'), false);
@@ -67,3 +67,11 @@ for (const file of ['challenges.css', 'dance-floor.css']) {
   assert.doesNotMatch(fs.readFileSync(`dist-public/${file}`, 'utf8'), /\.section-nav__identity\s*\{[^}]*display:\s*none/);
 }
 console.log('Built navigation checks passed on all seven menu pages; guide and dance menus keep guest controls visible.');
+
+{
+  const ctx = vm.createContext({});
+  vm.runInContext(source.slice(source.indexOf('function formatMenuGuestName('), source.indexOf('function renderMenuGuestIdentity()')), ctx);
+  assert.equal(ctx.formatMenuGuestName('kathy masterson'), 'Kathy Masterson');
+  assert.equal(ctx.formatMenuGuestName("ANNE-MARIE O’NEILL"), "Anne-Marie O’Neill");
+  assert.equal(ctx.formatMenuGuestName('Jo McDonald'), 'Jo McDonald');
+}
