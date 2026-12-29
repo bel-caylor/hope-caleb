@@ -71,7 +71,7 @@
         <div class="personal-schedule-event-details">
           <section class="personal-schedule-todos" aria-label="Event responsibilities"><h4>Who&#8217;s responsible</h4><p>${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p></section>
           <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.length ? invitationLabels.map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
-          ${tasks.length ? `<section class="personal-schedule-todos" aria-label="Event tasks"><h4>Tasks</h4><ul>${tasks.map(task => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.length ? `<span>${task.assignees.map(displayName).map(escapeHtml).join(", ")}</span>` : ""}${task.status ? `<span>${escapeHtml(task.status)}</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+          ${tasks.length ? `<section class="personal-schedule-todos" aria-label="Event tasks"><h4>Tasks</h4><ul>${tasks.map(task => `<li>${escapeHtml(task.title)}</li>`).join("")}</ul></section>` : ""}
           ${location || notes ? `<section class="personal-schedule-todos" aria-label="Event details"><h4>Details</h4>${location ? `<p>${escapeHtml(location)}</p>` : ""}${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}</section>` : ""}
 
         </div>

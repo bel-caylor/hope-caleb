@@ -226,7 +226,9 @@ async function bundle(file, globals = {}) {
   assert(html.includes('<h4>Details</h4>'));
   assert(html.includes("Bring shoes"));
   assert(!html.includes("Location to be confirmed"));
-  assert(html.includes("<strong>Check chairs</strong>"));
+  assert(html.includes("<li>Check chairs</li>"));
+  assert(html.includes("<li>Place &lt;flowers&gt;</li>"));
+  assert(!html.includes("<span>Done</span>"));
   assert(html.includes("Not assigned yet"));
   assert(!html.includes("Completed"));
   assert(!html.includes("data-schedule-photos="));
