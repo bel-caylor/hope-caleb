@@ -1,4 +1,5 @@
 import { BED_HEADERS, BEDS_SHEET, EVENT_HEADERS, EVENT_LIST_HEADERS, EVENT_LISTS_SHEET, EVENTS_SHEET, GUESTS_SHEET, PEOPLE_HEADERS, PEOPLE_SHEET, REHEARSAL_SLIDE_HEADERS, REHEARSAL_SLIDES_SHEET, SHOT_HEADERS, SHOTS_SHEET, TABLE_HEADERS, TABLES_SHEET, TABLE_LAYOUT_HEADERS, TABLE_LAYOUT_SHEET, TODO_HEADERS, TODO_SHEET } from "../constants";
+import { bedGuestKey } from "../util/bed-guests";
 import { requirePlannerAccess } from "../auth";
 import { createId, deleteRowById, ensureSheet, getSheetByName, invalidatePublicRsvpLookupCache, readRows, toIsoString, upsertRow, withSpreadsheetWriteLock } from "../util/sheets";
 
@@ -991,19 +992,22 @@ export function saveBedAssignment(input: { id?: string; field?: string; value?: 
   if (!id || !["wednesday", "thursday", "friday", "wednesdayGuests", "thursdayGuests", "fridayGuests"].includes(field)) {
     throw new Error("Choose a bed and assignment night to save.");
   }
-  if (field.endsWith("Guests")) {
-    let guests: unknown;
-    try { guests = JSON.parse(String(input.value || "[]")); } catch (_) { throw new Error("Choose guests from the guest list."); }
-    if (!Array.isArray(guests) || guests.some((id) => typeof id !== "string" || !/^\d+$/.test(id))) {
-      throw new Error("Choose guests from the guest list.");
-    }
-    const validRows = new Set(readRows(GUESTS_SHEET).map((_, index) => String(index + 2)));
-    if (guests.some((id) => !validRows.has(id))) throw new Error("A guest no longer exists. Refresh the planner.");
-    input.value = JSON.stringify([...new Set(guests)]);
-  }
   const column = field[0].toUpperCase() + field.slice(1);
 
   return withSpreadsheetWriteLock(() => {
+    if (field.endsWith("Guests")) {
+      let guests: unknown;
+      try { guests = JSON.parse(String(input.value || "[]")); } catch (_) { throw new Error("Choose guests from the guest list."); }
+      if (!Array.isArray(guests) || guests.some((id) => typeof id !== "string")) {
+        throw new Error("Choose guests from the guest list.");
+      }
+      const keys = readRows(GUESTS_SHEET).map(bedGuestKey);
+      if (guests.some((id) => /^\d+$/.test(id))) throw new Error("Old row-based links need review. Remove them and reselect the intended guests.");
+      if (guests.some((id) => keys.filter((key) => key === id).length !== 1)) {
+        throw new Error("A guest is missing or has a duplicate identity. Refresh the planner; duplicate names need unique Guest Id values.");
+      }
+      input.value = JSON.stringify([...new Set(guests)]);
+    }
     const sheet = ensureBedsSheet();
     const rows = sheet.getDataRange().getValues();
     const headers = rows[0].map((value) => String(value || "").trim());

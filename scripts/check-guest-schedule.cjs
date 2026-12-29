@@ -51,8 +51,8 @@ async function bundle(file, globals = {}) {
       ]);
       if (name === "Beds") return mockSheet([
         ["Lodging", "Room", "BedLabel", "ThursdayGuests", "FridayGuests", "URL", "Notes"],
-        ["Cabin #3", "Bedroom", "Queen Bed", '["2"]', '["3"]', "https://example.com/cabin", "Private note"],
-        ["House", "Guest room", "Bunk Bed", "invalid", '["2"]', "javascript:bad()", "Other guests"]
+        ["Cabin #3", "Bedroom", "Queen Bed", '["guest:guest-jane"]', '["guest:guest-john"]', "https://example.com/cabin", "Private note"],
+        ["House", "Guest room", "Bunk Bed", "invalid", '["guest:guest-jane"]', "javascript:bad()", "Other guests"]
       ]);
       if (name === "Guests") return mockSheet(guestRows);
       if (name === "Planner Users") return mockSheet(userRows);
@@ -65,6 +65,10 @@ async function bundle(file, globals = {}) {
   assert.equal(stays[0].lodging, "Cabin #3");
   assert.equal(stays[1].url, "");
   assert.equal(api.getGuestLodging({ rowNumber: "99" }).length, 0);
+  guestRows.splice(1, 2, guestRows[2], guestRows[1]);
+  assert.equal(api.getGuestLodging({ rowNumber: "2" })[0].night, "Friday");
+  assert.equal(api.getGuestLodging({ rowNumber: "3" })[0].night, "Thursday");
+  guestRows.splice(1, 2, guestRows[2], guestRows[1]);
   assert(!JSON.stringify(stays).includes("Private note"));
   console.log("PASS: lodging night linkage, guest isolation, malformed links, unsafe URL and private fields excluded");
   const jane = { name: "Jane Doe", type: "Family Caylor, Wedding Party" };

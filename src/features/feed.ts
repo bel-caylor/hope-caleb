@@ -1245,6 +1245,7 @@ function readPlannerGuestRows() {
       // The dashboard uses this internal key to identify a source-sheet row
       // for display and guest/table updates.
       __rowNumber: String(row.__rowNumber || ""),
+      guestId: firstNonEmptyValue(row, [/^guest\s*id$/i]),
       name,
       type: firstNonEmptyValue(row, [/^type$/i, /guest\s*type/i]),
       phone: firstNonEmptyValue(row, [/^phone/i, /mobile/i, /cell/i]),

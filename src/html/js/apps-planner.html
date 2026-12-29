@@ -4662,12 +4662,12 @@
 
   function getBedGuestOptions(selected) {
     const guests = cachedGuests.map((guest) => ({
-      id: String(getGuestRowNumber(guest)), name: getGuestDisplayName(guest), type: getGuestTypeValue(guest),
+      id: guest.guestId ? `guest:${guest.guestId}` : `name:${getGuestDisplayName(guest).trim()}`, name: getGuestDisplayName(guest), type: getGuestTypeValue(guest),
       attending: getRsvpGroup(getGuestRsvpLabel(guest)) === "yes"
     })).filter((guest) => guest.id !== "0" && guest.name && (guest.attending || selected.includes(guest.id)));
     // Keep existing links visible even if a guest is no longer in the available list.
     selected.forEach((id) => {
-      if (!guests.some((guest) => guest.id === id)) guests.push({ id, name: `Unavailable guest (row ${id})` });
+      if (!guests.some((guest) => guest.id === id)) guests.push({ id, name: /^\d+$/.test(id) ? `Needs review: old row ${id}; reselect the intended guest` : `Unavailable guest (${id})` });
     });
     return guests.sort((a, b) => Number(selected.includes(b.id)) - Number(selected.includes(a.id)) || compareGuestsByLastName(a, b));
   }
@@ -4700,7 +4700,7 @@
     dialog.setAttribute("aria-labelledby", "bedGuestDialogTitle");
     const types = [...new Set(guests.map((guest) => guest.type || ""))].sort((a, b) => a.localeCompare(b));
     const renderOptions = (items) => items.map((guest) => `<label class="bed-guest-dialog__option" data-guest-type="${escapeHtml(guest.type || "")}"><input type="checkbox" name="guest" value="${escapeHtml(guest.id)}" ${selected.includes(guest.id) ? "checked" : ""}><span>${escapeHtml(guest.name)}</span></label>`).join("");
-    dialog.innerHTML = `<h3 id="bedGuestDialogTitle">Linked guests</h3><p>${escapeHtml(`${bed.lodging} · ${bed.room} · ${bed.bedLabel} · ${night === "thursday" ? "Thursday" : "Friday"}`)}</p><p class="meta">Selected guests appear first, sorted by last name. Filtering keeps your selections. Changes apply when you save.</p><form><label>Guest type <select data-bed-guest-type><option value="">All guest types</option>${types.map((type, index) => `<option value="${index}">${escapeHtml(type || "No guest type")}</option>`).join("")}</select></label><fieldset><legend>Selected guests (${selected.length})</legend>${renderOptions(guests.filter((guest) => selected.includes(guest.id))) || '<p class="meta">No guests selected.</p>'}</fieldset><fieldset><legend>Other attending guests</legend>${renderOptions(guests.filter((guest) => !selected.includes(guest.id))) || '<p class="meta">No other attending guests.</p>'}</fieldset><p class="meta" data-bed-guest-filter-empty hidden>No guests match this guest type.</p><div class="toolbar"><button class="button" type="submit">Save linked guests</button><button class="button button--light" type="button" data-cancel>Cancel</button></div><p class="status" aria-live="polite"></p></form>`;
+    dialog.innerHTML = `<h3 id="bedGuestDialogTitle">Linked guests</h3><p>${escapeHtml(`${bed.lodging} · ${bed.room} · ${bed.bedLabel} · ${night === "thursday" ? "Thursday" : "Friday"}`)}</p><p class="meta">Selected guests appear first, sorted by last name. Old row links need review: remove them and reselect the intended people. Filtering keeps your selections. Changes apply when you save.</p><form><label>Guest type <select data-bed-guest-type><option value="">All guest types</option>${types.map((type, index) => `<option value="${index}">${escapeHtml(type || "No guest type")}</option>`).join("")}</select></label><fieldset><legend>Selected guests (${selected.length})</legend>${renderOptions(guests.filter((guest) => selected.includes(guest.id))) || '<p class="meta">No guests selected.</p>'}</fieldset><fieldset><legend>Other attending guests</legend>${renderOptions(guests.filter((guest) => !selected.includes(guest.id))) || '<p class="meta">No other attending guests.</p>'}</fieldset><p class="meta" data-bed-guest-filter-empty hidden>No guests match this guest type.</p><div class="toolbar"><button class="button" type="submit">Save linked guests</button><button class="button button--light" type="button" data-cancel>Cancel</button></div><p class="status" aria-live="polite"></p></form>`;
     document.body.append(dialog);
     let saving = false;
     dialog.addEventListener("close", () => {

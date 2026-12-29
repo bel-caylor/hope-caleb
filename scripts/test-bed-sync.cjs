@@ -61,9 +61,9 @@ async function main() {
   // IDs and existing links whose guests no longer RSVP as attending.
   Object.assign(context, {
     cachedGuests: [
-      { __rowNumber: 2, name: 'Zoe Adams', rsvp: 'yes', type: 'Family' },
-      { __rowNumber: 3, name: 'Amy Young', rsvp: 'yes', type: 'Friends' },
-      { __rowNumber: 4, name: 'Sam Brown', rsvp: 'no', type: 'Family' },
+      { __rowNumber: 2, guestId: 'two', name: 'Zoe Adams', rsvp: 'yes', type: 'Family' },
+      { __rowNumber: 3, guestId: 'three', name: 'Amy Young', rsvp: 'yes', type: 'Friends' },
+      { __rowNumber: 4, guestId: 'four', name: 'Sam Brown', rsvp: 'no', type: 'Family' },
       { __rowNumber: 5, name: 'Unselected nonattendee', rsvp: 'no' }
     ],
     getGuestRowNumber: guest => guest.__rowNumber,
@@ -74,28 +74,40 @@ async function main() {
     escapeHtml: value => String(value)
   });
   vm.runInContext(section('  function compareGuestsByLastName(', '  function renderWorkspaceEventInvitees('), context);
-  const links = { id: 'bed1', thursdayGuests: '[2,"4","9",2]' };
+  const links = { id: 'bed1', thursdayGuests: '["guest:two","guest:four","guest:nine","guest:two"]' };
   context.links = links;
   const ids = vm.runInContext('getBedLinkedGuestIds(links, "thursday")', context);
-  assert.deepEqual(Array.from(ids), ['2', '4', '9']);
+  assert.deepEqual(Array.from(ids), ['guest:two', 'guest:four', 'guest:nine']);
   context.selected = ids;
   const options = vm.runInContext('getBedGuestOptions(selected)', context);
-  assert.deepEqual(Array.from(options.slice(0, 3), guest => guest.id).sort(), ['2', '4', '9'], 'selected guests precede other attendees');
-  assert.deepEqual(Array.from(options.filter(guest => guest.id !== '9'), guest => guest.id), ['2', '4', '3'], 'sort by last name within each section');
+  assert.deepEqual(Array.from(options.slice(0, 3), guest => guest.id).sort(), ['guest:four', 'guest:nine', 'guest:two'], 'selected guests precede other attendees');
+  assert.deepEqual(Array.from(options.filter(guest => guest.id !== 'guest:nine'), guest => guest.id), ['guest:two', 'guest:four', 'guest:three'], 'sort by last name within each section');
   const summary = vm.runInContext('renderBedGuestPicker(links, "thursday")', context);
   assert.match(summary, /Linked guests \(3\)/);
   assert.match(summary, /Sam/);
   assert.match(summary, /Zoe/);
   assert.doesNotMatch(summary, /Amy|Unselected nonattendee|checkbox|<details>/);
 
+  // Reordering rows must preserve identities. Old numeric links must never
+  // resolve to the person who now occupies that row.
+  context.cachedGuests[0].__rowNumber = 33;
+  context.cachedGuests[1].__rowNumber = 2;
+  const afterSort = vm.runInContext('renderBedGuestPicker(links, "thursday")', context);
+  assert.match(afterSort, /Zoe/);
+  assert.doesNotMatch(afterSort, /Amy/);
+  context.legacyBed = { thursdayGuests: '["2"]' };
+  const legacy = vm.runInContext('renderBedGuestPicker(legacyBed, "thursday")', context);
+  assert.match(legacy, /Needs review/);
+  assert.doesNotMatch(legacy, /Amy|Zoe/);
+
   // Filtering changes visibility only: checked guests outside the filter stay
   // checked and remain part of the Save payload.
   const filter = { addEventListener(type, callback) { this.change = callback; } };
   const empty = { hidden: true };
   const guestInputs = [
-    { value: '2', checked: true },
-    { value: '3', checked: true },
-    { value: '4', checked: false }
+    { value: 'guest:two', checked: true },
+    { value: 'guest:three', checked: true },
+    { value: 'guest:four', checked: false }
   ];
   const labels = ['Family', 'Friends', 'Family'].map(guestType => ({ dataset: { guestType }, hidden: false }));
   const form = { addEventListener(type, callback) { this.submit = callback; } };
@@ -129,7 +141,7 @@ async function main() {
   assert.ok(labels.every(label => !label.hidden));
   filter.change({ target: { value: '1' } });
   await form.submit({ preventDefault() {} });
-  assert.deepEqual(JSON.parse(savedLinks.value), ['2', '3'], 'save includes checked guests hidden by the filter');
+  assert.deepEqual(JSON.parse(savedLinks.value), ['guest:two', 'guest:three'], 'save includes checked guests hidden by the filter');
 
   // Updating the cache must refresh linked names even when table rendering is
   // suppressed while a dialog or cell edit holds focus.
@@ -141,7 +153,7 @@ async function main() {
   };
   context.bedsListEl = { querySelectorAll: () => [picker] };
   vm.runInContext(section('  function upsertCachedBed(', '  function upsertCachedTodo('), context);
-  context.upsertCachedBed({ ...links, thursdayGuests: '["2","3"]' }, { render: false });
+  context.upsertCachedBed({ ...links, thursdayGuests: '["guest:two","guest:three"]' }, { render: false });
   assert.equal(picker.textContent, 'Linked guests (2)');
   assert.equal(linkedNames.textContent, 'Zoe Adams, Amy Young');
   assert.equal(linkedNames.hidden, false);
@@ -162,6 +174,7 @@ async function main() {
     SpreadsheetApp: { flush() {} }, BEDS_SHEET: 'Beds',
     readRows: () => [Object.fromEntries(rows[0].map((key, i) => [key, rows[1][i]]))], mapBedRow: row => row
   });
+  vm.runInContext(esbuild.transformSync(fs.readFileSync('src/util/bed-guests.ts', 'utf8').replace('export function', 'function'), { loader: 'ts' }).code, server);
   vm.runInContext(esbuild.transformSync(fn.replace('export function', 'function'), { loader: 'ts' }).code, server);
   const result = server.saveBedAssignment({ id: 'bed1', field: 'wednesday', value: ' Alex ' });
   assert.deepEqual(writes.map(w => w.col), [4, 3]);
@@ -170,6 +183,22 @@ async function main() {
   assert.equal(result.Friday, 'Taylor');
   assert.throws(() => server.saveBedAssignment({ id: 'missing', field: 'friday', value: 'X' }), /no longer exists/);
   assert.throws(() => server.saveBedAssignment({ id: 'bed1', field: 'lodging', value: 'X' }), /assignment night/);
+  let guests = [{ 'Guest Id': 'two', Name: 'Zoe Adams' }, { Name: 'Amy Young' }];
+  server.GUESTS_SHEET = 'Guests';
+  server.readRows = name => name === 'Guests' ? guests : [Object.fromEntries(rows[0].map((key, i) => [key, rows[1][i]]))];
+  rows[0].push('ThursdayGuests'); rows[1].push('[]');
+  const saveLinks = value => server.saveBedAssignment({ id: 'bed1', field: 'thursdayGuests', value: JSON.stringify(value) });
+  saveLinks(['guest:two', 'name:Amy Young']);
+  assert.equal(rows[1][5], '["guest:two","name:Amy Young"]');
+  guests.reverse();
+  saveLinks(['guest:two']);
+  assert.equal(rows[1][5], '["guest:two"]', 'sorting guests must not change persisted identity');
+  const writeCount = writes.length;
+  assert.throws(() => saveLinks(['2']), /need review/);
+  assert.throws(() => saveLinks(['guest:missing']), /missing/);
+  guests.push({ Name: 'Amy Young' });
+  assert.throws(() => saveLinks(['name:Amy Young']), /duplicate/);
+  assert.equal(writes.length, writeCount, 'invalid identities must not write any bed cells');
   console.log('Bed sync regression checks passed.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

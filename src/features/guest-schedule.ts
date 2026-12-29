@@ -1,4 +1,5 @@
-import { BEDS_SHEET, PLANNER_V2_EVENTS_SHEET } from "../constants";
+import { bedGuestKey } from "../util/bed-guests";
+import { BEDS_SHEET, GUESTS_SHEET, PLANNER_V2_EVENTS_SHEET } from "../constants";
 import { getGuestScheduleTasksForEvents, getScheduleEventAssignees } from "./planner-v2";
 import { readRows } from "../util/sheets";
 
@@ -90,10 +91,13 @@ export function getGuestSchedule(guest: { name: string; type: string }, seeAll =
 
 /** Only explicit guest links are public; free-text notes and other occupants stay private. */
 export function getGuestLodging(guest: { rowNumber: string }) {
+  const keys = readRows(GUESTS_SHEET).map(bedGuestKey);
+  const key = keys[Number(guest.rowNumber) - 2];
+  if (!key || keys.filter((item) => item === key).length !== 1) return [];
   return readRows(BEDS_SHEET).flatMap((row) => ["Wednesday", "Thursday", "Friday"].flatMap((night) => {
     let ids: unknown;
     try { ids = JSON.parse(String(row[`${night}Guests`] || "[]")); } catch (_) { return []; }
-    if (!Array.isArray(ids) || !ids.includes(guest.rowNumber)) return [];
+    if (!Array.isArray(ids) || !ids.includes(key)) return [];
     const rawUrl = String(row.URL || "").trim();
     return [{ night, lodging: String(row.Lodging || ""), room: String(row.Room || ""),
       bed: String(row.BedLabel || ""), url: /^https?:\/\//i.test(rawUrl) ? rawUrl : "" }];
