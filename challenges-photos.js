@@ -1,15 +1,21 @@
-/* Reuse the existing public notes/Drive service; never infer success from an opaque POST. */
-window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId = 'new-photo' }) => {
-  const endpoint = HOME_RSVP.scriptUrl;
-  let requestSequence = 0;
-  const requestId = () => globalThis.crypto?.randomUUID?.() || `request-${Date.now().toString(36)}-${++requestSequence}-${Math.random().toString(36).slice(2)}`;
-  const prefix = 'Wedding Challenges / New-Friend Photo / ';
+// Share ownership across every challenge so later uploads preserve earlier deletion records.
+const challengePhotoOwnership = (() => {
   const ownershipKey = 'hope-caleb-photo-ownership-v1';
   let ownership = {};
   try {
     const saved = JSON.parse(localStorage.getItem(ownershipKey) || '{}');
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) ownership = saved;
   } catch { /* A clear message is shown before uploading if ownership cannot be saved. */ }
+  return { ownership, saveOwnership: () => localStorage.setItem(ownershipKey, JSON.stringify(ownership)) };
+})();
+
+/* Reuse the existing public notes/Drive service; never infer success from an opaque POST. */
+window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId = 'new-photo' }) => {
+  const endpoint = HOME_RSVP.scriptUrl;
+  let requestSequence = 0;
+  const requestId = () => globalThis.crypto?.randomUUID?.() || `request-${Date.now().toString(36)}-${++requestSequence}-${Math.random().toString(36).slice(2)}`;
+  const prefix = 'Wedding Challenges / New-Friend Photo / ';
+  const { ownership, saveOwnership } = challengePhotoOwnership;
   const sameName = (a, b) => String(a || '').trim().toLocaleLowerCase() === String(b || '').trim().toLocaleLowerCase();
   let deletionSupported = false;
   let videoSupported = false;
@@ -66,7 +72,6 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       }
     });
   });
-  function saveOwnership() { localStorage.setItem(ownershipKey, JSON.stringify(ownership)); }
   const uploadDialog = document.createElement('dialog');
   uploadDialog.className = 'challenge-upload-dialog';
   uploadDialog.id = `${challengeId}-upload-dialog`;
