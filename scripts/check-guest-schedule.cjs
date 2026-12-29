@@ -153,7 +153,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane <Doe>", canViewTasks: true, lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
+  let payload = { people: [{ name: "Jane Doe", canViewTasks: true, lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
@@ -197,17 +197,22 @@ async function bundle(file, globals = {}) {
   assert(!html.includes("View map"));
   assert(!html.includes("google.com/maps"));
   assert(html.includes("<p>Garden</p>"));
-  assert.equal((html.match(/6:00 PM/g) || []).length, 2);
+  assert.equal((html.match(/6:00 PM/g) || []).length, 3);
   assert(!html.includes("Central Time"));
   assert(html.includes("Place &lt;flowers&gt;"));
   assert(html.includes(" — Jane D., John D."));
-  assert(html.indexOf("Who&#8217;s invited") < html.indexOf("<h4>To-dos</h4>"));
-  assert(!html.includes("Jane Doe"));
+  assert(html.indexOf('data-schedule-tab="todos"') < html.indexOf('data-schedule-tab="thursday"'));
+  assert(html.includes('<h4>Assigned to you</h4>'));
+  assert(html.indexOf("Place &lt;flowers&gt;") < html.indexOf("Other to-dos (1)"));
+  const todosPanel = html.split('id="schedule-panel-todos"')[1].split('id="schedule-panel-thursday"')[0];
+  assert(!todosPanel.includes('class="personal-schedule-day"'));
+  assert(html.includes('id="schedule-tab-todos" aria-controls="schedule-panel-todos" aria-selected="true"'));
+  assert(!html.includes(" — Jane Doe"));
   assert(html.includes("Wedding Party, Family &lt;Caylor&gt;, Jane D., John D."));
   assert(!html.includes("Wedding P."));
   assert(!html.includes("Assigned to:"));
   assert(!html.includes("Location to be confirmed"));
-  assert(html.includes("<strong>Check chairs</strong></li>"));
+  assert(html.includes("<strong>Check chairs</strong>"));
   assert(!html.includes("Not assigned yet"));
   assert(html.includes("Completed"));
   assert(html.includes("data-schedule-photos="));
