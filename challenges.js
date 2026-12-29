@@ -209,6 +209,10 @@
   if (!navigation) return;
   const tabs = [...navigation.querySelectorAll('a')];
   const panels = tabs.map(tab => document.querySelector(tab.getAttribute('href')));
+  const cleanupStartsAt = Date.parse('2027-01-08T21:30:00-06:00');
+  let coordinator = false;
+  let identityRequest = 0;
+  let checkedIdentity;
   navigation.setAttribute('role', 'tablist');
   tabs.forEach((tab, index) => {
     tab.setAttribute('role', 'tab');
@@ -219,7 +223,7 @@
   });
   function select(id, focus = false) {
     const index = panels.findIndex(panel => panel.id === id || panel.contains(document.getElementById(id)));
-    if (index < 0) return;
+    if (index < 0 || tabs[index].hidden) return;
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
@@ -258,17 +262,56 @@
       history.replaceState(null, '', '#' + panels[index].id);
     });
     tab.addEventListener('keydown', event => {
+      const visible = tabs.filter(item => !item.hidden);
+      const position = visible.indexOf(tab);
       let next;
-      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'ArrowRight') next = (position + 1) % visible.length;
+      if (event.key === 'ArrowLeft') next = (position + visible.length - 1) % visible.length;
       if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = tabs.length - 1;
+      if (event.key === 'End') next = visible.length - 1;
       if (next === undefined) return;
-      event.preventDefault(); select(panels[next].id, true);
+      event.preventDefault(); select(visible[next].getAttribute('href').slice(1), true);
     });
   });
   const fromHash = () => { let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; } select(id); };
-  select('cocktail'); fromHash();
+  function updateAvailability() {
+    const cleanupTime = Date.now() >= cleanupStartsAt;
+    document.querySelector('#tab-cleanup').hidden = !cleanupTime && !coordinator;
+    document.querySelector('#tab-cocktail').hidden = cleanupTime;
+    const selected = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
+    if (!selected || selected.hidden) {
+      const hadFocus = selected === document.activeElement;
+      select(cleanupTime ? 'cleanup' : 'cocktail', hadFocus);
+      if (selected) history.replaceState(null, '', cleanupTime ? '#cleanup' : '#cocktail');
+    }
+    if (document.querySelector('#tab-cleanup').hidden) document.querySelector('#cleanup').hidden = true;
+  }
+  async function checkCoordinator() {
+    const names = getSavedRsvpLookupNames();
+    const identity = JSON.stringify(names);
+    if (identity === checkedIdentity) return;
+    checkedIdentity = identity;
+    const request = ++identityRequest;
+    coordinator = false;
+    updateAvailability();
+    if (!names.firstName || !names.lastName) return;
+    try {
+      const url = new URL('guest-schedule', HOME_RSVP.lookupUrl);
+      url.searchParams.set('firstName', names.firstName);
+      url.searchParams.set('lastName', names.lastName);
+      const response = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const payload = await response.json();
+      if (request !== identityRequest) return;
+      coordinator = response.ok && payload.people?.length === 1 && payload.people[0].canCompleteTasks === true;
+      updateAvailability();
+      fromHash();
+    } catch (_) { if (request === identityRequest) checkedIdentity = undefined; }
+  }
+  updateAvailability(); fromHash();
+  checkCoordinator();
+  setInterval(() => { updateAvailability(); checkCoordinator(); }, 1000);
+  document.addEventListener('visibilitychange', () => { updateAvailability(); checkCoordinator(); });
+  window.addEventListener('challenge-identity-ready', checkCoordinator);
   window.addEventListener('hashchange', fromHash);
   // Keep the memories row below the site's compact desktop or mobile header.
   const siteNav = document.querySelector('.section-nav');

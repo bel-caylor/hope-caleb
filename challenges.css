@@ -178,6 +178,11 @@
 .challenge-tabs a:hover { background: #eee2de; }
 .challenge-tabs a[aria-selected="true"] { border-bottom-color: transparent; background: #eee2de; }
 .challenge-tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.challenge-tabs a[hidden] { display: none; }
+.guide-cleanup-thanks { max-width: 680px; margin: 8px auto 32px; padding: clamp(24px, 5vw, 48px); text-align: center; background: #f6f2eb; border: 1px solid var(--line); border-radius: 12px; }
+.guide-cleanup-thanks h2 { margin: 16px 0 24px; color: var(--wine); font-family: "Great Vibes", "Brush Script MT", cursive; font-size: clamp(2.8rem, 8vw, 4.2rem); font-weight: 400; line-height: 1.15; }
+.guide-cleanup-thanks p { line-height: 1.8; }
+.guide-cleanup-signature { margin-top: 28px; color: var(--wine); font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 2rem; }
 .challenge-scroll-nav { position: sticky; top: calc(var(--challenge-links-top, 0px) + var(--challenge-quick-links-height, 0px)); z-index: 18; background: #fff; }
 .page-challenges [role="tabpanel"][hidden] { display: none; }
 .page-challenges [role="tabpanel"], .challenge-photo-gallery-section { scroll-margin-top: calc(var(--challenge-links-top, 64px) + 76px); }
