@@ -87,7 +87,10 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   addContent.type = 'button'; addContent.className = 'dance-button challenge-add-content';
   addContent.textContent = 'Add a photo or video';
   addContent.setAttribute('aria-haspopup', 'dialog'); addContent.setAttribute('aria-controls', uploadDialog.id);
-  form.before(addContent, uploadDialog); uploadDialog.append(uploadHeading, form);
+  const uploadActions = document.createElement('div');
+  uploadActions.className = 'challenge-actions challenge-upload-actions';
+  form.before(uploadActions, uploadDialog); uploadActions.append(addContent);
+  uploadDialog.append(uploadHeading, form);
   addContent.addEventListener('click', () => { uploadDialog.showModal(); paintStep(); });
   closeUpload.addEventListener('click', () => uploadDialog.close());
   uploadDialog.addEventListener('close', () => { stopCamera(); videoPreview.pause(); });
