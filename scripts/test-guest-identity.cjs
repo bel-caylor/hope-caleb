@@ -39,7 +39,7 @@ console.log('Shared guest identity checks passed.');
   vm.createContext(ctx);
   vm.runInContext(block + source.slice(source.indexOf('function clearRsvpGuestContext()'), source.indexOf('function preserveRsvpLookupInMenuLinks()')) + source.slice(source.indexOf('function clearTravelAccess()'), source.indexOf('function revealTravelNavIfAllowed')) + source.slice(source.indexOf('function menuGuestIdentity()'), source.indexOf('function syncMobileMenuToggleVisibility()')), ctx);
   ctx.renderMenuGuestIdentity();
-  assert.equal(label.textContent, 'Voting as URL Guest'); assert.equal(button.hidden, false);
+  assert.equal(label.textContent, 'Signed in as URL Guest'); assert.equal(button.hidden, false);
   button.click();
   assert.equal(reloads, 1); assert.equal(location.search, ''); assert.equal(location.hash, '#cocktail');
   assert.equal(session.has('rsvp'), false); assert.equal(local.has('rsvp'), false); assert.equal(local.has('travel'), false);
@@ -47,8 +47,20 @@ console.log('Shared guest identity checks passed.');
   assert.equal(JSON.parse(local.get('hope-caleb-challenges-v1')).entries.dance.complete, true);
   assert.equal(local.get('hope-caleb-challenges-v1:saved%20guest'), 'guest progress');
   assert.equal(local.get('hope-caleb-photo-ownership-v1'), 'upload credentials');
-  assert.equal(label.textContent, 'No identity set'); assert.equal(button.hidden, true);
+  assert.equal(label.textContent, 'No person selected'); assert.equal(button.hidden, true);
   session.set('rsvp', guest); ctx.renderMenuGuestIdentity();
-  assert.equal(label.textContent, 'Voting as Saved Guest', 'preserves display-name capitalization from storage');
+  assert.equal(label.textContent, 'Signed in as Saved Guest', 'preserves display-name capitalization from storage');
   console.log('Menu identity checks passed: URL precedence, displayed guest, clearing all fallback identities, reload, and retained uploads/progress.');
 }
+const pages = ['index', 'story', 'schedule', 'seating', 'travel', 'wedding-guide', 'dance-dj'];
+for (const page of pages) {
+  const html = fs.readFileSync(`dist-public/${page}.html`, 'utf8');
+  assert.match(html, /data-menu-identity/);
+  assert.match(html, /data-change-identity/);
+  assert.match(html, /data-clear-identity/);
+  assert.match(html, /id="menu-identity-dialog"/);
+}
+for (const file of ['challenges.css', 'dance-floor.css']) {
+  assert.doesNotMatch(fs.readFileSync(`dist-public/${file}`, 'utf8'), /\.section-nav__identity\s*\{[^}]*display:\s*none/);
+}
+console.log('Built navigation checks passed on all seven menu pages; guide and dance menus keep guest controls visible.');

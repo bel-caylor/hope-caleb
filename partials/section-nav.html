@@ -13,9 +13,9 @@
   </button>
   <div class="section-nav__inner" id="section-nav-menu" data-section-menu-panel>
     <div class="section-nav__identity" aria-live="polite">
-      <p data-menu-identity>No identity set</p>
-      <button type="button" class="section-nav__clear-identity" data-change-identity aria-haspopup="dialog" aria-controls="menu-identity-dialog">Change identity</button>
-      <button type="button" class="section-nav__clear-identity" data-clear-identity hidden>Log out</button>
+      <p data-menu-identity>No person selected</p>
+      <button type="button" class="section-nav__clear-identity" data-change-identity aria-haspopup="dialog" aria-controls="menu-identity-dialog">Select a person</button>
+      <button type="button" class="section-nav__clear-identity" data-clear-identity hidden>Clear selection</button>
     </div>
     <a href="index.html#home" data-nav-page="home">Home</a>
     <a href="story.html" data-nav-page="story">Our Story</a>
@@ -45,7 +45,7 @@
 </nav>
 
 <dialog id="menu-identity-dialog" class="menu-identity-dialog" aria-labelledby="menu-identity-title">
-  <h2 id="menu-identity-title">Choose your identity</h2>
-  <p>Your votes will be saved under this name. Enter your name as it appears on your invitation.</p>
+  <h2 id="menu-identity-title">Select a person</h2>
+  <p>Your schedule and activities will use this name. Enter your name as it appears on your invitation.</p>
   <form id="menu-identity-form"><div data-guest-name-fields></div><button type="submit" class="section-nav__clear-identity">Use this name</button> <button type="button" data-close-menu-identity class="section-nav__clear-identity">Cancel</button></form>
 </dialog>

@@ -413,9 +413,9 @@ function menuGuestIdentity() {
 
 function renderMenuGuestIdentity() {
   const name = menuGuestIdentity();
-  document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Voting as ${name}` : 'No identity set'; });
+  document.querySelectorAll('[data-menu-identity]').forEach(label => { label.textContent = name ? `Signed in as ${name}` : 'No person selected'; });
   document.querySelectorAll('[data-clear-identity]').forEach(button => { button.hidden = !name; });
-  document.querySelectorAll('[data-change-identity]').forEach(button => { button.textContent = name ? 'Change identity' : 'Choose identity'; });
+  document.querySelectorAll('[data-change-identity]').forEach(button => { button.textContent = name ? 'Select a new person' : 'Select a person'; });
 }
 
 function clearMenuGuestIdentity() {

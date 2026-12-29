@@ -246,7 +246,6 @@
 }
 
 /* Match the compact guest identity strip on Wedding Challenges. */
-.page-dance-floor .section-nav__identity { display: none; }
 .dance-guest-identity { position: sticky; top: var(--dance-identity-top, 0px); z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: -24px -16px 0; padding: 8px 16px; min-height: 49px; box-sizing: border-box; background: var(--wine); color: #fff; }
 .dance-guest-identity[hidden], .dance-voter-bar[hidden] { display: none; }
 #dance-signed-in-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
