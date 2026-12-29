@@ -26,6 +26,8 @@
     <section id="dj-panel" class="dance-section dance-dj" aria-labelledby="dj-panel-label">
       <h3 class="dance-sr-only" id="dj-panel-label">DJ controls</h3>
       <div id="dj-sign-in"><p>Sign in with your approved DJ Google account to manage songs here.</p><div id="dj-google-sign-in"></div></div>
+      <button class="dance-button" type="button" id="dj-sync-playlist" hidden>Sync Spotify playlist</button>
+      <button class="dance-text-button" type="button" id="dj-spotify-connect" hidden>Connect Spotify for playlist access</button>
       <p id="dj-sync-status" class="dance-fine" role="status" aria-live="polite"></p>
       <p id="dj-status" role="status" aria-live="polite"></p>
       <div id="dj-summary"></div>
@@ -46,6 +48,8 @@
       <h3 id="dj-style-title">Dance styles</h3>
       <p>Select every style that fits. Clear all selections for Not categorized.</p>
       <fieldset id="dj-style-options" aria-label="Dance styles"></fieldset>
+      <h4>Music groups</h4>
+      <fieldset id="dj-music-options" aria-label="Music groups"></fieldset>
       <p id="dj-style-status" role="status" aria-live="polite"></p>
       <button class="dance-button" id="dj-style-save" type="submit">Save styles</button>
       <button class="dance-text-button" id="dj-style-cancel" type="button">Cancel</button>

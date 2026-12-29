@@ -1016,7 +1016,7 @@
   const musicGroups = {
     country: "Country", rock: "Rock & Pop Rock", pop: "Pop & Party Hits",
     soul: "Motown, Soul & Funk", disco: "Disco", "hip-hop": "Hip-Hop & R&B",
-    latin: "Latin", jazz: "Jazz & Standards", reggae: "Reggae"
+    latin: "Latin", jazz: "Jazz & Standards", reggae: "Reggae", review: "Needs DJ review"
   };
   // Curated groups for this saved snapshot; crossovers can appear in several groups.
   const groupPositions = {
@@ -1029,7 +1029,7 @@
     latin: [45,46,47,49,65,66,75], jazz: [33,48], reggae: [35]
   };
   for (const song of playlist.songs) {
-    song.musicGroups = Object.keys(musicGroups).filter(group => groupPositions[group].includes(song.position));
+    song.musicGroups = Object.keys(groupPositions).filter(group => groupPositions[group].includes(song.position));
   }
   globalThis.receptionPlaylist = { ...playlist, match, musicGroups };
 })();

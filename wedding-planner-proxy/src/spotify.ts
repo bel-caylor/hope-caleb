@@ -90,7 +90,7 @@ export async function lookupSpotifyTrack(id: string, env: SpotifyEnv, request: t
   return data;
 }
 
-async function accessToken(env: SpotifyEnv, request: typeof fetch) {
+export async function accessToken(env: SpotifyEnv, request: typeof fetch) {
     if (token && token.clientId === env.SPOTIFY_CLIENT_ID && token.expires > Date.now()) return token.value;
     const response = await request("https://accounts.spotify.com/api/token", {
       method: "POST", signal: AbortSignal.timeout(8000),

@@ -60,3 +60,7 @@ CREATE TABLE IF NOT EXISTS dance_playlist_songs (
   review_note TEXT NOT NULL DEFAULT '',
   PRIMARY KEY (playlist_id, song_id)
 );
+CREATE TABLE IF NOT EXISTS dance_song_music (
+  song_id TEXT PRIMARY KEY REFERENCES dance_songs(id),
+  groups_json TEXT NOT NULL DEFAULT '[]'
+);

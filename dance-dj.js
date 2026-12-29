@@ -7,12 +7,20 @@
   }
   function songInfo(song) {
     const image = song.image || playlistEntry(song)?.image || "";
-    return `${image ? `<span class="dance-song-art"><img src="${escape(image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p><p>${escape((song.categories || []).map((style) => styles[style] || style).join(" / ") || "Not categorized")}</p>${playlistEntry(song)?.review ? `<p class="dance-fine">DJ review: ${escape(playlistEntry(song).review)}</p>` : ""}${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
+    return `${image ? `<span class="dance-song-art"><img src="${escape(image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">&#9834;</span>'}<div class="dance-song-info">${priorityBadge(song)}<h4>${escape(song.title)}</h4><p>${escape(song.artist)} / ${escape(song.status)}</p><p>${escape((song.categories || []).map((style) => styles[style] || style).join(" / ") || "Not categorized")}</p>${musicGroupInfo(song)}${playlistEntry(song)?.review ? `<p class="dance-fine">DJ review: ${escape(playlistEntry(song).review)}</p>` : ""}${trackId(song) ? `<button type="button" class="dance-preview-button" data-dj-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)}">Preview</button>` : ""}</div>`;
   }
-  const playlistEntry = (song) => globalThis.receptionPlaylist?.match(song);
+  const playlistEntry = (song) => {
+    const saved = globalThis.receptionPlaylist?.match(song);
+    return song.playlistPosition != null ? { ...saved, review: song.review || "" } : saved;
+  };
   function priorityBadge(song) {
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
     return label ? `<span class="dance-priority">${label}</span>` : "";
+  }
+  function musicGroupInfo(song) {
+    const groups = song.musicGroups ?? globalThis.receptionPlaylist?.match(song)?.musicGroups ?? [];
+    const labels = globalThis.receptionPlaylist?.musicGroups || {};
+    return groups.length ? `<p>${escape(groups.map(group => labels[group] || group).join(" / "))}</p>` : "";
   }
   const player = document.querySelector("#spotify-player");
   let previewTrigger = null;
@@ -27,6 +35,18 @@
   let activeTab = "queue";
   let busy = false;
   let revision = 0;
+  let needsSpotifyAccess = false;
+  let spotifyCallback = null;
+  if (globalThis.location) {
+    const params = new URLSearchParams(location.search);
+    if (params.has("code") && params.has("state")) spotifyCallback = {code:params.get("code"),state:params.get("state")};
+    if (params.has("error")) needsSpotifyAccess = true;
+    if (params.has("code") || params.has("error")) {
+      const clean = new URL(location.href);
+      for (const key of ["code","state","error","error_description"]) clean.searchParams.delete(key);
+      history.replaceState(null,"",clean.href);
+    }
+  }
   const styles = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
   const editor = document.querySelector("#dj-style-editor");
   let editingSong = null;
@@ -45,7 +65,8 @@
     document.querySelector("#dj-style-cancel").disabled = true;
     document.querySelector("#dj-style-status").textContent = "Saving styles…";
     try {
-      const body = await api("/dance-dj-styles", { songId, styles: selected });
+      const musicGroups = [...document.querySelectorAll('#dj-music-options input:checked')].map(input => input.value);
+      const body = await api("/dance-dj-styles", { songId, styles: selected, musicGroups });
       if (current !== revision) return;
       state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
       status.textContent = "Dance styles saved for everyone.";
@@ -93,12 +114,13 @@
   async function api(path, data = {}) {
     const response = await fetch("https://hope-caleb-wedding-planner-proxy.belinda-caylor.workers.dev" + path, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, authToken: token() }), signal: AbortSignal.timeout(25000)
+      body: JSON.stringify({ ...data, authToken: token() }), signal: AbortSignal.timeout(path === "/dance-dj-sync" ? 120000 : 25000)
     });
     const body = await response.json();
     if (!response.ok || !body.ok || !Array.isArray(body.songs)) {
       const error = new Error(body.error || "Unable to load or save DJ requests. Please try again.");
       error.status = response.status;
+      error.code = body.code;
       throw error;
     }
     return body;
@@ -125,6 +147,10 @@
     document.querySelector("#dj-played").innerHTML = enabled ? '<h3>Songs played</h3>' + (sortedSongs().filter((song) => song.status === "played").map((song, index) => row(song, index, false)).join("") || '<p>No songs played yet.</p>') : "";
     document.querySelector("#dj-sign-in").hidden = enabled;
     document.querySelector("#export-requests").hidden = !enabled;
+    document.querySelector("#dj-sync-playlist").hidden = !enabled;
+    document.querySelector("#dj-sync-playlist").disabled = busy || Boolean(editingSong);
+    document.querySelector("#dj-spotify-connect").hidden = !enabled || !needsSpotifyAccess;
+    document.querySelector("#dj-spotify-connect").disabled = busy;
     document.querySelector("#dj-summary").textContent = enabled ? `${state.songs.length} shared song requests / ${state.songs.reduce((n, song) => n + song.votes, 0)} votes` : "";
     const queue = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
     document.querySelector("#dj-queue").innerHTML = enabled ? `<h3>Upcoming order</h3>${queue.map((song, index) => row(song, index, true)).join("") || "<p>Choose a song in Song requests to add it to the upcoming order.</p>"}` : "";
@@ -165,17 +191,58 @@
     try {
       const body = await api("/dance-dj-state");
       if (current !== revision) return;
+      enabled = true;
+      state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
+      let connectedSpotify = false;
+      if (spotifyCallback) {
+        const callback = spotifyCallback;
+        spotifyCallback = null;
+        needsSpotifyAccess = true;
+        await api("/dance-dj-spotify-complete",callback);
+        if (current !== revision) return;
+        needsSpotifyAccess = false;
+        connectedSpotify = true;
+      }
       syncStatus.textContent = "Updates automatically.";
       state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
       enabled = true;
-      if (!quiet) status.textContent = "";
+      if (!quiet) status.textContent = connectedSpotify ? "Spotify connected. Select Sync Spotify playlist to import new songs." : "";
     } catch (error) {
       if (current !== revision) return;
       syncStatus.textContent = error.status === 403 ? "Sign in to resume live updates." : "Updates interrupted. Showing the last loaded songs; retrying automatically.";
       if (error.status === 403) clearAccess();
+      if (error.code === "SPOTIFY_ACCESS_REQUIRED") needsSpotifyAccess = true;
       if (!quiet || error.status === 403) status.textContent = error.status === 403 ? "Sign in here with an approved DJ Google account. If you just signed in, ask the couple to confirm DJ access for that email." : error.message;
     } finally { busy = false; render(); }
   }
+  document.querySelector("#dj-sync-playlist").addEventListener("click", async () => {
+    if (busy || !enabled || editingSong) return;
+    const current = ++revision;
+    busy = true; render();
+    status.textContent = "Reading the reception playlist from Spotify…";
+    try {
+      const body = await api("/dance-dj-sync");
+      if (current !== revision) return;
+      state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
+      status.textContent = `Playlist synced: ${body.sync.added} new songs, ${body.sync.linked} existing requests added to the playlist, ${body.sync.review} needing DJ review. ${body.sync.skipped} unavailable or non-song entries skipped. Existing votes and category edits were preserved.`;
+    } catch (error) {
+      if (current !== revision) return;
+      if (error.status === 403) clearAccess();
+      if (error.code === "SPOTIFY_ACCESS_REQUIRED") needsSpotifyAccess = true;
+      status.textContent = error.message;
+    } finally { busy = false; render(); }
+  });
+  document.querySelector("#dj-spotify-connect").addEventListener("click", async () => {
+    if (busy || !enabled) return;
+    busy = true; render();
+    try {
+      const body = await api("/dance-dj-spotify-connect");
+      const url = new URL(body.connection);
+      if (url.origin !== "https://accounts.spotify.com") throw new Error("Spotify connection URL is invalid.");
+      location.assign(url.href);
+    } catch (error) { status.textContent = error.message; }
+    finally { busy = false; render(); }
+  });
   document.querySelector("#dj-panel").addEventListener("click", async (event) => {
     const preview = event.target.closest("[data-dj-preview]");
     if (preview?.dataset.djPreview) {
@@ -201,6 +268,8 @@
       styleTrigger = action;
       document.querySelector("#dj-style-title").textContent = `Dance styles: ${editingSong.title}`;
       document.querySelector("#dj-style-options").innerHTML = Object.entries(styles).map(([value, label]) => `<label><input type="checkbox" value="${value}" ${(editingSong.categories || []).includes(value) ? "checked" : ""}> ${label}</label>`).join("");
+      const groups = editingSong.musicGroups ?? globalThis.receptionPlaylist?.match(editingSong)?.musicGroups ?? ["review"];
+      document.querySelector("#dj-music-options").innerHTML = Object.entries(globalThis.receptionPlaylist?.musicGroups || {}).map(([value, label]) => `<label><input type="checkbox" value="${value}" ${groups.includes(value) ? "checked" : ""}> ${escape(label)}</label>`).join("");
       document.querySelector("#dj-style-status").textContent = "";
       editor.showModal();
       return;

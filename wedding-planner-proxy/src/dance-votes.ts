@@ -66,6 +66,9 @@ export async function danceState(input: Input, env: Env) {
     (SELECT COUNT(*) FROM dance_votes v WHERE v.song_id=s.id AND v.active=1) AS votes,
     EXISTS(SELECT 1 FROM dance_votes v WHERE v.song_id=s.id AND v.guest_id=? AND v.active=1) AS voted,
     (SELECT group_concat(style) FROM dance_song_styles c WHERE c.song_id=s.id) AS styles,
+    (SELECT groups_json FROM dance_song_music m WHERE m.song_id=s.id) AS music_groups,
+    (SELECT position FROM dance_playlist_songs p WHERE p.song_id=s.id AND p.playlist_id='5Ha9fcFDrgec9aDVFg0AVT') AS playlist_position,
+    (SELECT review_note FROM dance_playlist_songs p WHERE p.song_id=s.id AND p.playlist_id='5Ha9fcFDrgec9aDVFg0AVT') AS review_note,
     COALESCE((SELECT status FROM dance_song_status t WHERE t.song_id=s.id),'requested') AS status,
     (SELECT MAX(CASE r.role WHEN 'couple' THEN 3 WHEN 'parents' THEN 2 WHEN 'wedding-party' THEN 1 ELSE 0 END)
       FROM dance_requests q JOIN dance_guest_roles r ON r.guest_id=q.guest_id WHERE q.song_id=s.id) AS priority
@@ -73,7 +76,7 @@ export async function danceState(input: Input, env: Env) {
   const queue = await db.prepare("SELECT song_id AS id FROM dance_queue ORDER BY position,song_id").all();
   return { ok: true, queue: queue.results.map((row) => row.id), songs: result.results.map((row) => {
     const categories = String(row.styles || "").split(",").filter(Boolean);
-    return { id: row.id, title: row.title, artist: row.artist, spotify: row.spotify, image: row.image, created: row.created, votes: Number(row.votes), voted: Boolean(row.voted), categories, category: categories[0] || "uncategorized", status: row.status, priority: Number(row.priority) || 0 };
+    return { id: row.id, title: row.title, artist: row.artist, spotify: row.spotify, image: row.image, created: row.created, votes: Number(row.votes), voted: Boolean(row.voted), categories, category: categories[0] || "uncategorized", status: row.status, priority: Number(row.priority) || 0, musicGroups: row.music_groups == null ? null : JSON.parse(String(row.music_groups)), playlistPosition: row.playlist_position == null ? null : Number(row.playlist_position), review: row.review_note || "" };
   }) };
 }
 export async function manageDanceQueue(input: Input, env: Env) {
@@ -111,9 +114,12 @@ export async function editDanceStyles(input: Input, env: Env) {
     throw new DanceError("Choose valid dance styles, or clear all styles for Not categorized.");
   }
   if (!await db.prepare("SELECT id FROM dance_songs WHERE id=?").bind(id).first()) throw new DanceError("Song not found.", 404);
+  const musicGroups = new Set(["country", "rock", "pop", "soul", "disco", "hip-hop", "latin", "jazz", "reggae", "review"]);
+  if (input.musicGroups !== undefined && (!Array.isArray(input.musicGroups) || input.musicGroups.length > musicGroups.size || input.musicGroups.some(group => typeof group !== "string" || !musicGroups.has(group)))) throw new DanceError("Choose valid music groups.");
   await db.batch([
     db.prepare("DELETE FROM dance_song_styles WHERE song_id=?").bind(id),
-    ...[...new Set(input.styles)].map((style) => db.prepare("INSERT INTO dance_song_styles(song_id,style) VALUES(?,?)").bind(id, style))
+    ...[...new Set(input.styles)].map((style) => db.prepare("INSERT INTO dance_song_styles(song_id,style) VALUES(?,?)").bind(id, style)),
+    ...(Array.isArray(input.musicGroups) ? [db.prepare("INSERT INTO dance_song_music(song_id,groups_json) VALUES(?,?) ON CONFLICT(song_id) DO UPDATE SET groups_json=excluded.groups_json").bind(id, JSON.stringify([...new Set(input.musicGroups)])), db.prepare("UPDATE dance_playlist_songs SET review_note='' WHERE song_id=?").bind(id)] : [])
   ]);
   return danceState(input, env);
 }

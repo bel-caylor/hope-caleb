@@ -12,7 +12,7 @@ const context = { document: { querySelector: node, addEventListener() {} }, wind
   fetch: async () => ({ ok: true, json: async () => ({ ok: true, songs: context.receptionPlaylist.songs.map(song => ({
     id: String(song.position), title: song.title, artist: song.artist,
     categories: song.styles, votes: song.position === 62 ? 100 : song.position, voted: false
-  })) }) }) };
+  })).concat([{id:'synced',title:'New synced song',artist:'New artist',spotify:'https://open.spotify.com/track/'+'z'.repeat(22),categories:[],musicGroups:['review'],playlistPosition:80,votes:0}]) }) }) };
 (async () => {
   vm.runInNewContext(fs.readFileSync('dance-playlist.js', 'utf8'), context);
   const playlist = context.receptionPlaylist;
@@ -27,7 +27,9 @@ const context = { document: { querySelector: node, addEventListener() {} }, wind
   await new Promise(resolve => setImmediate(resolve));
   const list = node('#guide-song-list');
   const groups = node('#guide-music-groups');
-  assert.match(groups.innerHTML, /All music \(76\)/);
+  assert.match(groups.innerHTML, /All music \(77\)/);
+  assert.match(list.innerHTML, /New synced song/);
+  assert.match(groups.innerHTML, /Needs DJ review \(1\)/);
   assert.ok(list.innerHTML.indexOf('Neon Moon') < list.innerHTML.indexOf('Babydoll'), 'most votes is the default');
   groups.value = 'country';
   groups.listeners.change();

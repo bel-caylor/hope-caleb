@@ -52,7 +52,9 @@
     // Keep only saved bride-playlist entries, using the server song IDs for votes.
     songs = body.songs.flatMap(song => {
       const entry = playlist.match(song);
-      return entry ? [{ ...entry, id: song.id, votes: Number(song.votes) || 0, voted: Boolean(song.voted), styles: Array.isArray(song.categories) ? song.categories.filter(value => labels[value]) : entry.styles || [] }] : [];
+      if (!entry && song.playlistPosition == null) return [];
+      const trackId = /^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})$/.exec(song.spotify || "")?.[1];
+      return [{ ...(entry || { title: song.title, artist: song.artist, image: song.image, spotifyIds: trackId ? [trackId] : [], position: song.playlistPosition }), id: song.id, position: song.playlistPosition ?? entry?.position, musicGroups: Array.isArray(song.musicGroups) ? song.musicGroups.filter(group => playlist.musicGroups[group]) : entry?.musicGroups || ["review"], votes: Number(song.votes) || 0, voted: Boolean(song.voted), styles: Array.isArray(song.categories) ? song.categories.filter(value => labels[value]) : entry?.styles || [] }];
     });
     loaded = true;
   }

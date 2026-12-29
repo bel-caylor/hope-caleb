@@ -112,6 +112,10 @@ print(json.dumps(out))`;
   response = await worker.fetch(apiRequest('/dance-dj-styles', { authToken: 'session.12345678-1234-1234-1234-123456789012', songId: id, styles: ['slow'] }), authEnv, {});
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).songs.find((song) => song.id === id).categories, ['slow']);
+  for (const route of ['/dance-dj-sync', '/dance-dj-spotify-connect', '/dance-dj-spotify-complete']) {
+    response = await worker.fetch(apiRequest(route, {}), authEnv, {});
+    assert.equal(response.status, 403, `${route} requires DJ access`);
+  }
   fs.rmSync(folder, { recursive: true });
   console.log('Passed SQLite/server checks: named duplicate votes, private voter records, trusted role highlights, multi-style requests, DJ queue ordering, played status, and authorized-only DJ/voter access.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
