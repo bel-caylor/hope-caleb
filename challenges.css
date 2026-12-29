@@ -251,9 +251,16 @@ body.page-challenges { overflow-x: clip; }
 .memory-gallery-heart:disabled { cursor: default; opacity: .6; }
 
 /* Wedding Guide: practical details first, optional activities beneath. */
+.page-challenges { --guide-details-bg: #fffaf1; --guide-activities-bg: #edf0e4; }
 .guide-welcome { background: #fff; padding-block: 24px; }
 .guide-welcome h2 { margin: 0 0 8px; font-size: 1.5rem; }
 .guide-welcome p { margin: 0; line-height: 1.6; }
+.guide-welcome p + p { margin-top: 12px; }
+.guide-color-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; padding: 0; list-style: none; font-size: .85rem; }
+.guide-color-key li { display: flex; align-items: center; gap: 8px; }
+.guide-color-key li::before { content: ''; width: 16px; height: 16px; flex: 0 0 16px; border: 1px solid var(--line); border-radius: 4px; }
+.guide-color-key-details::before { background: var(--guide-details-bg); }
+.guide-color-key-activities::before { background: var(--guide-activities-bg); }
 .guide-menu { padding: 24px; margin: 24px 0; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
 .guide-menu h3 { margin-top: 0; }
 .guide-dinner-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
@@ -303,6 +310,10 @@ body.page-challenges { overflow-x: clip; }
 .signature-menu #signature-title { margin: 0; font-family: "Lora", Georgia, serif; font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
 .signature-menu .guide-accordion-body { text-align: center; }
 .live-music h3 { margin-top: 0; }
+
+/* Keep each category consistent in both collapsed and expanded states. */
+.page-challenges :is(.guide-menu, .challenge-volunteer-card).guide-accordion:not(.guide-activities) { background: var(--guide-details-bg); border-color: var(--line); }
+.page-challenges .guide-activities { background: var(--guide-activities-bg); border-color: var(--line); }
 #musician-bios article + article { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 
 .guide-beverages { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; line-height: 1.6; }
