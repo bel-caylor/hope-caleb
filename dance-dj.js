@@ -11,7 +11,6 @@
   }
   const playlistEntry = (song) => globalThis.receptionPlaylist?.match(song);
   function priorityBadge(song) {
-    if (playlistEntry(song)) return '<span class="dance-priority">Bride’s must-play</span>';
     const label = { 3: "Couple request", 2: "Parents request", 1: "Wedding party request" }[song.priority];
     return label ? `<span class="dance-priority">${label}</span>` : "";
   }
