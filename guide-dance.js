@@ -68,6 +68,7 @@
   }
   async function update(songId) {
     if (busy) return;
+    status.hidden = false;
     syncIdentity();
     if (songId && (!identity.firstName || !identity.lastName)) {
       pendingSong = songId;
@@ -86,11 +87,12 @@
       syncIdentity();
       if (currentRevision !== revision) return;
       apply(body);
-      status.textContent = song ? (song.voted ? "Your vote was removed." : "Your vote is saved.") : "Votes are up to date.";
+      status.textContent = song ? (song.voted ? "Your vote was removed." : "Your vote is saved.") : "";
     } catch (error) {
-      status.textContent = error.message + " Use Refresh votes to try again.";
+      status.textContent = error.message + " Votes will retry automatically.";
     } finally {
       busy = false;
+      status.hidden = !status.textContent;
       render();
       if (songId) [...list.querySelectorAll("[data-guide-vote]")].find(button => button.dataset.guideVote === songId)?.focus({ preventScroll: true });
       if (currentRevision !== revision && accordion.open) update();
@@ -155,7 +157,6 @@
     [...musicGroups.querySelectorAll("button")].find(item => item.dataset.musicGroup === selectedMusicGroup)?.focus({ preventScroll: true });
   });
   sort.addEventListener("change", render);
-  document.querySelector("#guide-dance-refresh").addEventListener("click", () => update());
   accordion.addEventListener("toggle", () => { if (accordion.open) update(); });
   setInterval(() => { if (accordion.open && !document.hidden && !accordion.closest('[hidden]')) update(); }, 15000);
   window.addEventListener("online", () => { if (accordion.open) update(); });
