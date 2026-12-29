@@ -228,7 +228,7 @@ async function bundle(file, globals = {}) {
   assert(!elements.get("[data-schedule-person]").hidden);
   assert(!html.includes("data-schedule-task="));
   assert(html.includes('data-schedule-tab="thursday"'));
-  assert(html.includes('data-schedule-tab="friday"'));
+  assert(!html.includes('data-schedule-tab="friday"'));
   assert(html.includes('data-schedule-tab="todos"'));
   payload.people[0].canViewTasks = false;
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();

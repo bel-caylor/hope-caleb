@@ -86,11 +86,16 @@
         </div>
       </details>`;
     }).join("");
-    const tabs = [
+    let tabs = [
       { key: "thursday", label: "Thursday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-07") },
       { key: "friday", label: "Friday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-08") }
     ];
     if (canViewTodos) tabs.push({ key: "todos", label: "To-dos", events: events.filter(event => Array.isArray(event.tasks) && event.tasks.length) });
+    tabs = tabs.filter(tab => tab.events.length);
+    if (!tabs.length) {
+      eventsPanel.innerHTML = '<p class="meta">No events or to-dos listed for this view.</p>';
+      return;
+    }
     eventsPanel.innerHTML = `<div class="schedule-tabs" role="tablist" aria-label="Wedding week">${tabs.map((tab, index) => `<button type="button" role="tab" id="schedule-tab-${tab.key}" aria-controls="schedule-panel-${tab.key}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-schedule-tab="${tab.key}">${tab.label}</button>`).join("")}</div>` + tabs.map((tab, index) => {
       lastDay = "";
       return `<section role="tabpanel" id="schedule-panel-${tab.key}" aria-labelledby="schedule-tab-${tab.key}" tabindex="0" ${index ? "hidden" : ""}>${renderEvents(tab.events, tab.key === "todos") || '<p class="meta">Nothing listed here yet.</p>'}</section>`;
