@@ -27,7 +27,7 @@
   let enabled = false;
   let busy = false;
   let revision = 0;
-  const styles = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
+  const styles = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
   const editor = document.querySelector("#dj-style-editor");
   let editingSong = null;
   let styleTrigger = null;

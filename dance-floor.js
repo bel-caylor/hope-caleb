@@ -1,10 +1,10 @@
 (() => {
   "use strict";
   const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const styles = { uncategorized: "Not categorized", line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
+  const styles = { uncategorized: "Not categorized", line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
   const categoryOf = (value) => Object.hasOwn(styles, value) ? value : "uncategorized";
   const songStyles = (song) => [...new Set((Array.isArray(song.categories) ? song.categories : [song.category]).map(categoryOf))].filter((style) => style !== "uncategorized");
-  const categoryOptions = (selected) => Object.entries(styles).filter(([value]) => value !== "bachata").map(([value, label]) => `<option value="${value}" ${selected === value ? "selected" : ""}>${label}</option>`).join("");
+  const categoryOptions = (selected) => Object.entries(styles).map(([value, label]) => `<option value="${value}" ${selected === value ? "selected" : ""}>${label}</option>`).join("");
   const categoryFilter = document.querySelector("#song-category-filter");
   const requestStyle = document.querySelector("#request-style");
   categoryFilter.innerHTML = '<option value="all">All dance styles</option>' + categoryOptions("");

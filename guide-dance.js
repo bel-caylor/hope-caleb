@@ -8,7 +8,7 @@
   const style = document.querySelector("#guide-song-style");
   const sort = document.querySelector("#guide-song-sort");
   const playlist = globalThis.receptionPlaylist;
-  const labels = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", bachata: "Bachata", party: "Party Favorites", other: "Other" };
+  const labels = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
   const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const normalize = value => String(value).normalize("NFKC").toLocaleLowerCase().trim();
   let songs = [], loaded = false, busy = false, revision = 0;
