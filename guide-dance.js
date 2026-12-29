@@ -41,9 +41,8 @@
     const styleSongs = songs.filter(song => style.value === "all" || song.styles.includes(style.value));
     const groupCounts = Object.entries(playlist.musicGroups).map(([value, label]) => [value, label, styleSongs.filter(song => song.musicGroups.includes(value)).length]);
     if (loaded && selectedMusicGroup !== "all" && !groupCounts.some(([value,, count]) => value === selectedMusicGroup && count)) selectedMusicGroup = "all";
-    const focusedGroup = musicGroups.contains(document.activeElement) ? document.activeElement.dataset.musicGroup : null;
-    musicGroups.innerHTML = [["all", "All music", styleSongs.length], ...groupCounts.filter(([,, count]) => count)].map(([value, label, count]) => `<button type="button" data-music-group="${escape(value)}" aria-pressed="${selectedMusicGroup === value}">${escape(label)}${loaded ? ` (${count})` : ""}</button>`).join("");
-    if (focusedGroup) [...musicGroups.querySelectorAll("button")].find(button => button.dataset.musicGroup === focusedGroup)?.focus({ preventScroll: true });
+    musicGroups.innerHTML = [["all", "All music", styleSongs.length], ...groupCounts.filter(([,, count]) => count)].map(([value, label, count]) => `<option value="${escape(value)}">${escape(label)}${loaded ? ` (${count})` : ""}</option>`).join("");
+    musicGroups.value = selectedMusicGroup;
     const visible = styleSongs.filter(song => selectedMusicGroup === "all" || song.musicGroups.includes(selectedMusicGroup));
     visible.sort(sort.value === "title" ? (a, b) => a.title.localeCompare(b.title) : (a, b) => b.votes - a.votes || a.position - b.position);
     document.querySelector("#guide-song-count").textContent = loaded ? `${visible.length} of ${songs.length} songs` : "";
@@ -149,12 +148,9 @@
     if (button) update(button.dataset.guideVote);
   });
   style.addEventListener("change", render);
-  musicGroups.addEventListener("click", event => {
-    const button = event.target.closest("[data-music-group]");
-    if (!button || (button.dataset.musicGroup !== "all" && !playlist.musicGroups[button.dataset.musicGroup])) return;
-    selectedMusicGroup = button.dataset.musicGroup;
+  musicGroups.addEventListener("change", () => {
+    selectedMusicGroup = musicGroups.value;
     render();
-    [...musicGroups.querySelectorAll("button")].find(item => item.dataset.musicGroup === selectedMusicGroup)?.focus({ preventScroll: true });
   });
   sort.addEventListener("change", render);
   accordion.addEventListener("toggle", () => { if (accordion.open) update(); });

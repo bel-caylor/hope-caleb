@@ -22,13 +22,16 @@ const context = { document: { querySelector: node, addEventListener() {} }, wind
     assert.equal(new Set(song.musicGroups).size, song.musicGroups.length);
   }
   vm.runInNewContext(fs.readFileSync('guide-dance.js', 'utf8'), context);
-  await node('#guide-dance-refresh').listeners.click();
+  node('#dance-floor').open = true;
+  await node('#dance-floor').listeners.toggle();
+  await new Promise(resolve => setImmediate(resolve));
   const list = node('#guide-song-list');
   const groups = node('#guide-music-groups');
   assert.match(groups.innerHTML, /All music \(76\)/);
   assert.ok(list.innerHTML.indexOf('Neon Moon') < list.innerHTML.indexOf('Babydoll'), 'most votes is the default');
-  groups.listeners.click({ target: { closest: () => ({ dataset: { musicGroup: 'country' } }) } });
-  assert.match(groups.innerHTML, /data-music-group="country" aria-pressed="true"/);
+  groups.value = 'country';
+  groups.listeners.change();
+  assert.equal(groups.value, 'country');
   assert.match(list.innerHTML, /Neon Moon/);
   assert.ok(!list.innerHTML.includes('Mr. Brightside'));
   const countryCount = playlist.songs.filter(song => song.musicGroups.includes('country')).length;
@@ -40,7 +43,7 @@ const context = { document: { querySelector: node, addEventListener() {} }, wind
   assert.equal((list.innerHTML.match(/<article /g) || []).length, combined.length);
   for (const group of Object.keys(playlist.musicGroups)) {
     const hasSongs = playlist.songs.some(song => song.styles.includes('slow') && song.musicGroups.includes(group));
-    assert.equal(groups.innerHTML.includes(`data-music-group="${group}"`), hasSongs, 'only populated groups appear');
+    assert.equal(groups.innerHTML.includes(`value="${group}"`), hasSongs, 'only populated groups appear');
   }
   for (const file of ['guide-dance.js', 'dance-playlist.js', 'challenges.css']) {
     assert.equal(fs.readFileSync(file, 'utf8'), fs.readFileSync(`dist-public/${file}`, 'utf8'));

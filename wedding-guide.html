@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="site.css?v=challenges-1">
   <link rel="stylesheet" href="dance-floor.css?v=challenges-1">
   <link rel="stylesheet" href="seating.css?v=guide-seating-1">
-  <link rel="stylesheet" href="challenges.css?v=guide-colors-13">
+  <link rel="stylesheet" href="challenges.css?v=music-dropdown-14">
 </head>
 <body class="page-dance page-dance-guest page-challenges">
   <header class="site-header" id="top"><section class="hero-copy"><h1>Hope &amp; Caleb</h1></section></header>
@@ -120,8 +120,8 @@
             <p>Enter your first and last name as they appear on your invitation.</p>
             <form id="guide-dance-name"><div data-guest-name-fields></div><button class="dance-button" type="submit">Use this name for voting</button></form>
           </dialog>
-          <div id="guide-music-groups" class="guide-music-groups" role="group" aria-label="Filter by music group"></div>
           <div class="guide-dance-filters">
+            <label><strong>Music style</strong><select id="guide-music-groups"><option value="all">All music</option></select></label>
             <label>Dance style<select id="guide-song-style"><option value="all">All dance styles</option></select></label>
             <label>Sort<select id="guide-song-sort"><option value="votes" selected>Most votes</option><option value="title">Song title</option></select></label>
           </div>
@@ -166,6 +166,6 @@
   <script src="dance-playlist.js?v=guide-dance-1"></script>
   <script src="spotify-preview.js?v=1"></script>
   <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-  <script src="guide-dance.js?v=simplified-2"></script>
+  <script src="guide-dance.js?v=music-dropdown-3"></script>
 </body>
 </html>
