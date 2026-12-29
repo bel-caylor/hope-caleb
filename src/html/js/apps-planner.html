@@ -7134,6 +7134,23 @@
     return lastName(left).localeCompare(lastName(right)) || fullName(left).localeCompare(fullName(right));
   }
 
+  function renderWorkspaceEventResponsibility(event) {
+    const selected = (Array.isArray(event.assignedUserIds) ? event.assignedUserIds : String(event.assignedUserIds || "").split(/[\n,;]+/)).map(String).filter(Boolean);
+    const choices = new Map();
+    const add = (id, label) => { if (!choices.has(id.toLowerCase())) choices.set(id.toLowerCase(), { id, label }); };
+    (cachedWorkspaceInvitees.groups || []).forEach(group => add(`guest-type:${group}`, group));
+    getWorkspaceInviteeGuestChoices().forEach(guest => add(`guest:${guest.id || guest.name}`, guest.name));
+    selected.forEach(id => add(id, getWorkspaceTaskAssigneeLabel([id])));
+    const selectedKeys = new Set(selected.map(id => id.toLowerCase()));
+    const checkbox = ({ id, label }) => `<label class="workspace-invitees__choice"><input type="checkbox" name="eventResponsibleIds" value="${escapeHtml(id)}" ${selectedKeys.has(id.toLowerCase()) ? "checked" : ""}>${escapeHtml(label)}</label>`;
+    const values = [...choices.values()];
+    return `<section class="workspace-invitees-card"><fieldset class="workspace-invitees"><legend>Who's responsible?</legend>
+      <p class="meta">Choose the people or teams responsible for making this event happen.</p>
+      <div class="workspace-invitees__choices workspace-invitees__choices--groups">${values.filter(item => item.id.startsWith("guest-type:")).map(checkbox).join("")}</div>
+      <details><summary>Choose people</summary><div class="workspace-invitees__choices">${values.filter(item => !item.id.startsWith("guest-type:")).map(checkbox).join("") || '<p class="meta">No people available yet.</p>'}</div></details>
+    </fieldset></section>`;
+  }
+
   function renderWorkspaceEventInvitees(event) {
     const selection = parseWorkspaceInvitationSelection(event.invitees);
     const groups = Array.isArray(cachedWorkspaceInvitees.groups) ? cachedWorkspaceInvitees.groups : [];
@@ -7325,6 +7342,7 @@
             return `<li class="workspace-invitees__guest workspace-invitees__guest--removable ${attendingNames.has(guestName.toLowerCase()) ? "" : "workspace-invitees__guest--not-attending"}" title="${attendingNames.has(guestName.toLowerCase()) ? "Attending" : "Not marked as attending"}">${escapeHtml(guestName)}${`<button type="button" class="workspace-invitees__remove" data-remove-workspace-invitee="${escapeHtml(guestName)}" aria-label="Remove ${escapeHtml(guestName)} from this event" title="Remove ${escapeHtml(guestName)}">×</button>`}</li>`;
           }).join("")}</ul></details>` : '<p class="meta">Select a group or add an individual guest.</p>'}
         </div>
+        ${renderWorkspaceEventResponsibility(draft)}
         <label>Notes <textarea name="notes" placeholder="Add any context for this event.">${escapeHtml(draft.notes || "")}</textarea></label>
         <div class="toolbar">
           <button class="button" type="submit">${draft.isManual ? "Create event" : "Create event page"}</button>
@@ -7334,6 +7352,9 @@
     `;
     workspaceDraftContentEl.querySelector("[data-discard-workspace-draft]")?.addEventListener("click", clearWorkspaceDraft);
     workspaceDraftContentEl.querySelector("#workspaceDraftForm")?.addEventListener("submit", saveWorkspaceDraft);
+    workspaceDraftContentEl.querySelectorAll('[name="eventResponsibleIds"]').forEach(input => input.addEventListener("change", () => {
+      draft.assignedUserIds = new FormData(workspaceDraftContentEl.querySelector("#workspaceDraftForm")).getAll("eventResponsibleIds");
+    }));
     workspaceDraftContentEl.querySelectorAll("[data-title-case]").forEach((input) => {
       input.addEventListener("input", () => {
         // Keep a just-entered space: formatTitleCase trims for saved labels, but
@@ -7760,7 +7781,7 @@
         audience: "wedding_party",
         invitees: String(new FormData(form).get("invitees") || "").trim(),
         notes: String(data.notes || "").trim(),
-        assignedUserIds: [],
+        assignedUserIds: new FormData(form).getAll("eventResponsibleIds"),
         createdAt: now,
         updatedAt: now
       };
@@ -8008,10 +8029,12 @@
           <section class="workspace-invitees-card">
             ${renderWorkspaceEventInvitees(event)}
           </section>
+          ${isPlanningProject ? "" : renderWorkspaceEventResponsibility(event)}
           <button class="button button--light" type="submit">Save ${isPlanningProject ? "project" : "event"} details</button>
         </form>` : `<div class="workspace-event-readonly-details">
           ${isPlanningProject ? "" : `<div class="workspace-event-details-fields"><div><span>Date</span><strong>${escapeHtml(formatWorkspaceEventDate(event))}</strong></div><div><span>Time</span><strong>${escapeHtml(formatWorkspaceEventTime(event))}</strong></div><div><span>Location</span><strong>${escapeHtml(event.location || "Location not set")}</strong></div></div>`}
           ${event.notes ? `<div class="workspace-event-details-notes"><span>Notes</span><p>${escapeHtml(event.notes)}</p></div>` : ""}
+          <section class="workspace-invitees-card"><h4>Who's responsible?</h4><p>${escapeHtml(getWorkspaceTaskAssigneeLabel(event.assignedUserIds))}</p></section>
           <section class="workspace-invitees-card"><h4>Who's invited?</h4><p class="meta">You are included in this event.</p></section>
         </div>`}
       </section>
@@ -8161,7 +8184,8 @@
         startsAt: isPlanningProject ? "" : toWorkspaceDateTime(data.eventDate, data.eventTime),
         location: isPlanningProject ? "" : String(data.location || "").trim(),
         invitees: String(new FormData(form).get("invitees") || "").trim(),
-        notes: String(data.notes || "").trim()
+        notes: String(data.notes || "").trim(),
+        assignedUserIds: isPlanningProject ? event.assignedUserIds : new FormData(form).getAll("eventResponsibleIds")
       };
       Object.assign(event, optimisticEvent);
       upsertCachedWorkspaceEvent(optimisticEvent);
@@ -8211,6 +8235,7 @@
       event.startsAt = toWorkspaceDateTime(data.get("eventDate"), data.get("eventTime"));
       event.location = String(data.get("location") || "");
       event.invitees = String(data.get("invitees") || "");
+      if (!isPlanningProject) event.assignedUserIds = data.getAll("eventResponsibleIds");
       event.notes = String(data.get("notes") || "");
     };
     workspaceEventPageContentEl.querySelectorAll("[data-workspace-event-invitee-group]").forEach((input) => input.addEventListener("change", () => {
