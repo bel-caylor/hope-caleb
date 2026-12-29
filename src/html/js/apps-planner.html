@@ -206,6 +206,8 @@
   // Keep the original form state while invitee changes re-render the details panel.
   // This lets the fixed save control reflect unsaved changes accurately.
   const workspaceEventDetailsBaselines = new Map();
+  const workspaceEventDetailsDrafts = new Map();
+  const workspaceEventDetailsSaves = new Set();
   // Live Server performs a full browser refresh. Keep the nested page choices
   // alongside the main sidebar page so a refresh returns to the same place.
   let selectedWorkspaceEventId = getRequestedWorkspaceEventId() || String(window.sessionStorage.getItem(STORAGE_KEYS.workspaceEventId) || "").trim();
@@ -7823,7 +7825,8 @@
 
   function renderWorkspaceEventPage() {
     if (!workspaceEventPageEl || !workspaceEventPageContentEl) return;
-    const event = cachedWorkspaceEvents.find((item) => String(item.id || "") === selectedWorkspaceEventId);
+    const savedEvent = cachedWorkspaceEvents.find((item) => String(item.id || "") === selectedWorkspaceEventId);
+    const event = savedEvent ? { ...savedEvent, ...workspaceEventDetailsDrafts.get(savedEvent.id) } : null;
     if (!event) {
       window.sessionStorage.removeItem(STORAGE_KEYS.workspaceEventId);
       selectedWorkspaceEventId = "";
@@ -8087,21 +8090,23 @@
     const detailsForm = workspaceEventPageContentEl.querySelector("#workspaceEventEditForm");
     const formSignature = (form) => new URLSearchParams(new FormData(form)).toString();
     const detailsBaseline = workspaceEventDetailsBaselines.get(event.id) || {
-      event: { ...event },
+      event: { ...savedEvent },
       signature: detailsForm ? formSignature(detailsForm) : ""
     };
     workspaceEventDetailsBaselines.set(event.id, detailsBaseline);
-    const isDetailsDirty = () => Boolean(detailsForm) && formSignature(detailsForm) !== detailsBaseline.signature;
+    const isDetailsDirty = () => Boolean(detailsForm) && (formSignature(detailsForm) !== detailsBaseline.signature || event.title !== detailsBaseline.event.title);
     const updateWorkspaceSaveBar = () => {
       const bar = workspaceEventPageContentEl.querySelector("#workspaceSaveBar");
       const button = workspaceEventPageContentEl.querySelector("#workspaceSaveBarButton");
       if (!bar || !button) return;
       // Task and list forms own their actions immediately below their fields.
       // Keep the fixed bar exclusively for saving unsaved event details.
-      const isVisible = activeWorkspaceEventTab === "details" && isDetailsDirty();
+      const saving = workspaceEventDetailsSaves.has(event.id);
+      const isVisible = activeWorkspaceEventTab === "details" && (isDetailsDirty() || saving);
       bar.hidden = !isVisible;
       button.setAttribute("form", "workspaceEventEditForm");
-      button.textContent = `Save ${isPlanningProject ? "project" : "event"} details`;
+      button.disabled = saving;
+      button.textContent = saving ? "Saving…" : `Save ${isPlanningProject ? "project" : "event"} details`;
       workspaceEventPageEl.classList.toggle("workspace-event-page--has-save-bar", !bar.hidden);
       workspaceStatusEl?.classList.toggle("workspace-status--above-save-bar", !bar.hidden);
     };
@@ -8111,27 +8116,10 @@
       if (title === null) return;
       const nextTitle = formatTitleCase(title);
       if (!nextTitle || nextTitle === event.title) return;
-      const previousEvent = { ...event };
-      Object.assign(event, { title: nextTitle, updatedAt: new Date().toISOString() });
-      upsertCachedWorkspaceEvent(event);
-      savePlannerSessionCache();
+      saveEventDetailsDraft();
+      event.title = nextTitle;
+      workspaceEventDetailsDrafts.set(event.id, { ...event });
       renderWorkspaceEventPage();
-      setStatus(workspaceStatusEl, "Event title updated. Saving in the background…", "pending");
-      void (async () => {
-        try {
-          const savedEvent = await backendRequest("saveWorkspaceEvent", event);
-          Object.assign(event, savedEvent);
-          upsertCachedWorkspaceEvent(savedEvent);
-          savePlannerSessionCache();
-          setStatus(workspaceStatusEl, "Event title saved.", "success");
-        } catch (error) {
-          Object.assign(event, previousEvent);
-          upsertCachedWorkspaceEvent(previousEvent);
-          savePlannerSessionCache();
-          renderWorkspaceEventPage();
-          setStatus(workspaceStatusEl, error.message || "Unable to save the event title.", "error");
-        }
-      })();
     });
     workspaceEventPageContentEl.querySelector("[data-close-workspace-event]")?.addEventListener("click", () => {
       selectedWorkspaceEventId = "";
@@ -8181,37 +8169,31 @@
     workspaceEventPageContentEl.querySelector("#workspaceEventEditForm")?.addEventListener("submit", (formEvent) => {
       formEvent.preventDefault();
       const form = formEvent.currentTarget;
-      const data = Object.fromEntries(new FormData(form).entries());
-      const previousEvent = { ...(workspaceEventDetailsBaselines.get(event.id)?.event || event) };
-      const optimisticEvent = {
-        ...event,
-        title: String(data.title || event.title || "").trim(),
-        startsAt: isPlanningProject ? "" : toWorkspaceDateTime(data.eventDate, data.eventTime),
-        location: isPlanningProject ? "" : String(data.location || "").trim(),
-        invitees: String(new FormData(form).get("invitees") || "").trim(),
-        notes: String(data.notes || "").trim(),
-        assignedUserIds: isPlanningProject ? event.assignedUserIds : new FormData(form).getAll("eventResponsibleIds")
-      };
-      Object.assign(event, optimisticEvent);
-      upsertCachedWorkspaceEvent(optimisticEvent);
-      savePlannerSessionCache();
-      workspaceEventDetailsBaselines.delete(event.id);
-      renderWorkspaceEventPage();
-      setStatus(workspaceStatusEl, `${isPlanningProject ? "Project" : "Event"} updated. Saving in the background…`, "pending");
-
+      if (workspaceEventDetailsSaves.has(event.id)) return;
+      saveEventDetailsDraft();
+      const submittedEvent = { ...event };
+      const submittedSignature = formSignature(form);
+      workspaceEventDetailsSaves.add(event.id);
+      updateWorkspaceSaveBar();
+      setStatus(workspaceStatusEl, "Saving event details…", "pending");
       void (async () => {
         try {
-          const savedEvent = await backendRequest("saveWorkspaceEvent", optimisticEvent);
-          Object.assign(event, savedEvent);
-          upsertCachedWorkspaceEvent(savedEvent);
+          const result = await backendRequest("saveWorkspaceEvent", submittedEvent);
+          upsertCachedWorkspaceEvent(result);
           savePlannerSessionCache();
-          setStatus(workspaceStatusEl, `${isPlanningProject ? "Project" : "Event"} saved.`, "success");
+          // Advance only the saved baseline; keep edits made during the request.
+          detailsBaseline.event = { ...result };
+          detailsBaseline.signature = submittedSignature;
+          if (JSON.stringify(workspaceEventDetailsDrafts.get(event.id)) === JSON.stringify(submittedEvent)) {
+            workspaceEventDetailsDrafts.delete(event.id);
+          }
+          setStatus(workspaceStatusEl, "Event details saved. Any newer edits still need saving.", "success");
         } catch (error) {
-          Object.assign(event, previousEvent);
-          upsertCachedWorkspaceEvent(previousEvent);
-          savePlannerSessionCache();
-          renderWorkspaceEventPage();
-          setStatus(workspaceStatusEl, error.message || `Unable to save ${isPlanningProject ? "project" : "event"} details.`, "error");
+          setStatus(workspaceStatusEl, error.message || "Unable to save event details. Your edits are retained; please try again.", "error");
+        } finally {
+          workspaceEventDetailsSaves.delete(event.id);
+          if (detailsForm?.isConnected) updateWorkspaceSaveBar();
+          else if (selectedWorkspaceEventId === event.id) renderWorkspaceEventPage();
         }
       })();
     });
@@ -8231,17 +8213,20 @@
         updateWorkspaceSaveBar();
       });
     });
-    detailsForm?.addEventListener("input", updateWorkspaceSaveBar);
-    detailsForm?.addEventListener("change", updateWorkspaceSaveBar);
+    const onDetailsEdit = () => { saveEventDetailsDraft(); updateWorkspaceSaveBar(); };
+    detailsForm?.addEventListener("input", onDetailsEdit);
+    detailsForm?.addEventListener("change", onDetailsEdit);
     const saveEventDetailsDraft = () => {
       const form = workspaceEventPageContentEl.querySelector("#workspaceEventEditForm");
       if (!form) return;
       const data = new FormData(form);
-      event.startsAt = toWorkspaceDateTime(data.get("eventDate"), data.get("eventTime"));
+      if (isPlanningProject) event.title = String(data.get("title") || "");
+      event.startsAt = isPlanningProject ? "" : toWorkspaceDateTime(data.get("eventDate"), data.get("eventTime"));
       event.location = String(data.get("location") || "");
       event.invitees = String(data.get("invitees") || "");
       if (!isPlanningProject) event.assignedUserIds = data.getAll("eventResponsibleIds");
       event.notes = String(data.get("notes") || "");
+      workspaceEventDetailsDrafts.set(event.id, { ...event });
     };
     workspaceEventPageContentEl.querySelectorAll("[data-workspace-event-invitee-group]").forEach((input) => input.addEventListener("change", () => {
       const form = workspaceEventPageContentEl.querySelector("#workspaceEventEditForm");
@@ -8249,6 +8234,7 @@
       const selection = parseWorkspaceInvitationSelection(hidden?.value);
       selection.groups = Array.from(form?.querySelectorAll("[data-workspace-event-invitee-group]:checked") || []).map((item) => String(item.value || "").trim()).filter(Boolean);
       if (hidden) hidden.value = JSON.stringify(selection);
+      saveEventDetailsDraft();
       updateWorkspaceSaveBar();
     }));
     workspaceEventPageContentEl.querySelector("[data-add-workspace-event-invitee]")?.addEventListener("click", () => {
@@ -8258,6 +8244,7 @@
       const selection = parseWorkspaceInvitationSelection(event.invitees);
       if (!selection.individuals.some((item) => item.toLowerCase() === guestName.toLowerCase())) selection.individuals.push(guestName);
       event.invitees = JSON.stringify(selection);
+      workspaceEventDetailsDrafts.set(event.id, { ...event });
       renderWorkspaceEventPage();
     });
     workspaceEventPageContentEl.querySelectorAll("[data-remove-workspace-event-invitee]").forEach((button) => button.addEventListener("click", () => {
@@ -8266,6 +8253,7 @@
       const selection = parseWorkspaceInvitationSelection(event.invitees);
       removeWorkspaceInvitationGuest(selection, guestName);
       event.invitees = JSON.stringify(selection);
+      workspaceEventDetailsDrafts.set(event.id, { ...event });
       renderWorkspaceEventPage();
     }));
     workspaceEventPageContentEl.querySelectorAll("[data-workspace-inline-mic]").forEach((button) => {
