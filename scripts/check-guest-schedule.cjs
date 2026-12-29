@@ -153,7 +153,7 @@ async function bundle(file, globals = {}) {
   const submit = element();
   form.querySelector = () => submit;
   let saved, cleared = false;
-  let payload = { people: [{ name: "Jane <Doe>", lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
+  let payload = { people: [{ name: "Jane <Doe>", canViewTasks: true, lodging: [{ night: "Thursday", lodging: "Cabin <3>", bed: "Queen Bed", room: "Bedroom", url: "javascript:bad()" }], events: [{ title: "Photos <script>", startsAt: "2027-01-08T00:00:00Z", location: "Garden", notes: "Bring shoes", invitedGroups: ["Wedding Party", "Family <Caylor>"], invitedNames: ["Jane D.", "John D."], tasks: [{ title: "Place <flowers>", photos: [{ id: "photo-flowers", title: "Flowers" }], assignees: ["Jane Doe", "John Doe"], status: "Done" }, { title: "Check chairs", assignees: [] }] }] }] };
   payload.people[0].events.push(
     { title: "Before wedding week", startsAt: "2027-01-04T05:59:59Z" },
     { title: "Monday boundary", startsAt: "2027-01-04T06:00:00Z", location: "  ", notes: "  ", tasks: [] },
@@ -197,7 +197,7 @@ async function bundle(file, globals = {}) {
   assert(!html.includes("View map"));
   assert(!html.includes("google.com/maps"));
   assert(html.includes("<p>Garden</p>"));
-  assert.equal((html.match(/6:00 PM/g) || []).length, 1);
+  assert.equal((html.match(/6:00 PM/g) || []).length, 2);
   assert(!html.includes("Central Time"));
   assert(html.includes("Place &lt;flowers&gt;"));
   assert(html.includes(" — Jane D., John D."));
@@ -212,21 +212,29 @@ async function bundle(file, globals = {}) {
   assert(html.includes("Completed"));
   assert(html.includes("data-schedule-photos="));
   assert(html.includes("View photos for Place &lt;flowers&gt;"));
-  assert(html.includes("Monday boundary"));
-  assert(html.includes("Sunday boundary"));
+  assert(!html.includes("Monday boundary"));
+  assert(!html.includes("Sunday boundary"));
   assert(!html.includes("Before wedding week"));
   assert(!html.includes("After wedding week"));
   assert(!html.includes("Undated event"));
   assert(html.includes('<details class="content-block personal-schedule-event"'));
   assert(html.includes('<summary class="personal-schedule-event-summary">'));
-  assert.equal((html.match(/personal-schedule-event--plain/g) || []).length, 2);
+  assert.equal((html.match(/personal-schedule-event--plain/g) || []).length, 0);
   const plainEvents = [...html.matchAll(/<article class="content-block personal-schedule-event personal-schedule-event--plain">([\s\S]*?)<\/article>/g)];
-  assert(plainEvents.some((match) => match[1].includes("Monday boundary")));
+
   assert(plainEvents.every((match) => !match[1].includes("<summary") && !match[1].includes("personal-schedule-event-details")));
 
   assert(!html.includes(" open"));
   assert(!elements.get("[data-schedule-person]").hidden);
   assert(!html.includes("data-schedule-task="));
+  assert(html.includes('data-schedule-tab="thursday"'));
+  assert(html.includes('data-schedule-tab="friday"'));
+  assert(html.includes('data-schedule-tab="todos"'));
+  payload.people[0].canViewTasks = false;
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  const guestHtml = elements.get("[data-schedule-events]").innerHTML;
+  assert(!guestHtml.includes('data-schedule-tab="todos"'));
+  assert(!guestHtml.includes("Place &lt;flowers&gt;"));
   payload.people[0].canCompleteTasks = true;
   payload.people[0].events[0].tasks[0].id = "task-flowers";
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();

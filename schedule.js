@@ -49,8 +49,10 @@
       eventsPanel.innerHTML = '<article class="content-block"><h3>No events listed for wedding week</h3><p>No events are currently listed in this view for January 4–10. Please check back.</p></article>';
       return;
     }
+    const canViewTodos = person.canViewTasks === true || person.canCompleteTasks === true;
     let lastDay = "";
-    eventsPanel.innerHTML = events.map((event) => {
+    const renderTasks = (event) => Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(displayName).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : "";
+    const renderEvents = (items, todos = false) => items.map((event) => {
       const day = dateKey(event.startsAt);
       const heading = day !== lastDay ? `<h3 class="personal-schedule-day">${escapeHtml(dayLabel(event.startsAt))}</h3>` : "";
       lastDay = day;
@@ -60,7 +62,8 @@
       const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(Boolean) : [];
       const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(Boolean) : [];
       const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
-      const hasDetails = Boolean(invitationLabels.length || seeAll || location || notes || (Array.isArray(event.tasks) && event.tasks.length));
+      if (todos) return `${heading}<article class="content-block personal-schedule-event"><h4>${escapeHtml(event.title)} &middot; ${escapeHtml(time(event.startsAt))}</h4>${renderTasks(event)}</article>`;
+      const hasDetails = Boolean(invitationLabels.length || seeAll || location || notes);
       if (!hasDetails) {
         return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
           <div class="personal-schedule-event-summary">
@@ -79,11 +82,43 @@
           ${location ? `<p>${escapeHtml(location)}</p>` : ""}
           ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
           <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.length ? invitationLabels.map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
-          ${Array.isArray(event.tasks) && event.tasks.length ? `<section class="personal-schedule-todos" aria-label="Event to-dos"><h4>To-dos</h4><ul>${event.tasks.map((task) => `<li>${person.canCompleteTasks && task.id ? `<input type="checkbox" data-schedule-task="${escapeHtml(task.id)}" aria-label="Mark ${escapeHtml(task.title)} complete" ${task.status === "Done" ? "checked" : ""}> ` : ""}<strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.filter((name) => String(name || "").trim()).length ? ` — ${task.assignees.filter((name) => String(name || "").trim()).map(displayName).map(escapeHtml).join(", ")}` : ""}${!seeAll && Array.isArray(task.photos) && task.photos.length ? ` <button type="button" class="schedule-photo-button" data-schedule-photos="${escapeHtml(JSON.stringify(task.photos))}" aria-label="View photos for ${escapeHtml(task.title)}" title="View photos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>` : ""}${task.status === "Done" ? '<span class="meta" data-task-completed>Completed</span>' : ""}</li>`).join("")}</ul></section>` : ""}
+
         </div>
       </details>`;
     }).join("");
+    const tabs = [
+      { key: "thursday", label: "Thursday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-07") },
+      { key: "friday", label: "Friday", events: events.filter(event => dateKey(event.startsAt) === "2027-01-08") }
+    ];
+    if (canViewTodos) tabs.push({ key: "todos", label: "To-dos", events: events.filter(event => Array.isArray(event.tasks) && event.tasks.length) });
+    eventsPanel.innerHTML = `<div class="schedule-tabs" role="tablist" aria-label="Wedding week">${tabs.map((tab, index) => `<button type="button" role="tab" id="schedule-tab-${tab.key}" aria-controls="schedule-panel-${tab.key}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-schedule-tab="${tab.key}">${tab.label}</button>`).join("")}</div>` + tabs.map((tab, index) => {
+      lastDay = "";
+      return `<section role="tabpanel" id="schedule-panel-${tab.key}" aria-labelledby="schedule-tab-${tab.key}" tabindex="0" ${index ? "hidden" : ""}>${renderEvents(tab.events, tab.key === "todos") || '<p class="meta">Nothing listed here yet.</p>'}</section>`;
+    }).join("");
   }
+
+
+  function selectTab(button) {
+    eventsPanel.querySelectorAll("[data-schedule-tab]").forEach(tab => {
+      const selected = tab === button;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      eventsPanel.querySelector(`#schedule-panel-${tab.dataset.scheduleTab}`).hidden = !selected;
+    });
+  }
+  eventsPanel.addEventListener("click", event => {
+    const tab = event.target.closest("[data-schedule-tab]");
+    if (tab) selectTab(tab);
+  });
+  eventsPanel.addEventListener("keydown", event => {
+    const tab = event.target.closest("[data-schedule-tab]");
+    if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const tabs = [...eventsPanel.querySelectorAll("[data-schedule-tab]")];
+    const index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    event.preventDefault();
+    selectTab(tabs[index]);
+    tabs[index].focus();
+  });
 
   async function load(firstName, lastName) {
     const id = ++requestId;

@@ -250,6 +250,7 @@ export function lookupPublicGuestSchedule(firstNameRaw?: string, lastNameRaw?: s
   const seating = guests.length ? readPlannerGuestRows() : [];
   return { people: guests.map((guest) => ({
     name: guest.name,
+    canViewTasks: guest.type.split(",").some((type) => /^(wedding party|bridesmaids|groomsmen|coordinators?|parents|family(?:\s+.*)?)$/i.test(type.trim())),
     canCompleteTasks: guest.type.split(",").some((type) => type.trim().toLowerCase() === "coordinator"),
     group: guest.group,
     lodging: getGuestLodging(guest),

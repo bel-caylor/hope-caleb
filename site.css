@@ -4232,3 +4232,9 @@ h4#rsvp-volunteer-heading {
   /* Place the entire open menu above fixed page headings (z-index: 29). */
   .section-nav.section-nav.is-menu-open { z-index: 30; }
 }
+
+.schedule-tabs { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid var(--line); }
+.schedule-tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 16px 8px; color: var(--wine); background: #edf0e4; font: inherit; font-weight: 600; border: 1px solid var(--wine); border-bottom: 3px solid var(--wine); border-radius: 8px 8px 0 0; cursor: pointer; }
+.schedule-tabs button:hover, .schedule-tabs button[aria-selected="true"] { background: #eee2de; }
+.schedule-tabs button[aria-selected="true"] { border-bottom-color: transparent; }
+.schedule-tabs button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
