@@ -39,7 +39,7 @@
     const visible = songs.filter(song => (style.value === "all" || song.styles.includes(style.value)));
     visible.sort(sort.value === "votes" ? (a, b) => b.votes - a.votes || a.position - b.position : sort.value === "title" ? (a, b) => a.title.localeCompare(b.title) : (a, b) => a.position - b.position);
     document.querySelector("#guide-song-count").textContent = loaded ? `${visible.length} of ${songs.length} songs` : "";
-    list.innerHTML = visible.map(song => `<article class="dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><a href="https://open.spotify.com/track/${escape(song.spotifyIds[0])}" target="_blank" rel="noopener noreferrer">Open in Spotify ↗</a></div><button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another dance style.</p>' : "");
+    list.innerHTML = visible.map(song => `<article class="dance-song guide-dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><button type="button" class="dance-preview-button" data-guide-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)} by ${escape(song.artist)}">Preview</button></div>${/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(song.image || "") ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another dance style.</p>' : "");
   }
   function apply(body) {
     // Keep only saved bride-playlist entries, using the server song IDs for votes.
@@ -105,7 +105,32 @@
       if (songs.some(song => song.id === id && !song.voted)) await update(id);
     }
   });
+  const player = document.querySelector("#spotify-player");
+  const playerFrame = document.querySelector("#spotify-player-frame");
+  let previewSongId = null;
+  document.querySelector("#spotify-player-close").addEventListener("click", () => player.close());
+  player.addEventListener("close", () => {
+    playerFrame.replaceChildren();
+    [...list.querySelectorAll("[data-guide-preview]")].find(button => button.dataset.guidePreview === previewSongId)?.focus({ preventScroll: true });
+    previewSongId = null;
+  });
   list.addEventListener("click", event => {
+    const preview = event.target.closest("[data-guide-preview]");
+    if (preview) {
+      const song = songs.find(item => item.id === preview.dataset.guidePreview);
+      const trackId = song?.spotifyIds?.[0];
+      if (!/^[A-Za-z0-9]{22}$/.test(trackId || "")) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://open.spotify.com/embed/track/${trackId}`;
+      iframe.title = `Spotify player: ${song.title} by ${song.artist}`;
+      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      playerFrame.replaceChildren(iframe);
+      previewSongId = song.id;
+      document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
+      player.showModal();
+      document.querySelector("#spotify-player-close").focus({ preventScroll: true });
+      return;
+    }
     const button = event.target.closest("[data-guide-vote]");
     if (button) update(button.dataset.guideVote);
   });

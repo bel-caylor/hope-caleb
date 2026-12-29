@@ -398,3 +398,8 @@ body.page-challenges { overflow-x: clip; }
 #dance-floor .dance-song { gap: 10px; }
 #dance-floor .dance-song-vote { padding: 9px; font-size: .85rem; }
 #dance-floor .dance-song-info h4 { margin: 0; }
+
+#dance-floor .guide-dance-song { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, max-content); grid-template-rows: auto auto; align-items: start; gap: 10px 16px; }
+#dance-floor .guide-dance-song > .dance-song-info { grid-column: 1; grid-row: 1 / span 2; }
+#dance-floor .guide-dance-song > .dance-song-art { grid-column: 2; grid-row: 1; justify-self: center; width: 56px; height: 56px; }
+#dance-floor .guide-dance-song > .dance-song-vote { grid-column: 2; grid-row: 2; width: 100%; }
