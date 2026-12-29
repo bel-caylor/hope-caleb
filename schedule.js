@@ -62,26 +62,17 @@
       const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
       const responsibility = event.isResponsible === true;
       const cardClass = seeAll ? "" : responsibility ? " personal-schedule-event--responsible" : " personal-schedule-event--invited";
-      const responsibilityLabel = !seeAll && responsibility ? '<small class="personal-schedule-responsibility">Your responsibility</small>' : "";
-      const hasDetails = Boolean(invitationLabels.length || seeAll || location || notes);
-      if (!hasDetails) {
-        return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain${cardClass}">
-          <div class="personal-schedule-event-summary">
-            <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
-            <span class="personal-schedule-event-title">${escapeHtml(event.title)}${responsibilityLabel}</span>
-          </div>
-        </article>`;
-      }
+      const tasks = Array.isArray(event.tasks) ? event.tasks : [];
       return `${heading}<details class="content-block personal-schedule-event${cardClass}" name="wedding-events">
         <summary class="personal-schedule-event-summary">
           <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
-          <span class="personal-schedule-event-title">${escapeHtml(event.title)}${responsibilityLabel}</span>
+          <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
         </summary>
         <div class="personal-schedule-event-details">
-          ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}
-          ${location ? `<p>${escapeHtml(location)}</p>` : ""}
-          ${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}
+          <section class="personal-schedule-todos" aria-label="Event responsibilities"><h4>Who&#8217;s responsible</h4><p>${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p></section>
           <section class="personal-schedule-todos" aria-label="Event invitees"><h4>Who&#8217;s invited</h4><p>${invitationLabels.length ? invitationLabels.map(escapeHtml).join(", ") : "Invitation list not available yet"}</p></section>
+          ${tasks.length ? `<section class="personal-schedule-todos" aria-label="Event tasks"><h4>Tasks</h4><ul>${tasks.map(task => `<li><strong>${escapeHtml(task.title)}</strong>${Array.isArray(task.assignees) && task.assignees.length ? `<span>${task.assignees.map(displayName).map(escapeHtml).join(", ")}</span>` : ""}${task.status ? `<span>${escapeHtml(task.status)}</span>` : ""}</li>`).join("")}</ul></section>` : ""}
+          ${location || notes ? `<section class="personal-schedule-todos" aria-label="Event details"><h4>Details</h4>${location ? `<p>${escapeHtml(location)}</p>` : ""}${notes ? `<p class="personal-schedule-notes">${escapeHtml(notes)}</p>` : ""}</section>` : ""}
 
         </div>
       </details>`;

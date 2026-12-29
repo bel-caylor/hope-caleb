@@ -75,7 +75,7 @@ export function getGuestSchedule(guest: { name: string; type: string }, seeAll =
     .filter(({ row, isResponsible }) => seeAll || isResponsible || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest))
     .map(({ row, assignees, isResponsible }) => ({
       isResponsible,
-      ...(seeAll ? { assignees } : {}),
+      assignees,
       ...scheduleInvitationLabels(row.Invitees, isCommonWeddingEvent(row), invitationGuests),
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
       startsAt: eventDate(row.StartsAt), endsAt: eventDate(row.EndsAt),

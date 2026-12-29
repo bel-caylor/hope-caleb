@@ -101,6 +101,7 @@ async function bundle(file, globals = {}) {
   rows.splice(-3);
   const allEvents = api.getGuestSchedule(jane, true);
   assert(allEvents.some((event) => event.id === "other"));
+  assert(events.every(event => Array.isArray(event.assignees)));
   assert.deepEqual(Array.from(allEvents.find((event) => event.id === "other").assignees), ["John Doe"]);
   assert(!JSON.stringify(allEvents).includes("guest:guest-john"));
 
@@ -213,16 +214,20 @@ async function bundle(file, globals = {}) {
   assert(html.includes("<p>Garden</p>"));
   assert.equal((html.match(/6:00 PM/g) || []).length, 1);
   assert(!html.includes("Central Time"));
-  assert(!html.includes("Place &lt;flowers&gt;"));
+  assert(html.includes("Place &lt;flowers&gt;"));
   assert(!html.includes('data-schedule-tab="todos"'));
   assert(html.includes('id="schedule-tab-thursday" aria-controls="schedule-panel-thursday" aria-selected="true"'));
   assert(!html.includes(" — Jane Doe"));
   assert(html.includes("Wedding Party, Family &lt;Caylor&gt;, Jane D., John D."));
   assert(!html.includes("Wedding P."));
   assert(!html.includes("Assigned to:"));
+  assert(html.indexOf("Who&#8217;s responsible") < html.indexOf("Who&#8217;s invited"));
+  assert(html.indexOf("Who&#8217;s invited") < html.indexOf('<h4>Tasks</h4>'));
+  assert(html.includes('<h4>Details</h4>'));
+  assert(html.includes("Bring shoes"));
   assert(!html.includes("Location to be confirmed"));
-  assert(!html.includes("<strong>Check chairs</strong>"));
-  assert(!html.includes("Not assigned yet"));
+  assert(html.includes("<strong>Check chairs</strong>"));
+  assert(html.includes("Not assigned yet"));
   assert(!html.includes("Completed"));
   assert(!html.includes("data-schedule-photos="));
   assert(!html.includes("View photos for Place &lt;flowers&gt;"));
@@ -248,12 +253,12 @@ async function bundle(file, globals = {}) {
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
   const guestHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(!guestHtml.includes('data-schedule-tab="todos"'));
-  assert(!guestHtml.includes("Place &lt;flowers&gt;"));
+  assert(guestHtml.includes("Place &lt;flowers&gt;"));
   payload.people[0].events[0].isResponsible = true;
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
   const responsibilityHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(responsibilityHtml.includes("personal-schedule-event--responsible"));
-  assert(responsibilityHtml.includes("Your responsibility"));
+  assert(!responsibilityHtml.includes("Your responsibility"));
   assert(!responsibilityHtml.includes("personal-schedule-event--invited"));
   payload.people[0].canCompleteTasks = true;
   payload.people[0].events[0].tasks[0].id = "task-flowers";
