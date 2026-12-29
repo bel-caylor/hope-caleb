@@ -35,6 +35,8 @@
 .challenge-activity form { display: grid; gap: 16px; margin-top: 16px; }
 .challenge-activity label { font-size: .9rem; font-weight: 600; }
 .challenge-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.challenge-activity > .dance-button { max-width: 100%; justify-content: center; text-align: center; }
+.challenge-activity > .dance-button + .challenge-add-content { display: flex; margin-top: 12px; }
 .challenge-media { margin: 24px 0; padding: 20px; background: #e8e9d9; border: 1px solid var(--line); border-radius: 10px; }
 .challenge-media h3 { margin-top: 0; }
 .challenge-photo-controls { display: grid; gap: 16px; }
