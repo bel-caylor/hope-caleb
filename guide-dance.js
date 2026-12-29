@@ -121,13 +121,16 @@
       const trackId = song?.spotifyIds?.[0];
       if (!/^[A-Za-z0-9]{22}$/.test(trackId || "")) return;
       const iframe = document.createElement("iframe");
-      iframe.src = `https://open.spotify.com/embed/track/${trackId}`;
+      iframe.width = "100%";
+      iframe.height = "152";
       iframe.title = `Spotify player: ${song.title} by ${song.artist}`;
       iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-      playerFrame.replaceChildren(iframe);
       previewSongId = song.id;
       document.querySelector("#spotify-player-title").textContent = `${song.title} by ${song.artist}`;
       player.showModal();
+      // Mount only after the dialog has a visible layout for Spotify to measure.
+      iframe.src = `https://open.spotify.com/embed/track/${trackId}`;
+      playerFrame.replaceChildren(iframe);
       document.querySelector("#spotify-player-close").focus({ preventScroll: true });
       return;
     }

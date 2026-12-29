@@ -107,7 +107,10 @@
     <section id="after-dinner" class="challenge-band" aria-labelledby="tab-after-dinner">
       <div class="dance-band-heading guide-tab-description"><p class="eyebrow">03 / Music &amp; celebration</p></div>
 
-      <div class="guide-menu"><h3>Snack bar</h3><p>Grab a snack between dances.</p></div>
+      <details class="guide-menu guide-accordion">
+        <summary><span class="guide-accordion-title">Snack bar</span><span class="guide-accordion-icon" aria-hidden="true">🍿</span></summary>
+        <div class="guide-accordion-body"><p>Grab a snack between dances.</p><ul><li>Chex Mix</li><li>zebra popcorn</li><li>Skinny Pop</li></ul></div>
+      </details>
       <details class="guide-activities guide-accordion" id="dance-floor"><summary><span class="guide-accordion-title">Dance Floor</span><span class="guide-accordion-icon" aria-hidden="true">🎵</span></summary>
         <div class="guide-accordion-body">
           <p>Which of the bride’s favorites will get you dancing? Vote for songs you’d love to hear. These are must-plays; votes help the DJ plan the evening.</p>
@@ -116,7 +119,6 @@
             <p>Enter your first and last name as they appear on your invitation.</p>
             <form id="guide-dance-name"><div data-guest-name-fields></div><button class="dance-button" type="submit">Use this name for voting</button></form>
           </dialog>
-          <dialog id="spotify-player" aria-labelledby="spotify-player-title"><h3 id="spotify-player-title">Song preview</h3><button type="button" class="dance-text-button" id="spotify-player-close" aria-label="Close preview" autofocus><span aria-hidden="true">&times;</span></button><div id="spotify-player-frame"></div></dialog>
           <div class="guide-dance-filters">
             <label>Dance style<select id="guide-song-style"><option value="all">All dance styles</option></select></label>
             <label>Sort<select id="guide-song-sort"><option value="playlist">Playlist order</option><option value="votes">Most votes</option><option value="title">Song title</option></select></label>
@@ -152,6 +154,7 @@
       <button type="button" class="dance-text-button" aria-haspopup="dialog" aria-controls="guest-favorites-dialog">Gallery</button><p>Browse everyone’s memories from the celebration.</p></section>
   </main>
   <footer class="dance-footer">Thanks for being part of our story.<br><a href="index.html">Hope &amp; Caleb</a></footer>
+  <dialog id="spotify-player" aria-labelledby="spotify-player-title"><h3 id="spotify-player-title">Song preview</h3><button type="button" class="dance-text-button" id="spotify-player-close" aria-label="Close preview" autofocus><span aria-hidden="true">&times;</span></button><div id="spotify-player-frame"></div></dialog>
   <script src="site.js?v=challenges-1"></script>
   <script src="challenge-guest-picker.js?v=table-labels-7"></script>
   <script src="challenges-video.js?v=gallery-refresh-1"></script>
