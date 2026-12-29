@@ -22,13 +22,10 @@
   <div class="dance-mobile-header-backdrop" aria-hidden="true"></div>
   <main class="dance-shell">
     <h2 class="dance-nav-title" id="dance-page-title">DJ View</h2>
-    <div class="dance-toolbar"><a href="dance-floor.html" data-wedding-week-link hidden>Back to the dance floor</a><button class="dance-text-button" id="dj-refresh" type="button">Refresh requests</button></div>
     <section id="dj-panel" class="dance-section dance-dj" aria-labelledby="dj-panel-label">
-      <p class="eyebrow" id="dj-panel-label">Behind the music</p>
-      <p>Review requests, then choose what guests see coming up. Queue controls don't start music playback.</p>
+      <h3 class="dance-sr-only" id="dj-panel-label">DJ controls</h3>
       <div id="dj-sign-in"><p>Sign in with your approved DJ Google account to manage songs here.</p><div id="dj-google-sign-in"></div></div>
-      <button class="dance-button" type="button" id="dj-connect">Enable DJ controls</button>
-    <p id="dj-sync-status" class="dance-fine" role="status" aria-live="polite">Enable DJ controls to connect to live updates.</p>
+      <p id="dj-sync-status" class="dance-fine" role="status" aria-live="polite"></p>
       <p id="dj-status" role="status" aria-live="polite"></p>
       <div id="dj-summary"></div><div id="dj-queue"></div><div id="dj-requests"></div>
       <button class="dance-text-button" type="button" id="export-requests">Download requests as CSV</button>
@@ -49,7 +46,7 @@
   <script src="dance-playlist.js?v=1"></script>
   <script src="spotify-preview.js?v=1"></script>
   <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-  <script src="dance-dj.js?v=autoplay-1"></script>
+  <script src="dance-dj.js?v=clean-controls-1"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="initializeDjSignIn()"></script>
 </body>
 </html>

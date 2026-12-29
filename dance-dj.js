@@ -115,9 +115,6 @@
   }
   function render() {
     document.querySelector("#dj-sign-in").hidden = enabled;
-    document.querySelector("#dj-connect").hidden = enabled;
-    document.querySelector("#dj-connect").disabled = busy;
-    document.querySelector("#dj-refresh").disabled = busy;
     document.querySelector("#export-requests").hidden = !enabled;
     document.querySelector("#dj-summary").textContent = enabled ? `${state.songs.length} shared song requests / ${state.songs.reduce((n, song) => n + song.votes, 0)} votes` : "";
     const queue = state.queue.map((id) => state.songs.find((song) => song.id === id)).filter(Boolean);
@@ -137,19 +134,17 @@
     try {
       const body = await api("/dance-dj-state");
       if (current !== revision) return;
-      syncStatus.textContent = "Live updates connected. Checks every 15 seconds.";
+      syncStatus.textContent = "Updates automatically.";
       state = { songs: body.songs, queue: body.queue || [], voters: body.voters || [] };
       enabled = true;
-      if (!quiet) status.textContent = "DJ controls ready. Choose and order the upcoming songs below.";
+      if (!quiet) status.textContent = "";
     } catch (error) {
       if (current !== revision) return;
-      syncStatus.textContent = error.status === 403 ? "Live updates paused. Enable DJ controls to reconnect." : "Updates interrupted. Showing the last loaded songs; retrying automatically.";
+      syncStatus.textContent = error.status === 403 ? "Sign in to resume live updates." : "Updates interrupted. Showing the last loaded songs; retrying automatically.";
       if (error.status === 403) clearAccess();
       if (!quiet || error.status === 403) status.textContent = error.status === 403 ? "Sign in here with an approved DJ Google account. If you just signed in, ask the couple to confirm DJ access for that email." : error.message;
     } finally { busy = false; render(); }
   }
-  document.querySelector("#dj-connect").addEventListener("click", () => load());
-  document.querySelector("#dj-refresh").addEventListener("click", () => load());
   document.querySelector("#dj-panel").addEventListener("click", async (event) => {
     const preview = event.target.closest("[data-dj-preview]");
     if (preview?.dataset.djPreview) {
@@ -195,16 +190,17 @@
   globalThis.addEventListener("storage", (event) => {
     if (event.key === "hope-caleb-dashboard-session-token") {
       ++revision; clearAccess(); render();
-      status.textContent = "Sign-in changed. Enable DJ controls again to continue.";
+      status.textContent = "Sign-in changed. Checking DJ access…";
+      if (token()) load();
     }
   });
   render();
   if (token()) load();
   document.addEventListener("visibilitychange", () => {
-    if (enabled && document.visibilityState === "visible") load(true);
+    if (token() && document.visibilityState === "visible") load(true);
   });
-  globalThis.addEventListener("online", () => { if (enabled) load(true); });
-  setInterval(() => { if (enabled && document.visibilityState !== "hidden") load(true); }, 15000);
+  globalThis.addEventListener("online", () => { if (token()) load(true); });
+  setInterval(() => { if (token() && document.visibilityState !== "hidden") load(true); }, 15000);
   document.querySelector("#export-requests").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`;
     const rows = [["Song", "Artist", "Dance style", "Votes", "Status", "Spotify", "Must play", "DJ review"], ...sortedSongs().map((song) => [song.title, song.artist, (song.categories || []).join("; ") || "Not categorized", song.votes || 0, song.status, song.spotify, playlistEntry(song) ? "Yes" : "", playlistEntry(song)?.review || ""])];
