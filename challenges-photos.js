@@ -200,6 +200,13 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   cameraDialog.addEventListener('cancel', event => { event.preventDefault(); stopCamera(); });
   cameraDialog.addEventListener('click', event => { if (event.target === cameraDialog) stopCamera(); });
   let selectedPhoto = null;
+  const backup = document.createElement('div');
+  backup.className = 'photo-step-body'; backup.hidden = true;
+  const saveCopy = document.createElement('a');
+  saveCopy.className = 'dance-button'; saveCopy.textContent = 'Save a copy to your device';
+  const backupHelp = document.createElement('p'); backupHelp.className = 'dance-fine';
+  backupHelp.textContent = 'Save a backup before sharing. Your browser may put it in Downloads or Files; it does not automatically go to Photos. Unsaved captures are lost if you reload or close this page.';
+  backup.append(saveCopy, backupHelp); controls.prepend(backup);
   let stream = null;
   let cameraRequest = 0;
   let facingMode = 'environment';
@@ -244,6 +251,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     selectedPhoto = file;
     previewUrl = URL.createObjectURL(file);
+    saveCopy.href = previewUrl; saveCopy.download = file.name;
+    backup.hidden = false;
     const isVideo = file.type.startsWith('video/');
     preview.hidden = isVideo; videoPreview.hidden = !isVideo;
     if (isVideo) videoPreview.src = previewUrl; else preview.src = previewUrl;
@@ -438,7 +447,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
       retry.hidden = true;
       form.reset(); preview.hidden = true; videoPreview.pause(); videoPreview.removeAttribute('src'); videoPreview.hidden = true; openStep(0);
       selectedFriends = []; friendNames.textContent = 'No guests selected yet.';
-      selectedPhoto = null; retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
+      selectedPhoto = null; backup.hidden = true; saveCopy.removeAttribute('href'); retake.hidden = true; cameraStatus.textContent = ''; stopCamera();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       feedback.textContent = 'Content saved! It’s now in the gallery below.';
       uploadDialog.close();
@@ -590,7 +599,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   });
   fileInput.addEventListener('change', () => {
     if (!requireIdentity()) { fileInput.value = ''; return; }
-    stopCamera(); selectedPhoto = null; retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
+    stopCamera(); selectedPhoto = null; backup.hidden = true; saveCopy.removeAttribute('href'); retake.hidden = true; preview.hidden = true; videoPreview.pause(); videoPreview.hidden = true;
     const file = fileInput.files[0];
     fileInput.setCustomValidity('');
     if (!file) return;
@@ -637,8 +646,8 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
         await loadGallery();
         if (pending && attempt < 3) await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      if (pending) feedback.textContent = 'We haven’t confirmed this content was saved yet. Keep your original and use the refresh icon at the top to check before trying another upload.';
-    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Keep your original and use the refresh icon at the top before retrying.' : error.message; }
+      if (pending) feedback.textContent = 'We haven’t confirmed this content was saved yet. Save a copy to your device above, keep this page open, and use the refresh icon at the top to check before trying another upload.';
+    } catch (error) { feedback.textContent = pending ? 'The upload could not be confirmed. Save a copy to your device above and use the refresh icon at the top before retrying. Keep this page open.' : error.message; }
     finally { busy = false; button.disabled = false; fileInput.disabled = false; friendButton.disabled = false; startCamera.disabled = false; retake.disabled = false; retry.hidden = !pending; }
   });
 };
