@@ -4244,5 +4244,6 @@ h4#rsvp-volunteer-heading {
 .page-schedule .personal-schedule-event--responsible { background: #eee2de; }
 .personal-schedule-responsibility { display: block; margin-top: .3rem; font: 700 .8rem/1.4 "Segoe UI", system-ui, sans-serif; color: var(--wine); }
 
-.page-schedule [data-schedule-events] [role="tabpanel"] { background: #fff; padding: 1rem 0; }
+.page-schedule [data-schedule-events] [role="tabpanel"] { position: relative; isolation: isolate; background: #fff; padding: 1rem 0; }
+.page-schedule [data-schedule-events] [role="tabpanel"]::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: #fff; pointer-events: none; }
 .page-schedule [data-schedule-events] [role="tabpanel"] > .personal-schedule-day:first-child { margin-top: 0; }
