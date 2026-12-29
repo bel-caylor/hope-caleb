@@ -9,6 +9,7 @@
     { id: 'generations', timing: 'dinner', title: 'Generations Photo', description: 'Bring two or more generations together for a photo around the tables. Introduce anyone who hasn’t met, ask everyone before taking the picture, and have one person share the group’s favorite shot.', fields: [], action: 'Share content' },
     { id: 'dance', timing: 'after', title: 'Share a Dance', description: 'Invite someone to join you on the dance floor—perhaps a new friend or someone who hasn’t joined in yet. Any style and any level of experience welcome. Enjoy the dance; no photo needed!', fields: [], action: 'Mark complete' },
     { id: 'first-dance', timing: 'after', title: 'First Dance · Capture the Moment', description: 'If you’re taking pictures of Hope and Caleb’s first dance, share your single favorite photo or a ten-second video—a smile, a twirl, or a moment you’ll want to remember.', fields: [], action: 'Share content' },
+    { id: 'sparkler-exit', timing: 'after', title: 'Sparkler Exit · Capture the Celebration', description: 'Help us remember Hope and Caleb’s sparkling send-off! Share your favorite photo or a short video of the sparkler exit.', fields: [], action: 'Share content' },
     { id: 'best-photobomb', timing: 'after', title: 'Best Photobomb · All-Evening Bonus', description: 'Caught a funny unexpected moment? Share your favorite photobomb from any part of the evening, or nominate one already in the challenge uploads. No need to upload the same photo twice!', fields: [], action: 'Share content' }
   ];
   const legacyKey = 'hope-caleb-challenges-v1';
@@ -137,7 +138,7 @@
       } });
       return;
     }
-    if (['introduction', 'best-photobomb', 'live-music', 'clothespin', 'generations', 'first-dance'].includes(a.id)) {
+    if (['introduction', 'best-photobomb', 'live-music', 'clothespin', 'generations', 'first-dance', 'sparkler-exit'].includes(a.id)) {
       window.initChallengePhotos({ details, form, challengeId: a.id, getName: () => state.name, onComplete: () => {
         state.entries[a.id] = { complete: true, answers: [] };
         persist(`${a.title} completed.`);
