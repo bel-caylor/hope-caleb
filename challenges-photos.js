@@ -202,11 +202,32 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
   let selectedPhoto = null;
   const backup = document.createElement('div');
   backup.className = 'photo-step-body'; backup.hidden = true;
+  const saveToPhone = document.createElement('button');
+  saveToPhone.type = 'button'; saveToPhone.className = 'dance-button'; saveToPhone.textContent = 'Save to phone';
   const saveCopy = document.createElement('a');
-  saveCopy.className = 'dance-button'; saveCopy.textContent = 'Save a copy to your device';
+  saveCopy.className = 'dance-text-button'; saveCopy.textContent = 'Download a copy instead';
   const backupHelp = document.createElement('p'); backupHelp.className = 'dance-fine';
-  backupHelp.textContent = 'Save a backup before sharing. Your browser may put it in Downloads or Files; it does not automatically go to Photos. Unsaved captures are lost if you reload or close this page.';
-  backup.append(saveCopy, backupHelp); controls.prepend(backup);
+  backupHelp.textContent = 'Tap Save to phone, then choose Save Image or Save Video if offered. Otherwise, download a copy to Files or Downloads. Unsaved captures are lost if you reload or close this page.';
+  const backupStatus = document.createElement('p'); backupStatus.className = 'dance-fine'; backupStatus.setAttribute('role', 'status');
+  backup.append(saveToPhone, saveCopy, backupHelp, backupStatus); controls.prepend(backup);
+  saveToPhone.addEventListener('click', async () => {
+    if (!selectedPhoto || saveToPhone.disabled) return;
+    const file = selectedPhoto;
+    saveToPhone.disabled = true; backupStatus.textContent = '';
+    try {
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        backupStatus.textContent = 'Check Photos or your chosen destination for your copy.';
+      } else {
+        saveCopy.click();
+        backupStatus.textContent = 'Download requested. Check Files or Downloads for your copy.';
+      }
+    } catch (error) {
+      backupStatus.textContent = error.name === 'AbortError'
+        ? 'Save canceled. Your content is still here; you can try again.'
+        : 'Could not open the save menu. Use Download a copy instead.';
+    } finally { saveToPhone.disabled = false; }
+  });
   let stream = null;
   let cameraRequest = 0;
   let facingMode = 'environment';
@@ -252,6 +273,7 @@ window.initChallengePhotos = ({ details, form, getName, onComplete, challengeId 
     selectedPhoto = file;
     previewUrl = URL.createObjectURL(file);
     saveCopy.href = previewUrl; saveCopy.download = file.name;
+    backupStatus.textContent = '';
     backup.hidden = false;
     const isVideo = file.type.startsWith('video/');
     preview.hidden = isVideo; videoPreview.hidden = !isVideo;
