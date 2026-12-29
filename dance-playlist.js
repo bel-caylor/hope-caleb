@@ -1013,5 +1013,23 @@
 };
   const normalize = (value) => String(value || "").normalize("NFKC").trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ");
   const match = (song) => playlist.songs.find((entry) => entry.spotifyIds.some((id) => song.spotify === `https://open.spotify.com/track/${id}`) || (normalize(entry.title) === normalize(song.title) && normalize(entry.artist) === normalize(song.artist)));
-  globalThis.receptionPlaylist = { ...playlist, match };
+  const musicGroups = {
+    country: "Country", rock: "Rock & Pop Rock", pop: "Pop & Party Hits",
+    soul: "Motown, Soul & Funk", disco: "Disco", "hip-hop": "Hip-Hop & R&B",
+    latin: "Latin", jazz: "Jazz & Standards", reggae: "Reggae"
+  };
+  // Curated groups for this saved snapshot; crossovers can appear in several groups.
+  const groupPositions = {
+    country: [14,21,22,23,24,25,26,53,58,61,62,71,74],
+    rock: [13,23,27,34,37,38,40,49,52,54,59,67,68,69,70,75,77,78],
+    pop: [1,2,4,10,11,12,16,27,28,30,31,35,37,43,54,56,59,60,63,66,67,70,72,76,77,79],
+    soul: [1,2,3,15,16,20,25,28,32,36,38,39,43,48,50,51,55,56,60,63,64],
+    disco: [3,10,16,31,32,39,55,60,64,73],
+    "hip-hop": [1,2,4,5,6,7,8,9,11,12,17,18,29,44,50,57],
+    latin: [45,46,47,49,65,66,75], jazz: [33,48], reggae: [35]
+  };
+  for (const song of playlist.songs) {
+    song.musicGroups = Object.keys(musicGroups).filter(group => groupPositions[group].includes(song.position));
+  }
+  globalThis.receptionPlaylist = { ...playlist, match, musicGroups };
 })();

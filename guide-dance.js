@@ -8,6 +8,8 @@
   const style = document.querySelector("#guide-song-style");
   const sort = document.querySelector("#guide-song-sort");
   const playlist = globalThis.receptionPlaylist;
+  const musicGroups = document.querySelector("#guide-music-groups");
+  let selectedMusicGroup = "all";
   const labels = { line: "Line Dance", slow: "Slow Dance", salsa: "Salsa", waltz: "Waltz", swing: "Swing", "two-step": "Two-step", party: "Party Favorites", other: "Other" };
   const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const normalize = value => String(value).normalize("NFKC").toLocaleLowerCase().trim();
@@ -36,10 +38,16 @@
   document.querySelector("#guide-dance-sign-in-close").addEventListener("click", () => signInDialog.close());
   signInDialog.addEventListener("close", () => { pendingSong = null; });
   function render() {
-    const visible = songs.filter(song => (style.value === "all" || song.styles.includes(style.value)));
+    const styleSongs = songs.filter(song => style.value === "all" || song.styles.includes(style.value));
+    const groupCounts = Object.entries(playlist.musicGroups).map(([value, label]) => [value, label, styleSongs.filter(song => song.musicGroups.includes(value)).length]);
+    if (loaded && selectedMusicGroup !== "all" && !groupCounts.some(([value,, count]) => value === selectedMusicGroup && count)) selectedMusicGroup = "all";
+    const focusedGroup = musicGroups.contains(document.activeElement) ? document.activeElement.dataset.musicGroup : null;
+    musicGroups.innerHTML = [["all", "All music", styleSongs.length], ...groupCounts.filter(([,, count]) => count)].map(([value, label, count]) => `<button type="button" data-music-group="${escape(value)}" aria-pressed="${selectedMusicGroup === value}">${escape(label)}${loaded ? ` (${count})` : ""}</button>`).join("");
+    if (focusedGroup) [...musicGroups.querySelectorAll("button")].find(button => button.dataset.musicGroup === focusedGroup)?.focus({ preventScroll: true });
+    const visible = styleSongs.filter(song => selectedMusicGroup === "all" || song.musicGroups.includes(selectedMusicGroup));
     visible.sort(sort.value === "title" ? (a, b) => a.title.localeCompare(b.title) : (a, b) => b.votes - a.votes || a.position - b.position);
     document.querySelector("#guide-song-count").textContent = loaded ? `${visible.length} of ${songs.length} songs` : "";
-    list.innerHTML = visible.map(song => `<article class="dance-song guide-dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><button type="button" class="dance-preview-button" data-guide-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)} by ${escape(song.artist)}">Preview</button></div>${/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(song.image || "") ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another dance style.</p>' : "");
+    list.innerHTML = visible.map(song => `<article class="dance-song guide-dance-song"><div class="dance-song-info"><h4>${escape(song.title)}</h4><p>${escape(song.artist)}</p><p>${escape(song.styles.map(value => labels[value]).filter(Boolean).join(" / "))}</p><button type="button" class="dance-preview-button" data-guide-preview="${escape(song.id)}" aria-label="Preview ${escape(song.title)} by ${escape(song.artist)}">Preview</button></div>${/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(song.image || "") ? `<span class="dance-song-art"><img src="${escape(song.image)}" alt="Album artwork for ${escape(song.title)}" width="56" height="56" loading="lazy"></span>` : '<span class="dance-song-art dance-song-art--empty" aria-hidden="true">♪</span>'}<button type="button" class="dance-song-vote" data-guide-vote="${escape(song.id)}" aria-label="${song.voted ? "Remove vote for" : "Vote for"} ${escape(song.title)} by ${escape(song.artist)}" aria-pressed="${Boolean(song.voted)}" ${busy ? "disabled" : ""}>${song.voted ? "✓" : "+"} ${song.votes} ${song.votes === 1 ? "vote" : "votes"}</button></article>`).join("") || (loaded ? '<p>No songs match. Try another music group or dance style.</p>' : "");
   }
   function apply(body) {
     // Keep only saved bride-playlist entries, using the server song IDs for votes.
@@ -139,6 +147,13 @@
     if (button) update(button.dataset.guideVote);
   });
   style.addEventListener("change", render);
+  musicGroups.addEventListener("click", event => {
+    const button = event.target.closest("[data-music-group]");
+    if (!button || (button.dataset.musicGroup !== "all" && !playlist.musicGroups[button.dataset.musicGroup])) return;
+    selectedMusicGroup = button.dataset.musicGroup;
+    render();
+    [...musicGroups.querySelectorAll("button")].find(item => item.dataset.musicGroup === selectedMusicGroup)?.focus({ preventScroll: true });
+  });
   sort.addEventListener("change", render);
   document.querySelector("#guide-dance-refresh").addEventListener("click", () => update());
   accordion.addEventListener("toggle", () => { if (accordion.open) update(); });
