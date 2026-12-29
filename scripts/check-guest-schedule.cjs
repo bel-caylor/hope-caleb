@@ -15,7 +15,7 @@ async function bundle(file, globals = {}) {
     ["Id", "Title", "StartsAt", "EndsAt", "Location", "Notes", "Invitees", "AssignedUserIds"],
     ["late", "Rehearsal", "2027-01-08T00:00:00Z", "", "Venue", "Arrive early", '{"groups":["Wedding Party"],"individuals":["Jane Doe"]}', "private-user"],
     ["early", "Photos", "2027-01-07T21:00:00Z", "", "Garden", "", '{"individuals":["Jane Doe"]}', ""],
-    ["private", "Private planning", "2027-01-06T00:00:00Z", "", "", "Secret", "", "Jane Doe"],
+    ["private", "Private planning", "2027-01-06T00:00:00Z", "", "", "Secret", "", "John Doe"],
     ["other", "Other guest", "2027-01-06T00:00:00Z", "", "", "", '{"individuals":["John Doe"]}', ""],
     ["tbd", "Time pending", "invalid", "", "", "", '{"groups":["Wedding Party"]}', ""]
   ];
@@ -85,6 +85,16 @@ async function bundle(file, globals = {}) {
   assert.deepEqual(Array.from(groupOnly.invitedGroups), ["Wedding Party"]);
   assert.equal(groupOnly.invitedNames.length, 0);
   assert.deepEqual(Array.from(api.scheduleInvitationLabels("Jane Doe; John Doe").invitedNames), ["Jane D.", "John D."]);
+  rows.push(["assigned-only", "Assigned only", "2027-01-08T18:00:00Z", "", "", "", "", "guest:guest-jane"],
+    ["group-only", "Team duty", "2027-01-08T19:00:00Z", "", "", "", "", "guest-type:Wedding Party"],
+    ["legacy-only", "Legacy duty", "2027-01-08T20:00:00Z", "", "", "", "", "user-john"]);
+  const responsible = api.getGuestSchedule(jane);
+  assert(responsible.find(event => event.id === "assigned-only").isResponsible);
+  assert(responsible.find(event => event.id === "group-only").isResponsible);
+  assert(!responsible.some(event => event.id === "legacy-only"));
+  assert(!responsible.find(event => event.id === "early").isResponsible);
+  assert(api.getGuestSchedule({ name: "John Doe", type: "Wedding Party" }).find(event => event.id === "legacy-only").isResponsible);
+  rows.splice(-3);
   const allEvents = api.getGuestSchedule(jane, true);
   assert(allEvents.some((event) => event.id === "other"));
   assert.deepEqual(Array.from(allEvents.find((event) => event.id === "other").assignees), ["John Doe"]);
@@ -217,7 +227,7 @@ async function bundle(file, globals = {}) {
   assert(!html.includes("Before wedding week"));
   assert(!html.includes("After wedding week"));
   assert(!html.includes("Undated event"));
-  assert(html.includes('<details class="content-block personal-schedule-event"'));
+  assert(html.includes('<details class="content-block personal-schedule-event personal-schedule-event--invited"'));
   assert(html.includes('<summary class="personal-schedule-event-summary">'));
   assert.equal((html.match(/personal-schedule-event--plain/g) || []).length, 0);
   const plainEvents = [...html.matchAll(/<article class="content-block personal-schedule-event personal-schedule-event--plain">([\s\S]*?)<\/article>/g)];
@@ -235,6 +245,12 @@ async function bundle(file, globals = {}) {
   const guestHtml = elements.get("[data-schedule-events]").innerHTML;
   assert(!guestHtml.includes('data-schedule-tab="todos"'));
   assert(!guestHtml.includes("Place &lt;flowers&gt;"));
+  payload.people[0].events[0].isResponsible = true;
+  await elements.get("[data-schedule-refresh]").listeners.click(); await settle();
+  const responsibilityHtml = elements.get("[data-schedule-events]").innerHTML;
+  assert(responsibilityHtml.includes("personal-schedule-event--responsible"));
+  assert(responsibilityHtml.includes("Your responsibility"));
+  assert(!responsibilityHtml.includes("personal-schedule-event--invited"));
   payload.people[0].canCompleteTasks = true;
   payload.people[0].events[0].tasks[0].id = "task-flowers";
   await elements.get("[data-schedule-refresh]").listeners.click(); await settle();

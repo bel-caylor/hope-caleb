@@ -60,19 +60,22 @@
       const invitedNames = Array.isArray(event.invitedNames) ? event.invitedNames.filter(Boolean) : [];
       const invitedGroups = Array.isArray(event.invitedGroups) ? event.invitedGroups.filter(Boolean) : [];
       const invitationLabels = [...invitedGroups, ...invitedNames.map(displayName)];
+      const responsibility = event.isResponsible === true;
+      const cardClass = seeAll ? "" : responsibility ? " personal-schedule-event--responsible" : " personal-schedule-event--invited";
+      const responsibilityLabel = !seeAll && responsibility ? '<small class="personal-schedule-responsibility">Your responsibility</small>' : "";
       const hasDetails = Boolean(invitationLabels.length || seeAll || location || notes);
       if (!hasDetails) {
-        return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain">
+        return `${heading}<article class="content-block personal-schedule-event personal-schedule-event--plain${cardClass}">
           <div class="personal-schedule-event-summary">
             <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
-            <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
+            <span class="personal-schedule-event-title">${escapeHtml(event.title)}${responsibilityLabel}</span>
           </div>
         </article>`;
       }
-      return `${heading}<details class="content-block personal-schedule-event" name="wedding-events">
+      return `${heading}<details class="content-block personal-schedule-event${cardClass}" name="wedding-events">
         <summary class="personal-schedule-event-summary">
           <span class="personal-schedule-event-time">${escapeHtml(time(event.startsAt))}</span>
-          <span class="personal-schedule-event-title">${escapeHtml(event.title)}</span>
+          <span class="personal-schedule-event-title">${escapeHtml(event.title)}${responsibilityLabel}</span>
         </summary>
         <div class="personal-schedule-event-details">
           ${seeAll ? `<p><strong>Assigned to:</strong> ${assignees.length ? assignees.map(displayName).map(escapeHtml).join(", ") : "Not assigned yet"}</p>` : ""}

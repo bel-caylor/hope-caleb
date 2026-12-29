@@ -67,12 +67,14 @@ export function scheduleInvitationLabels(value: unknown, commonEvent = false, gu
 }
 
 export function getGuestSchedule(guest: { name: string; type: string }, seeAll = false, invitationGuests: { name: string; type: string }[] = []) {
-  const rows = readRows(PLANNER_V2_EVENTS_SHEET)
-    .filter((row) => String(row.Title || "").trim() && (seeAll || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest)));
-  const assignments = seeAll ? getScheduleEventAssignees(rows.map((row) => row.AssignedUserIds)) : [];
+  const rows = readRows(PLANNER_V2_EVENTS_SHEET).filter((row) => String(row.Title || "").trim());
+  const assignments = getScheduleEventAssignees(rows.map((row) => row.AssignedUserIds));
   const events = rows
-    .map((row, index) => ({
-      ...(seeAll ? { assignees: assignments[index] } : {}),
+    .map((row, index) => ({ row, assignees: assignments[index], isResponsible: assignments[index].some((name) => normalized(name) === normalized(guest.name)) }))
+    .filter(({ row, isResponsible }) => seeAll || isResponsible || isCommonWeddingEvent(row) || isGuestInvited(row.Invitees, guest))
+    .map(({ row, assignees, isResponsible }) => ({
+      isResponsible,
+      ...(seeAll ? { assignees } : {}),
       ...scheduleInvitationLabels(row.Invitees, isCommonWeddingEvent(row), invitationGuests),
       id: String(row.Id || ""), title: String(row.Title || "").trim(),
       startsAt: eventDate(row.StartsAt), endsAt: eventDate(row.EndsAt),
