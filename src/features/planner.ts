@@ -75,6 +75,7 @@ type SaveTodoInput = {
 };
 
 type UploadTodoImageInput = {
+  attachment?: boolean;
   data?: string;
   contentType?: string;
   fileName?: string;
@@ -1153,21 +1154,21 @@ export function uploadTodoImage(input: UploadTodoImageInput) {
   requirePlannerAccess();
 
   const encoded = String(input.data || "").trim().replace(/^data:[^;]+;base64,/, "");
-  const contentType = String(input.contentType || "").trim().toLowerCase();
-  if (!encoded || !contentType.startsWith("image/")) {
-    throw new Error("Choose a valid image to attach to this task.");
+  const contentType = String(input.contentType || (input.attachment ? "application/octet-stream" : "")).trim().toLowerCase();
+  if (!encoded || (!input.attachment && !contentType.startsWith("image/"))) {
+    throw new Error("Choose a valid file to attach to this task.");
   }
 
   let bytes: number[];
   try {
     bytes = Utilities.base64Decode(encoded);
   } catch (_) {
-    throw new Error("The selected photo could not be read.");
+    throw new Error("The selected file could not be read.");
   }
 
   // Keep a server-side ceiling as a safeguard if a client skips compression.
   if (bytes.length > 5 * 1024 * 1024) {
-    throw new Error("That photo is too large. Please choose a smaller image.");
+    throw new Error("That file is too large. Maximum size is 5 MB.");
   }
 
   const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
