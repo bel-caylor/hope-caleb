@@ -4117,6 +4117,9 @@ h4#rsvp-volunteer-heading {
 .schedule-photo-dialog form { display: flex; justify-content: flex-end; position: sticky; top: 0; }
 .schedule-photo-dialog figure { margin: 1rem 0; }
 .schedule-photo-dialog img { max-width: 100%; max-height: 70svh; object-fit: contain; margin: auto; }
+.schedule-venue-map-dialog { box-sizing: border-box; }
+.schedule-venue-map-dialog h2 { margin: .5rem 0 1rem; font-size: 2rem; }
+.schedule-venue-map-dialog img { display: block; width: 100%; height: auto; }
 
 /* Personal schedule presentation. */
 :is(.page-schedule, .page-dance) .section::after { content: none; }

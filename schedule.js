@@ -37,7 +37,7 @@
     lodgingPanel.innerHTML = (lodging.length ? `<article class="content-block"><h3>Your room</h3>${lodging.map((stay) => {
       const url = /^https?:\/\//i.test(String(stay.url || "")) ? stay.url : "";
       return `<p><strong>${escapeHtml(stay.night)}</strong>: ${escapeHtml(stay.lodging)} · ${escapeHtml(stay.bed)}${stay.room ? ` (${escapeHtml(stay.room)})` : ""}${url ? ` <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">View lodging</a>` : ""}</p>`;
-    }).join("")}</article>` : "") + `<article class="content-block"><h3>Your dinner table</h3><p>${table ? escapeHtml(table) : "Not assigned yet"}</p></article>`;
+    }).join("")}<p><a href="images/Venue%20Map.png" data-venue-map aria-haspopup="dialog" aria-controls="venue-map-dialog">View venue map</a></p></article>` : "") + `<article class="content-block"><h3>Your dinner table</h3><p>${table ? escapeHtml(table) : "Not assigned yet"}</p></article>`;
     const personalEventIds = new Set((Array.isArray(person.events) ? person.events : []).map(event => event.id));
     const scheduleEvents = seeAll ? person.allEvents : person.events;
     const events = (Array.isArray(scheduleEvents) ? scheduleEvents : [])
@@ -93,6 +93,28 @@
     }).join("");
   }
 
+
+  let venueMapDialog;
+  let venueMapOpener;
+  personPanel.addEventListener("click", event => {
+    const link = event.target.closest("[data-venue-map]");
+    if (!link) return;
+    event.preventDefault();
+    venueMapOpener = link;
+    if (!venueMapDialog) {
+      venueMapDialog = document.createElement("dialog");
+      venueMapDialog.id = "venue-map-dialog";
+      venueMapDialog.className = "schedule-photo-dialog schedule-venue-map-dialog";
+      venueMapDialog.setAttribute("aria-labelledby", "venue-map-title");
+      venueMapDialog.innerHTML = '<form method="dialog"><button class="button button--light" autofocus>Close map</button></form><h2 id="venue-map-title">Venue map</h2><img src="images/Venue%20Map.png" alt="Venue map showing the locations of lodging and facilities"><p><a href="images/Venue%20Map.png" target="_blank" rel="noopener noreferrer">Open full-size map</a></p>';
+      document.body.append(venueMapDialog);
+      venueMapDialog.addEventListener("close", () => venueMapOpener?.focus());
+      venueMapDialog.addEventListener("click", click => {
+        if (click.target === venueMapDialog) venueMapDialog.close();
+      });
+    }
+    venueMapDialog.showModal();
+  });
 
   function selectTab(button) {
     eventsPanel.querySelectorAll("[data-schedule-tab]").forEach(tab => {
